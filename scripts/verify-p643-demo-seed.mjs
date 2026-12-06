@@ -14,6 +14,10 @@ check('Seeder blocks production', seed.includes("nodeEnv === 'production'"));
 check('Seeder enforces password length', seed.includes('password.length < 14') && seed.includes('password.length > 128'));
 check('Seeder includes retail, brand and distributor tenants', seed.includes("org('RETAILER'") && seed.includes("org('BRAND'") && seed.includes("org('DISTRIBUTOR'"));
 check('Seeder includes POS, inventory, CRM, trade and offline fixtures', ['retail_sales','bar_tickets','stock_balances','customers','brand_campaigns','trade_orders','offline_sync_batches','p641_device_commands'].every(x=>seed.includes(`'${x}'`)));
+check('Retail demo product fixtures use unique barcodes', () => {
+  const barcodes = [...seed.matchAll(/\['DEMO-[^']+','[^']+','[^']+',\d+,\d+,'(\d+)'\]/g)].map((match) => match[1]);
+  return barcodes.length === 6 && new Set(barcodes).size === barcodes.length;
+});
 check('Seeder does not pre-grant immutable consent', !seed.includes("insert('customer_consents'"));
 check('Seeder includes batch, stocktake, transfer and costing examples', ['inventory_batches','inventory_stocktakes','stock_transfers','inventory_cost_layers'].every(x=>seed.includes(`'${x}'`)));
 check('Seeder includes return, promotion, reporting and privacy examples', ['retail_returns','catalogue_promotions','report_runs','privacy_requests'].every(x=>seed.includes(`'${x}'`)));

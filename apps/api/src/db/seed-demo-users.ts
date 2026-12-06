@@ -135,16 +135,18 @@ async function run(): Promise<void> {
 
   const category = await insert('product_categories', { organisation_id: retailOrg.id, name: 'Demo Beverages' }, ['organisation_id','name'], 'category:beverages');
   const productFixtures = [
-    ['DEMO-WATER-500','Demo Still Water 500ml','WATER',500,0],
-    ['DEMO-SODA-330','Demo Soda 330ml','SOFT_DRINK',330,0],
-    ['DEMO-MOCKTAIL-250','Demo Citrus Mocktail 250ml','MOCKTAIL',250,0],
-    ['DEMO-SPIRIT-750','Demo Spirit Product 750ml (Fictional)','SPIRIT',750,40],
-    ['DEMO-BEER-650','Demo Malt Beverage 650ml (Fictional)','BEER',650,5],
-    ['DEMO-WINE-750','Demo Table Beverage 750ml (Fictional)','WINE',750,12]
+    ['DEMO-WATER-500','Demo Still Water 500ml','WATER',500,0,'890000000500'],
+    ['DEMO-SODA-330','Demo Soda 330ml','SOFT_DRINK',330,0,'890000000330'],
+    ['DEMO-MOCKTAIL-250','Demo Citrus Mocktail 250ml','MOCKTAIL',250,0,'890000000250'],
+    ['DEMO-SPIRIT-750','Demo Spirit Product 750ml (Fictional)','SPIRIT',750,40,'890000000750'],
+    ['DEMO-BEER-650','Demo Malt Beverage 650ml (Fictional)','BEER',650,5,'890000000650'],
+    ['DEMO-WINE-750','Demo Table Beverage 750ml (Fictional)','WINE',750,12,'890000000751']
   ] as const;
+  const retailBarcodes = productFixtures.map(([, , , , , barcode]) => barcode);
+  if (new Set(retailBarcodes).size !== retailBarcodes.length) throw new Error('Demo retail product fixture barcodes must be unique.');
   const products: Row[] = [];
-  for (const [sku,name,type,size,abv] of productFixtures) {
-    products.push(await insert('products', { organisation_id: retailOrg.id, category_id: category.id, sku, barcode: `890000${sku.replace(/\D/g,'').slice(-6).padStart(6,'0')}`, name, brand: 'ACP Demo House', product_type: type, pack_size_ml: size, units_per_case: 12, abv, hsn_code: '2202', tax_code: 'DEMO-NOT-STATUTORY', status: 'ACTIVE', metadata: { demo: true, legal_notice: 'Fictional test fixture; not a real brand or statutory tax classification.' } }, ['organisation_id','sku'], `product:${sku}`));
+  for (const [sku,name,type,size,abv,barcode] of productFixtures) {
+    products.push(await insert('products', { organisation_id: retailOrg.id, category_id: category.id, sku, barcode, name, brand: 'ACP Demo House', product_type: type, pack_size_ml: size, units_per_case: 12, abv, hsn_code: '2202', tax_code: 'DEMO-NOT-STATUTORY', status: 'ACTIVE', metadata: { demo: true, legal_notice: 'Fictional test fixture; not a real brand or statutory tax classification.' } }, ['organisation_id','sku'], `product:${sku}`));
   }
   const water = products[0], soda = products[1], mocktail = products[2], spirit = products[3];
   const distributorCategory = await insert('product_categories', { organisation_id: distributorOrg.id, name: 'Demo Distributor Catalogue' }, ['organisation_id','name'], 'category:distributor');
