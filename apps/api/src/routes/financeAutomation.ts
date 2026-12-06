@@ -6,7 +6,7 @@ import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
 import { assertMakerChecker, assertReversibleJournal, buildReversalLines } from '../services/p601ReversalPolicy.js';
-import { p614CompareFindings, p618CompareFindings, p619StableStringify } from '../services/reconciliationFindingComparator.js';
+import { p614CompareFindings, p618CompareFindings, p619StableStringify } from '../services/reconciliationFindingComparator.mjs';
 
 export const financeAutomationRouter = Router();
 financeAutomationRouter.use(authenticate, requireOrgScope);

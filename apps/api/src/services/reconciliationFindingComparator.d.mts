@@ -1,1 +1,5 @@
 export function p614CompareFindings(phaseCode: string, source: unknown[], candidate: unknown[]): Array<Record<string, unknown> & { sourceIndex: number; status: 'NON_COMPARABLE' | 'AMBIGUOUS' | 'NOT_PRESENT_IN_NEW_RUN' | 'PRESENT_IN_NEW_RUN' }>;
+export function p617CompareFindings(phaseCode: string, source: unknown[], candidate: unknown[], sourceCriteriaVersion: unknown, candidateCriteriaVersion: unknown): Array<Record<string, unknown> & { sourceIndex: number; status: 'NON_COMPARABLE' | 'AMBIGUOUS' | 'NOT_PRESENT_IN_NEW_RUN' | 'PRESENT_IN_NEW_RUN' }>;
+export const p618CriteriaCompatibility: Readonly<Record<string, { policy: 'SAME_VERSION_ONLY'; approvedCrossVersionPairs: readonly string[] }>>;
+export function p618CompareFindings(phaseCode: string, source: unknown[], candidate: unknown[], sourceCriteriaVersion: unknown, candidateCriteriaVersion: unknown): Array<Record<string, unknown> & { sourceIndex: number; status: 'NON_COMPARABLE' | 'AMBIGUOUS' | 'NOT_PRESENT_IN_NEW_RUN' | 'PRESENT_IN_NEW_RUN'; comparisonPolicy: 'P618'; criteriaCompatibility: 'SAME_VERSION_ONLY' }>;
+export function p619StableStringify(value: unknown): string;
