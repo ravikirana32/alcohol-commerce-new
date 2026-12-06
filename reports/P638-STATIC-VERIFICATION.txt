@@ -1,0 +1,26 @@
+PASS migration 299 exists and is non-empty
+PASS distributor router is mounted
+PASS router uses authentication and organisation scope
+PASS profile reads require distributor read permission
+PASS profile writes require distributor manage permission
+PASS self-service is restricted to active distributor organisations
+PASS profile edits reset verification to pending
+PASS platform review has dedicated permission
+PASS review requires explicit reference and note
+PASS review decision is constrained
+PASS profile review evidence is persisted
+PASS audit evidence is persisted
+PASS review and audit evidence is append-only
+PASS outlet assignments are scoped to distributor organisation
+PASS order history is scoped to supplier organisation
+PASS dashboard exposes assignment relationship and order counts
+PASS assignment provisioning checks platform admin
+PASS assignment provisioning validates verified distributor and active retailer/bar outlet
+PASS assignment provisioning records actor and audit
+PASS dedicated distributor UI is mounted in navigation
+PASS UI displays profile, assignments and orders
+PASS dispatch writes fulfilment evidence
+PASS no automatic financial or inventory posting in portal route
+PASS P638 gaps are retained in master register
+PASS feature matrix has P638 distributor row
+P638 static verification: 25/25 passed

@@ -1,0 +1,16 @@
+{
+  "phase": "P605",
+  "version": "0.605.0-dev",
+  "migration": "apps/api/src/db/279_p605_inventory_gl_reconciliation.sql",
+  "added": [
+    "apps/api/src/db/279_p605_inventory_gl_reconciliation.sql",
+    "apps/api/src/routes/financeAutomation.ts",
+    "scripts/verify-p605-inventory-reconciliation.mjs",
+    "docs/P605-IMPLEMENTATION.md",
+    "docs/P605-TEST-PLAN.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md"
+  ],
+  "runtimeAcceptance": "PENDING",
+  "productionRelease": "NO_GO"
+}

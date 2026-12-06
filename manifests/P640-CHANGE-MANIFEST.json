@@ -1,0 +1,334 @@
+{
+  "phase": "P640",
+  "version": "0.640.0-dev",
+  "baseline": "P513-P639 cumulative v0.639.0-dev",
+  "added_files": [
+    {
+      "path": "P640-DELIVERY-REPORT.md",
+      "size_bytes": 2133,
+      "sha256": "2cae0d7843e1349be17b0e91f3f0f1a8aaede0b01cbd3fe8eed0d5881c38ce05",
+      "change": "ADDED"
+    },
+    {
+      "path": "P640-STATUS.md",
+      "size_bytes": 2439,
+      "sha256": "eb060b7cf680ee560932d7c8be5638403f9f5f5fbda648eee873ec5bfc68fa34",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/db/301_p640_offline_recovery_sync.sql",
+      "size_bytes": 3148,
+      "sha256": "c3e05813f6ce7ba5699232d2b478edceb3be3071fca3c8eba99f7d5e5c9921ce",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/p640OfflineSyncPolicy.ts",
+      "size_bytes": 1134,
+      "sha256": "a82b66232d0c67e40fafc47cbf8d2f49f1ee9c6ba5884ba5711a06a68632d0f6",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p640OfflineSyncHttpIntegration.test.ts",
+      "size_bytes": 1040,
+      "sha256": "a0233ad5ba5605a5552ad61792d310eb827a26ab4fcd2ec6aa7c36f59cb3927e",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p640OfflineSyncPolicy.test.ts",
+      "size_bytes": 1112,
+      "sha256": "716ba38478de518946bddd557387ad0c924b4fc4806984e34b7c533e10dc8603",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p640OfflineSyncRouteBoundary.test.ts",
+      "size_bytes": 1216,
+      "sha256": "03048f2a96c82ace21a4d0a31af6850324cb452857829335e72838b4fbeae695",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/web/src/components/OfflineSyncHealthWorkspace.tsx",
+      "size_bytes": 3891,
+      "sha256": "5e7b2223946f571a492bc261c5cda7d48c8e24a3bf5ab71435b4294523a141a4",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P640-DELIVERY-REPORT.md",
+      "size_bytes": 2133,
+      "sha256": "2cae0d7843e1349be17b0e91f3f0f1a8aaede0b01cbd3fe8eed0d5881c38ce05",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P640-STATUS.md",
+      "size_bytes": 2439,
+      "sha256": "eb060b7cf680ee560932d7c8be5638403f9f5f5fbda648eee873ec5bfc68fa34",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P640/DELIVERY-REPORT.md",
+      "size_bytes": 2133,
+      "sha256": "2cae0d7843e1349be17b0e91f3f0f1a8aaede0b01cbd3fe8eed0d5881c38ce05",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P640/IMPLEMENTATION.md",
+      "size_bytes": 1468,
+      "sha256": "d6802e424f575351eff94bd8a62689fcfa4453f931229f9c421d77a4f896a29b",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P640/STATUS.md",
+      "size_bytes": 2439,
+      "sha256": "eb060b7cf680ee560932d7c8be5638403f9f5f5fbda648eee873ec5bfc68fa34",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P640/TEST-PLAN.md",
+      "size_bytes": 784,
+      "sha256": "970e6ce05622f6ac893de903c325368f9d5340a7f89363dab380486e84ea588a",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phases/P640/IMPLEMENTATION.md",
+      "size_bytes": 1468,
+      "sha256": "d6802e424f575351eff94bd8a62689fcfa4453f931229f9c421d77a4f896a29b",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phases/P640/TEST-PLAN.md",
+      "size_bytes": 784,
+      "sha256": "970e6ce05622f6ac893de903c325368f9d5340a7f89363dab380486e84ea588a",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-BUILD-ATTEMPT.txt",
+      "size_bytes": 109482,
+      "sha256": "e2607bc4c4146b7db4a6b77db18faa38a785efc60dd8aef4fb40b52a7701bc7d",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-BUILD-EXIT.txt",
+      "size_bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-HISTORICAL-SUMMARY.txt",
+      "size_bytes": 30,
+      "sha256": "4ee58adb54d03910d171c0be16fcdcfd2ec8786c78f7cf389ad56f05cbddf671",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-HISTORICAL-VERIFIERS.txt",
+      "size_bytes": 27795,
+      "sha256": "b52b05b9d55ebf6827cd8564baf912fa1a8cb784591966af95d7e75d5dd7c55c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-MIGRATION-STATIC.txt",
+      "size_bytes": 191,
+      "sha256": "13390ebe30758d3b7328d7c2cc721689317d9114e21af31245fbf3a460efca5f",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-P624-REGRESSION.txt",
+      "size_bytes": 1240,
+      "sha256": "5f4cb4ceef92ce24c776ace4d22df737cec089aca7286e2bc7e71f5899320a05",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-PLAYWRIGHT-ATTEMPT.txt",
+      "size_bytes": 123,
+      "sha256": "49f360d12dc2c069b9ae2db5d2b5fd47c2c38f92ae77df99d1115877077f5b59",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-PLAYWRIGHT-EXIT.txt",
+      "size_bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-POSTGRES-TOOLING-ATTEMPT.txt",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-RELEASE-GATE-POLICY.txt",
+      "size_bytes": 321,
+      "sha256": "8a2d1e9398588c8b49ad7bf46d9f1171f35adaa0b81d049eacb66cff7ccbba60",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-STATIC-VERIFICATION.txt",
+      "size_bytes": 1163,
+      "sha256": "9da00db90ca134ba0bcd870162e9a41214955471c5259cf2044c35c7b8080c87",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-TYPECHECK-ATTEMPT.txt",
+      "size_bytes": 109520,
+      "sha256": "bc7e1e6aced5ec894c056feabc63a48e436c97dfa058d9fc4e56d161421aa417",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-TYPECHECK-EXIT.txt",
+      "size_bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-TYPESCRIPT-SYNTAX.txt",
+      "size_bytes": 58,
+      "sha256": "3115f5ce6e9816a2d3f3e4b7eb581dbde84b68df373910302c792bf32df850cf",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-VITEST-ATTEMPT.txt",
+      "size_bytes": 607,
+      "sha256": "f2c75160c283982d3251166140a484a05494cf74d1547065c24bca0e8a043b1a",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P640/P640-VITEST-EXIT.txt",
+      "size_bytes": 4,
+      "sha256": "743c7850cccfba5e53a9002663ec1ddd1079315a98bdbfdde10e6044f56abefe",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/verify-p640-offline-sync.mjs",
+      "size_bytes": 3883,
+      "sha256": "73d8d4bf460c24258d3b5b60fd041b0487db3f2a34cb576d3dd4c4d26268a4ef",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/frontend/p640-offline-sync-health.spec.ts",
+      "size_bytes": 2006,
+      "sha256": "e724e38159457753d887bc7167a5c49c7ac20d53a7ceeebaa3840161761953c8",
+      "change": "ADDED"
+    },
+    {
+      "path": "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+      "size_bytes": 58219,
+      "sha256": "efa718f04b8f954a197cff86b1caa257905daf916bd48cfa9d2e6a6fd686ba0d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "CURRENT-PHASE.md",
+      "size_bytes": 462,
+      "sha256": "c1e6d3ebc1a47e3b827c38f0e4abac81b6561aa531646cb547d7a7b37a29f1f9",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "FUTURE-FIX-ROADMAP.md",
+      "size_bytes": 38073,
+      "sha256": "c64c7a5a51f76000d1cafdf1394ed7b061ac919281d405678d2145183cbd6380",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "GAP-REGISTER.md",
+      "size_bytes": 97871,
+      "sha256": "88f8afc9d9cc8f15779b02873adde0f1fb21b2a8c7f7eb82734e19b396749d03",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 105962,
+      "sha256": "f7103a999495ef0f3cb4a6109249023f40b5f9fa02f6a4435b7b755d6137a599",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 12,
+      "sha256": "df7730a91677692767b466cf2b214dd5bddcb86cb4495af33955c50485f4b5e1",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/package.json",
+      "size_bytes": 3107,
+      "sha256": "e04fdb2b85162b67d7de481ee4e33a6b5ed021eb2940fefb0999843ba7f325af",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "84d755cea787858bb7a0e8aae45d50410279229fe0d40bd9220c546f808a4072",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/routes/offlineSync.ts",
+      "size_bytes": 12587,
+      "sha256": "52ee5ff749a6be5969cdce6d46d9759b46d3c6b5cb84ce436f08bcbee2339949",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/package.json",
+      "size_bytes": 907,
+      "sha256": "85cb9385ca419235fd595b307cf65169d1ff209bd4141177ea147bbc5af28cd8",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/OfflineReconciliationWorkspace.tsx",
+      "size_bytes": 11759,
+      "sha256": "f296c5062430f387e5f75516c17427b127e21b74984f9b1d74a979e4ab9d4453",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "84d755cea787858bb7a0e8aae45d50410279229fe0d40bd9220c546f808a4072",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/offline/offlineQueue.ts",
+      "size_bytes": 6487,
+      "sha256": "64d5320ea4d3acd139819ff20840afe8ee7cb3f0d794f0c8575c3bdc1e8bae69",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/CURRENT-PHASE.md",
+      "size_bytes": 462,
+      "sha256": "c1e6d3ebc1a47e3b827c38f0e4abac81b6561aa531646cb547d7a7b37a29f1f9",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+      "size_bytes": 26224,
+      "sha256": "9f82f59d0c4bab8cd363e18da3f8522bc53f49eecce7f16f81f3e13353924d0a",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json",
+      "size_bytes": 36454,
+      "sha256": "fe3545f504ae8136029ef07efe2d33a9bdd7429435e3b610f9f720e879517375",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+      "size_bytes": 22451,
+      "sha256": "8e8f72fa76e486f1bb7aed049fae7b4e2718d0cf7eb163842f2c4bfd9d80f41e",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 105962,
+      "sha256": "f7103a999495ef0f3cb4a6109249023f40b5f9fa02f6a4435b7b755d6137a599",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package-lock.json",
+      "size_bytes": 190498,
+      "sha256": "6a362c4aaa66198b3d12bb5c8a238f07cc039d39db5a2aaad0fc5e0355125503",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package.json",
+      "size_bytes": 19044,
+      "sha256": "c93b0d90d33791796639f82269611f52521627b0aa8167383f98354a01198f3a",
+      "change": "MODIFIED"
+    }
+  ],
+  "deleted_paths": [],
+  "file_count": 54,
+  "total_bytes": 1022943
+}

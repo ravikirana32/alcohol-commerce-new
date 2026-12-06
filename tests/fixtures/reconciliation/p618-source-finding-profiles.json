@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "purpose": "P618 source-derived finding contract fixtures; extracted from P603-P608 reconciliation finding construction in financeAutomation.ts",
+  "evidenceNote": "These examples reflect current implementation payloads, not Finance-approved acceptance fixtures. Findings without entity identity are intentionally non-comparable.",
+  "phases": {
+    "P603": {
+      "identity": [
+        "kind",
+        "id"
+      ],
+      "comparable": [
+        {
+          "kind": "JOURNAL",
+          "id": "journal-17",
+          "reasons": [
+            "POSTED_JOURNAL_UNBALANCED"
+          ],
+          "debit": 125,
+          "credit": 100,
+          "lineCount": 2
+        },
+        {
+          "kind": "ACCOUNT",
+          "id": "account-4",
+          "reasons": [
+            "INACTIVE_ACCOUNT_HAS_ACTIVITY"
+          ],
+          "debit": 125,
+          "credit": 100
+        }
+      ],
+      "nonComparable": []
+    },
+    "P604": {
+      "identity": [
+        "batchId"
+      ],
+      "comparable": [
+        {
+          "batchId": "batch-21",
+          "status": "EXCEPTION",
+          "reasons": [
+            "JOURNAL_MISSING"
+          ],
+          "gross": 125,
+          "fee": 5,
+          "net": 120,
+          "journalId": null
+        }
+      ],
+      "nonComparable": []
+    },
+    "P605": {
+      "identity": [
+        "code",
+        "productId|accountId"
+      ],
+      "comparable": [
+        {
+          "code": "INVENTORY_PRODUCT_EXCEPTION",
+          "productId": "product-8",
+          "sku": "SKU-8",
+          "outletId": "outlet-2",
+          "onHand": 5,
+          "layerUnits": 4,
+          "fifoValue": 80,
+          "currency": "INR",
+          "reasons": [
+            "STOCK_QUANTITY_LAYER_QUANTITY_MISMATCH"
+          ]
+        },
+        {
+          "code": "INVENTORY_CONTROL_ACCOUNT_INVALID",
+          "accountId": "account-9"
+        }
+      ],
+      "nonComparable": [
+        {
+          "code": "INVENTORY_CONTROL_ACCOUNT_MAPPING_MISSING"
+        },
+        {
+          "code": "OPEN_INVENTORY_COST_EXCEPTIONS",
+          "count": 2
+        },
+        {
+          "code": "INVENTORY_GL_VALUE_MISMATCH",
+          "accountBalance": 100,
+          "fifoValue": 90,
+          "variance": 10
+        }
+      ]
+    },
+    "P606": {
+      "identity": [
+        "code",
+        "sourceId"
+      ],
+      "comparable": [
+        {
+          "code": "TAX_DOCUMENT_EXCEPTION",
+          "sourceId": "sale-44",
+          "channel": "RETAIL",
+          "sourceDate": "2026-10-01",
+          "headerTax": 18,
+          "lineTax": 18,
+          "postedTax": 17,
+          "reasons": [
+            "POSTED_TAX_MISMATCH"
+          ]
+        }
+      ],
+      "nonComparable": [
+        {
+          "code": "TAX_PAYABLE_ACCOUNT_MAPPING_MISSING"
+        },
+        {
+          "code": "TAX_GL_VALUE_MISMATCH",
+          "glTaxLiability": 100,
+          "subledgerTax": 90,
+          "variance": 10
+        }
+      ]
+    },
+    "P607": {
+      "identity": [
+        "code",
+        "invoiceId"
+      ],
+      "comparable": [
+        {
+          "code": "INVOICE_AP_JOURNAL_AMOUNT_MISMATCH",
+          "invoiceId": "invoice-3",
+          "invoiceNumber": "INV-3",
+          "invoiceAmount": 118,
+          "apJournalNet": 100
+        }
+      ],
+      "nonComparable": [
+        {
+          "code": "AP_CONTROL_ACCOUNT_MAPPING_INVALID",
+          "detail": "Exactly one active PURCHASE credit account mapping must resolve to an active, postable account."
+        },
+        {
+          "code": "AP_CONTROL_ACCOUNT_BALANCE_VARIANCE",
+          "subledgerOpenPayables": 100,
+          "glPayableBalance": 90,
+          "variance": 10
+        }
+      ]
+    },
+    "P608": {
+      "identity": [
+        "code",
+        "shiftId|statementLineId"
+      ],
+      "comparable": [
+        {
+          "code": "SHIFT_DECLARED_EXPECTED_CASH_VARIANCE",
+          "shiftId": "shift-5",
+          "shiftCode": "S-5",
+          "declaredCash": 90,
+          "expectedCash": 100,
+          "variance": -10
+        },
+        {
+          "code": "BANK_STATEMENT_LINE_UNMATCHED",
+          "statementLineId": "statement-6",
+          "statementReference": "REF-6",
+          "status": "UNMATCHED",
+          "amount": 50,
+          "currency": "INR"
+        }
+      ],
+      "nonComparable": []
+    }
+  }
+}

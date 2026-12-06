@@ -1,0 +1,280 @@
+{
+  "phase": "P634",
+  "version": "0.634.0-dev",
+  "baseline": "P513-P633 cumulative v0.633.0-dev",
+  "migration": "apps/api/src/db/296_p634_gl_period_close_governance.sql",
+  "added_files": [
+    {
+      "path": "P634-DELIVERY-REPORT.md",
+      "size_bytes": 1239,
+      "sha256": "9a6b8928f3d29b1f9b769bf81b5bd4309072d763e5ac554f7a9c1d89999a07ec",
+      "change": "ADDED"
+    },
+    {
+      "path": "P634-STATUS.md",
+      "size_bytes": 998,
+      "sha256": "1cba06e5626c9f90c93c41736717f5196ad3eba13b4556a72561bf92479b80a5",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/db/296_p634_gl_period_close_governance.sql",
+      "size_bytes": 7166,
+      "sha256": "8175521a3178da94e96687030066284dd5f2708e00ca9a70f34596710a5405fd",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/p634AccountingPolicy.test.ts",
+      "size_bytes": 1642,
+      "sha256": "8c3fa98ac503f69a3c484ce348cd5891705aa905b79da732fde50cfeb7e7f487",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/p634AccountingPolicy.ts",
+      "size_bytes": 2289,
+      "sha256": "c1b78e809ee3f6d1b45744f1d9fba36a87b49a5e0b2a13d120c3db2b760e1fd9",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p634GeneralLedgerRouteBoundary.test.ts",
+      "size_bytes": 2063,
+      "sha256": "0823b9cc8c7cfee58cc2fb4c53849c79e7c5d2f4faef909859c5df24253430ca",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P634-DELIVERY-REPORT.md",
+      "size_bytes": 1239,
+      "sha256": "9a6b8928f3d29b1f9b769bf81b5bd4309072d763e5ac554f7a9c1d89999a07ec",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P634-IMPLEMENTATION.md",
+      "size_bytes": 3409,
+      "sha256": "c7a5c690034430900fa021a9899b34ce3d06f3a8b7d2e19cef9240d97b665821",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P634-STATUS.md",
+      "size_bytes": 1360,
+      "sha256": "381d6990c033c0a0410c47c9196405a3b355401bfa38f8b98711e22b104b164f",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P634-TEST-PLAN.md",
+      "size_bytes": 2215,
+      "sha256": "e1624616785650e67091c31cc79f0e5da317c040e04de0c4df79c333c1ae65ae",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-BUILD-ATTEMPT.txt",
+      "size_bytes": 103340,
+      "sha256": "a31dfc606e0a0c686949f205914c4bc3bdfd263674cdf5da1b85217a37587f40",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-FEATURE-MATRIX-VERIFICATION.txt",
+      "size_bytes": 1173,
+      "sha256": "e7b0cecdd52eb12a5715a872f2f51c5bc85aa6886b0871cb767652481c7a1d3c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-MIGRATION-STATIC.txt",
+      "size_bytes": 191,
+      "sha256": "62642f33826eaa462585f466917dade0433ad6946ad998a390cfadc4986df889",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-PLAYWRIGHT-ATTEMPT.txt",
+      "size_bytes": 196,
+      "sha256": "cff080c8a8734346cbe8a5f57bd629bdf6c6b1c7a45395bd897170b16e4143a9",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-REGRESSION-VERIFICATION.txt",
+      "size_bytes": 25496,
+      "sha256": "fac4ae82bf65f627b856675a818fa6eb07521b55ad373e180fc6f5ba38ce9c86",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-RUNTIME-ATTEMPTS.txt",
+      "size_bytes": 1201,
+      "sha256": "41a012d75d743b242399a45fc58fc560ec8036691adbce664b81bd547b439ae6",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-STATIC-VERIFICATION.txt",
+      "size_bytes": 929,
+      "sha256": "4bf780924dc9fab1ce7b88dfe048dbe5615482821c216ece4b3be128271164c1",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-TYPECHECK-ATTEMPT.txt",
+      "size_bytes": 103378,
+      "sha256": "a491bc3068dfd15a0d401ac2299fc1c65887263d21169c092ddcfb9cc553cb2e",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-TYPESCRIPT-SYNTAX.txt",
+      "size_bytes": 58,
+      "sha256": "11eeb07d67c9325ac795529b6297ed8d44acc1a92b1fcbb4a38c7c35df8f759c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P634-VITEST-ATTEMPT.txt",
+      "size_bytes": 713,
+      "sha256": "cb7d14f7234307b04f325e44a665d59976bbf974f1f4ab51820ec318006c787d",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/verify-p634-general-ledger.mjs",
+      "size_bytes": 4266,
+      "sha256": "d9f1ba8992326da7711bbc829496f5e750614609e4dc89abf982a182537f9936",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/frontend/p634-period-close.spec.ts",
+      "size_bytes": 3715,
+      "sha256": "67b828a906efefc5947ac5e847f8de9731054a653651be0fafa3a3781c99c305",
+      "change": "ADDED"
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+      "size_bytes": 55802,
+      "sha256": "8192b10d70be4edf81bcf73068385836aa9cff21871565a09c1fcad5d47767f1",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "CURRENT-PHASE.md",
+      "size_bytes": 812,
+      "sha256": "48493a38d0d082f250f5750c21185f03a306aec3ba03fc08bf859add3ab7ebe2",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "FUTURE-FIX-ROADMAP.md",
+      "size_bytes": 32833,
+      "sha256": "104516c5241d32aea0365945316da61d0c76984d74f59aa29a574b5fbad7e833",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "GAP-REGISTER.md",
+      "size_bytes": 88656,
+      "sha256": "e45fb588cbc21602d55851692ac9a8f8ae095a2835c3258e2223f5b528d465de",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "RUNBOOK.md",
+      "size_bytes": 13135,
+      "sha256": "3a6ffeb769997c42f09c71e2e6bb1605bd4f27ffc99de3a3c0a34a723fb7a46d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 12,
+      "sha256": "0dc1387c40d8da0a257e63e11ec841d6394231cec492b68905e88b442cc0b8dc",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/package.json",
+      "size_bytes": 2756,
+      "sha256": "7b4b1716395dc53aaa5fe41e55bdba0c7e80dd824d207ee07aac35f4e3613439",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "7d80681d5dca227a6be615de7e2d751395f940bdf3271631bf90f11b1ed364a3",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/routes/finance.ts",
+      "size_bytes": 20789,
+      "sha256": "af7062dd04f9c9ef942d99df09d00d4c8fdf1405fa2a2fd35198dfb5c51979fe",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/routes/financeAutomation.ts",
+      "size_bytes": 108641,
+      "sha256": "f0145b2450ab642eb5b3ae5c980242c4638a6bbb12be557f84a90e02db4da25d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/package.json",
+      "size_bytes": 907,
+      "sha256": "80bca8583218bb91f508f6efc6b03fba15bb36067b1433aeff834e8b942a92f7",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/FinanceAutomationWorkspace.tsx",
+      "size_bytes": 4692,
+      "sha256": "1c02b4e0c09d17257a0fe4b3fef7748c9da24ce2fae85e3ff4e3b2749efaa266",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/PeriodCloseWorkspace.tsx",
+      "size_bytes": 20503,
+      "sha256": "2563a6d68c0a2cf5a0a12d54e97ee377b1e1349d8239dfb24d1efe390f03470d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "7d80681d5dca227a6be615de7e2d751395f940bdf3271631bf90f11b1ed364a3",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/COMPLETE-DELIVERY-PROGRAMME-P624-P642.md",
+      "size_bytes": 36430,
+      "sha256": "1f08e115ed1e7b486087e2d8cfcea3f7fbf6b67076425d93af39c1a97d2c0a85",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/CURRENT-PHASE.md",
+      "size_bytes": 812,
+      "sha256": "48493a38d0d082f250f5750c21185f03a306aec3ba03fc08bf859add3ab7ebe2",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/FINAL-PRODUCTION-ROADMAP.md",
+      "size_bytes": 49384,
+      "sha256": "2ba19011d5ad5b99655ca5c3eae1facc782711e497eabe68efc97c53e75fa4e5",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+      "size_bytes": 20698,
+      "sha256": "a23739bf309c1aae75136c1d5e87d908a3f9615be5166510c90d5530185d7647",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json",
+      "size_bytes": 31463,
+      "sha256": "ae9cd32c621d4ccb8f4bfd33a70d545c2c9d0a5f9b919f12b409946935691e8d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+      "size_bytes": 18456,
+      "sha256": "5c3130b412f68157e16511e5d0744850bdccd46292695b7fcda38293170379fa",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package-lock.json",
+      "size_bytes": 190498,
+      "sha256": "518127f2913625a92e80edb9a0385f5f58124be4ed528e8738011a083cd807cc",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package.json",
+      "size_bytes": 18099,
+      "sha256": "4600896d020b781e4539adb08f8d730b1cb293e1027828876dd65ac81c343727",
+      "change": "MODIFIED"
+    }
+  ],
+  "deleted_files": [],
+  "summary": {
+    "added": 22,
+    "modified": 22,
+    "deleted": 0
+  }
+}

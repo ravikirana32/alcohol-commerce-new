@@ -143,6 +143,39 @@ authRouter.post('/login', async (req, res) => {
   });
 });
 
+
+// Create a fresh session bound to another active organisation membership.
+// The previous session remains valid so a user can switch back in another tab;
+// callers can explicitly log it out when they no longer need it.
+authRouter.post('/switch-organisation', authenticate, async (req, res) => {
+  const parsed = z.object({ organisationId: z.string().uuid() }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } });
+  if (req.auth!.isPlatformAdmin) return res.status(409).json({ error: { code: 'PLATFORM_CONTEXT_ONLY', message: 'Platform administrators use the platform context' } });
+
+  const membership = await pool.query(
+    `SELECT organisation_id, role_code FROM organisation_memberships
+      WHERE user_id = $1 AND organisation_id = $2 AND status = 'ACTIVE'`,
+    [req.auth!.userId, parsed.data.organisationId]
+  );
+  if (!membership.rowCount) return res.status(403).json({ error: { code: 'NO_ORGANISATION_ACCESS', message: 'No active access to the selected organisation' } });
+
+  const sessionId = randomUUID();
+  const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  await pool.query(
+    'INSERT INTO auth_sessions(id, user_id, token_id, expires_at) VALUES ($1, $2, $3, $4)',
+    [sessionId, req.auth!.userId, sessionId, expiresAt]
+  );
+  const token = issueToken({
+    userId: req.auth!.userId, sessionId, email: req.auth!.email, displayName: req.auth!.displayName,
+    platformAdmin: false, organisationId: membership.rows[0].organisation_id, roleCode: membership.rows[0].role_code
+  });
+  return res.json({ data: {
+    accessToken: token, tokenType: 'Bearer', expiresAt: expiresAt.toISOString(),
+    user: { id: req.auth!.userId, email: req.auth!.email, displayName: req.auth!.displayName,
+      isPlatformAdmin: false, organisationId: membership.rows[0].organisation_id, roleCode: membership.rows[0].role_code }
+  } });
+});
+
 authRouter.get('/me', authenticate, async (req, res) => {
   return res.json({ data: req.auth });
 });

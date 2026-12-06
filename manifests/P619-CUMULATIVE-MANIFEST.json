@@ -1,0 +1,28 @@
+{
+  "phase": "P619",
+  "version": "0.619.0-dev",
+  "baseline": "P513-P618 cumulative",
+  "summary": "Versioned persisted comparison evidence, canonical JSON fingerprints, idempotent duplicate replay and read-only integrity verification.",
+  "databaseMigration": "289_p619_comparison_evidence_replay_integrity.sql",
+  "legacyEvidencePolicy": "LEGACY_UNVERSIONED; no retroactive metadata fabrication",
+  "crossVersionCompatibility": "DISABLED",
+  "filesChanged": [
+    "apps/api/src/services/reconciliationFindingComparator.mjs",
+    "apps/api/src/routes/financeAutomation.ts",
+    "apps/api/src/db/289_p619_comparison_evidence_replay_integrity.sql",
+    "scripts/verify-p619-replay-integrity.mjs",
+    "scripts/verify-p619-static.mjs",
+    "docs/P619-IMPLEMENTATION.md",
+    "docs/P619-TEST-PLAN.md",
+    "docs/P619-STATUS.md",
+    "CURRENT-PHASE.md",
+    "docs/CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "VERSION"
+  ]
+}

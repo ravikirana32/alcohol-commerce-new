@@ -1,0 +1,47 @@
+{
+  "phase": "P598",
+  "version": "0.598.0-dev",
+  "baseline": "user-uploaded alcohol-commerce.zip (P586-P597 implementation)",
+  "status": "IMPLEMENTED_STATIC_CHECKS_PASSED_RUNTIME_ACCEPTANCE_PENDING",
+  "productionDecision": "NO_GO",
+  "safetyFlags": {
+    "livePayments": false,
+    "outboundProviderDispatch": false,
+    "offlineAlcoholFinancialPosting": false,
+    "aiFeatures": false
+  },
+  "implemented": [
+    "version metadata alignment",
+    "discrete PostgreSQL environment configuration for Docker API and migration services",
+    "database pool support for DATABASE_URL or discrete PG variables",
+    "PostgreSQL advisory lock for migration runner",
+    "migration filename and PostgreSQL diagnostic logging",
+    "API contract and environment configuration test cases",
+    "web session expiry, RBAC navigation, login and logout test cases",
+    "API, web, combined and P598 verification commands",
+    "current phase, roadmap, test plan and runbook updates"
+  ],
+  "validation": {
+    "p598StaticChecks": "7/7 PASS",
+    "typescriptSyntax": "297 files; 0 diagnostics",
+    "migrationStatic": "272 files PASS",
+    "migrationPreflight": "PASS",
+    "composeYaml": "5 services parsed; PG variables asserted",
+    "npmCi": "BLOCKED_TIMEOUT",
+    "vitest": "NOT_RUN",
+    "playwright": "NOT_RUN",
+    "semanticTypecheck": "NOT_RUN",
+    "dockerBuildAndRuntime": "NOT_RUN",
+    "postgresMigrationExecution": "NOT_RUN"
+  },
+  "openGates": [
+    "reproduce and classify prior migrate exit 1 from P598 migration logs",
+    "npm ci and semantic typecheck/build",
+    "API unit/contract test execution",
+    "Playwright browser test execution",
+    "Docker build/start and readiness",
+    "PostgreSQL clean install and upgrade migration execution",
+    "browser/API/live-PostgreSQL critical journey acceptance",
+    "physical device, legal, finance, provider, security, restore/failover and pilot approvals"
+  ]
+}

@@ -25,5 +25,5 @@ fs.mkdirSync('reports', { recursive: true });
 fs.writeFileSync('reports/P559-SQL-TENANT-PREDICATE-AUDIT.json',JSON.stringify(report,null,2)+'\n');
 const md=['# P559 SQL Tenant Predicate Audit','',`- TypeScript files scanned: ${report.filesScanned}`,`- Direct query template literals inspected: ${report.queryStatements}`,`- Statements with explicit organisation predicate: ${report.explicitOrganisationPredicate}`,`- Outlet-only predicate: ${report.outletPredicateOnly}`,`- Manual review required: ${report.manualReviewRequired}`,`- Mutation statements: ${report.mutationStatements}`,'','## Method and limitations','',report.method,'','## Manual-review candidates',''];
 for(const s of statements.filter(x=>x.classification==='manual-review-required').slice(0,250))md.push(`- [${s.operation} ${s.file}:${s.line} — tables: ${s.tables.join(', ')}`);
-fs.writeFileSync('doc-new/P559-SQL-TENANT-PREDICATE-AUDIT.md',md.join('\n')+'\n');
+fs.writeFileSync('docs/archive/phase-history/P559-SQL-TENANT-PREDICATE-AUDIT.md',md.join('\n')+'\n');
 console.log(`P559 SQL audit: ${report.queryStatements} direct SQL templates across ${files.length} TypeScript files; ${report.manualReviewRequired} manual-review candidates.`);

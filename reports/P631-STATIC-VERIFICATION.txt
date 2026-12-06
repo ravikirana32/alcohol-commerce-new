@@ -1,0 +1,13 @@
+PASS milli-unit quantity precision
+PASS negative stock prevention
+PASS deterministic FEFO ordering
+PASS expired batch exclusion
+PASS batch quantity precision validation
+PASS aggregate FIFO rounding and detail balancing
+PASS cost layer scoped conditional update
+PASS movement identity retained on cost event
+PASS finance COGS evidence endpoint and disclaimer
+PASS migration FEFO indexes and view
+PASS matrix does not overstate inventory completion
+PASS unit tests cover precision, FEFO, costing and replay
+P631 static checks: 12/12

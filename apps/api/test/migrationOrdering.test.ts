@@ -34,6 +34,25 @@ describe('database migration ordering', () => {
     expect(actualSequence).toEqual(expectedSequence);
   });
 
+  it('keeps P586-P597 migrations in deterministic dependency order', () => {
+    const expected = [
+      '260_p586_bar_tab_lifecycle.sql',
+      '261_p587_bar_table_hold_reopen.sql',
+      '262_p588_bar_tab_item_splits.sql',
+      '263_p589_bar_ticket_void_controls.sql',
+      '264_p590_bar_kot_reprint_audit.sql',
+      '265_p591_bar_tab_line_edits.sql',
+      '266_p592_bar_ticket_approval_requests.sql',
+      '267_p593_bar_kot_stations.sql',
+      '268_p594_bar_void_wastage_disposition.sql',
+      '269_p595_menu_recipes_and_batch_fefo.sql',
+      '270_p596_phase_two_acceptance.sql',
+      '271_p597_phase_two_substitutions_and_three_way_match.sql',
+      '272_p597_razorpay_bar_tab_payments.sql'
+    ];
+    expect(files.filter((name) => expected.includes(name))).toEqual(expected);
+  });
+
   it('creates menu and recipe inventory tables after the Phase 1 migrations', () => {
     expect(files.indexOf('269_p595_menu_recipes_and_batch_fefo.sql')).toBeGreaterThan(files.indexOf('268_p594_bar_void_wastage_disposition.sql'));
     expect(files.indexOf('270_p596_phase_two_acceptance.sql')).toBeGreaterThan(files.indexOf('269_p595_menu_recipes_and_batch_fefo.sql'));

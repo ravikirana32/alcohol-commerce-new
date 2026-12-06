@@ -1,0 +1,40 @@
+{
+  "phase": "P617",
+  "version": "0.617.0-dev",
+  "baseline": "P616 cumulative",
+  "migration_added": false,
+  "scope": "Criteria-version-aware reconciliation comparison policy",
+  "changed_files": [
+    "apps/api/src/routes/financeAutomation.ts",
+    "apps/api/src/services/reconciliationFindingComparator.mjs",
+    "tests/fixtures/reconciliation/p617-criteria-version-fixtures.json",
+    "scripts/verify-p617-criteria-version-policy.mjs",
+    "scripts/verify-p617-static.mjs",
+    "docs/P617-IMPLEMENTATION.md",
+    "docs/P617-TEST-PLAN.md",
+    "docs/P617-STATUS.md",
+    "CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "apps/api/package.json",
+    "apps/web/package.json"
+  ],
+  "verification": {
+    "p617_policy": "7/7",
+    "p617_static": "4/4",
+    "p616_regression": "45/45",
+    "p614_regression": "10/10",
+    "p615_regression": "11/11",
+    "typescript_syntax": "314 files; 0 diagnostics",
+    "migration_static": "288 ordered SQL files passed"
+  },
+  "limitations": [
+    "Fixtures are illustrative, not Finance-approved production fixtures.",
+    "PostgreSQL/API/browser runtime, semantic typecheck, production build and Finance UAT not run.",
+    "Cross-version compatibility remains disabled pending Finance approval.",
+    "Production readiness remains NO-GO."
+  ]
+}

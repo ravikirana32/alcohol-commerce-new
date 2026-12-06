@@ -1,0 +1,13 @@
+PASS P635 migration follows P634 and adds immutable tax invoice evidence
+PASS invoice evidence numbering is organisation unique and source transaction unique
+PASS invoice evidence is linked to original tax snapshots and source transaction lines
+PASS only completed retail sales and paid bar tickets may receive invoice evidence
+PASS tax invoice policy validates identifiers, dates, seller fields, supply state and snapshot set
+PASS evidence hash is deterministic and persisted as immutable record
+PASS regulatory export run metadata is period bounded, hashed and independently reviewable
+PASS API endpoints require organisation scope and explicit permissions
+PASS tax invoice evidence API route is mounted
+PASS policy and route boundary tests cover validation and tenant/transaction controls
+PASS tax UI exposes invoice evidence register and non-certification warning
+PASS browser test exercises invoice evidence workspace visibility
+P635 verification: 12/12 passed

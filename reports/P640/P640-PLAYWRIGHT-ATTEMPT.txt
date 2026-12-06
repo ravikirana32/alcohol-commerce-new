@@ -1,0 +1,5 @@
+
+> alcohol-commerce-platform@0.640.0-dev test:e2e
+> playwright test --grep P640 sync health
+
+error: unknown command 'test'

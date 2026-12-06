@@ -180,6 +180,10 @@ test('retries a partial tab payment with the same idempotency key and preserves 
 });
 
 test('confirms a captured Razorpay tab payment through the server verifier', async ({ page }) => {
+  const webhookRequests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/payments/provider-webhooks/')) webhookRequests.push(request.url());
+  });
   await page.addInitScript(() => {
     type CheckoutOptions = {
       order_id: string;
@@ -244,6 +248,9 @@ test('confirms a captured Razorpay tab payment through the server verifier', asy
     razorpayPaymentId: 'pay_test123',
     razorpaySignature: 'a'.repeat(64)
   }]);
+  // Webhooks are server-to-server. The browser must rely on the authenticated
+  // API's server-side provider verification, never call the provider webhook URL.
+  expect(webhookRequests).toHaveLength(0);
 });
 
 test('splits the remaining amount evenly to the cent', async ({ page }) => {

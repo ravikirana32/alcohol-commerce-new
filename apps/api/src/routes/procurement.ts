@@ -479,3 +479,147 @@ procurementRouter.post('/procurement/invoice-match-runs/:runId/decision',require
   return res.json({data:decision.rows[0],status});
  }catch(e:any){await c.query('ROLLBACK');if(e?.code==='23505')return fail(res,'INVOICE_MATCH_ALREADY_REVIEWED','Invoice match variance has already been reviewed',409);throw e;}finally{c.release();}
 });
+
+// P632: supplier payments are recorded as internal subledger evidence only. No provider dispatch or GL posting occurs here.
+procurementRouter.get('/procurement/supplier-payments',requirePermission('procurement:read'),async(req,res)=>{
+ const r=await pool.query(`SELECT p.*,s.name supplier_name,
+   p.amount-COALESCE((SELECT SUM(a0.amount) FROM supplier_payment_allocations a0 WHERE a0.payment_id=p.id AND a0.organisation_id=p.organisation_id),0) AS unallocated_amount,
+   COALESCE((SELECT json_agg(json_build_object('invoiceId',a.supplier_invoice_id,'amount',a.amount,'invoiceNumber',i.invoice_number) ORDER BY i.invoice_number)
+     FROM supplier_payment_allocations a JOIN supplier_invoices i ON i.id=a.supplier_invoice_id AND i.organisation_id=a.organisation_id
+     WHERE a.payment_id=p.id AND a.organisation_id=p.organisation_id),'[]'::json) allocations
+  FROM supplier_payments p JOIN suppliers s ON s.id=p.supplier_id AND s.organisation_id=p.organisation_id
+  WHERE p.organisation_id=$1 ORDER BY p.payment_date DESC,p.created_at DESC LIMIT 300`,[org(req)]);
+ return res.json({data:r.rows,providerDispatchEnabled:false,glPosted:false});
+});
+
+procurementRouter.post('/procurement/supplier-payments',requirePermission('procurement:manage'),async(req,res)=>{
+ const line=z.object({invoiceId:uuid,amount:z.number().positive().max(9999999999.99).refine(v=>Math.abs(Math.round(v*100)-v*100)<1e-7)});
+ const s=z.object({supplierId:uuid,outletId:uuid.optional(),paymentNumber:z.string().trim().min(2).max(80),paymentDate:z.string().date(),amount:z.number().positive().max(9999999999.99).refine(v=>Math.abs(Math.round(v*100)-v*100)<1e-7),paymentMethod:z.enum(['CASH','BANK_TRANSFER','CHEQUE','UPI','OTHER']),reference:z.string().trim().max(240).optional(),allocations:z.array(line).max(300).default([])}).safeParse(req.body);
+ if(!s.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:s.error.flatten()}});
+ if(new Set(s.data.allocations.map(a=>a.invoiceId)).size!==s.data.allocations.length)return fail(res,'DUPLICATE_INVOICE_ALLOCATION','An invoice may only be allocated once',400);
+ const amountMinor=Math.round(s.data.amount*100), allocationMinor=s.data.allocations.map(a=>Math.round(a.amount*100));
+ if(allocationMinor.reduce((a,b)=>a+b,0)>amountMinor)return fail(res,'ALLOCATIONS_EXCEED_PAYMENT','Allocations cannot exceed payment amount',400);
+ const key=String(req.get('Idempotency-Key')??'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{15,120}$/.test(key))return fail(res,'IDEMPOTENCY_KEY_REQUIRED','Provide a 16-120 character Idempotency-Key header');
+ const fingerprint=createHash('sha256').update(JSON.stringify({...s.data,allocations:[...s.data.allocations].sort((a,b)=>a.invoiceId.localeCompare(b.invoiceId))})).digest('hex');
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const replay=await c.query('SELECT * FROM supplier_payments WHERE organisation_id=$1 AND idempotency_key=$2 FOR UPDATE',[org(req),key]);
+  if(replay.rowCount){if(replay.rows[0].request_fingerprint!==fingerprint){await c.query('ROLLBACK');return fail(res,'IDEMPOTENCY_KEY_CONFLICT','Idempotency key was used with a different payment payload',409);}await c.query('COMMIT');return res.json({data:replay.rows[0],replayed:true});}
+  const supplier=await c.query('SELECT id FROM suppliers WHERE id=$1 AND organisation_id=$2 AND status=\'ACTIVE\'',[s.data.supplierId,org(req)]);
+  if(!supplier.rowCount){await c.query('ROLLBACK');return fail(res,'SUPPLIER_NOT_ACTIVE','Active supplier not found in this organisation',404);}
+  if(s.data.outletId){const outlet=await c.query('SELECT id FROM outlets WHERE id=$1 AND organisation_id=$2',[s.data.outletId,org(req)]);if(!outlet.rowCount){await c.query('ROLLBACK');return fail(res,'OUTLET_NOT_FOUND','Outlet not found in this organisation',404);}}
+  const payment=await c.query(`INSERT INTO supplier_payments(organisation_id,supplier_id,outlet_id,payment_number,payment_date,amount,payment_method,reference,status,idempotency_key,request_fingerprint,created_by)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,'DRAFT',$9,$10,$11) RETURNING *`,[org(req),s.data.supplierId,s.data.outletId??null,s.data.paymentNumber,s.data.paymentDate,s.data.amount,s.data.paymentMethod,s.data.reference??null,key,fingerprint,actor(req)]);
+  for(const allocation of s.data.allocations){
+   const invoice=await c.query(`SELECT id FROM supplier_invoices WHERE id=$1 AND organisation_id=$2 AND supplier_id=$3 AND status IN ('OPEN','PART_PAID')`,[allocation.invoiceId,org(req),s.data.supplierId]);
+   if(!invoice.rowCount)throw new Error('PAYMENT_INVOICE_SCOPE_OR_STATUS');
+   await c.query(`INSERT INTO supplier_payment_allocations(organisation_id,payment_id,supplier_invoice_id,supplier_id,amount) VALUES($1,$2,$3,$4,$5)`,[org(req),payment.rows[0].id,allocation.invoiceId,s.data.supplierId,allocation.amount]);
+  }
+  await c.query(`INSERT INTO supplier_payment_audit_events(organisation_id,payment_id,actor_user_id,event_type,details) VALUES($1,$2,$3,'SUPPLIER_PAYMENT_CREATED',$4)`,[org(req),payment.rows[0].id,actor(req),{allocationCount:s.data.allocations.length,unallocatedAdvance:Math.round((amountMinor-allocationMinor.reduce((a,b)=>a+b,0)))/100}]);
+  await audit(c,req,'SUPPLIER_PAYMENT',payment.rows[0].id,'SUPPLIER_PAYMENT_CREATED',{allocationCount:s.data.allocations.length});
+  await c.query('COMMIT');return res.status(201).json({data:payment.rows[0],unallocatedAdvance:Math.round((amountMinor-allocationMinor.reduce((a,b)=>a+b,0)))/100,replayed:false,providerDispatchEnabled:false,glPosted:false});
+ }catch(e:any){await c.query('ROLLBACK');if(e?.code==='23505')return fail(res,'SUPPLIER_PAYMENT_EXISTS','Payment number or idempotency key already exists',409);if(e?.message==='PAYMENT_INVOICE_SCOPE_OR_STATUS')return fail(res,'PAYMENT_INVOICE_INVALID','Allocated invoice must belong to this supplier and be OPEN or PART_PAID',409);throw e;}finally{c.release();}
+});
+
+procurementRouter.post('/procurement/supplier-payments/:paymentId/approve',requirePermission('procurement:approve'),async(req,res)=>{
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const p=await c.query('SELECT * FROM supplier_payments WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.paymentId,org(req)]);
+  if(!p.rowCount){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_FOUND','Supplier payment not found',404);}
+  if(p.rows[0].status!=='DRAFT'){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_REVIEWABLE','Only draft supplier payments can be approved',409);}
+  if(p.rows[0].created_by===actor(req)){await c.query('ROLLBACK');return fail(res,'MAKER_CHECKER_REQUIRED','Payment creator cannot approve the same payment',403);}
+  const updated=await c.query(`UPDATE supplier_payments SET status='APPROVED',reviewed_by=$1,reviewed_at=NOW() WHERE id=$2 RETURNING *`,[actor(req),req.params.paymentId]);
+  await c.query(`INSERT INTO supplier_payment_audit_events(organisation_id,payment_id,actor_user_id,event_type) VALUES($1,$2,$3,'SUPPLIER_PAYMENT_APPROVED')`,[org(req),req.params.paymentId,actor(req)]);
+  await audit(c,req,'SUPPLIER_PAYMENT',req.params.paymentId,'SUPPLIER_PAYMENT_APPROVED');await c.query('COMMIT');return res.json({data:updated.rows[0]});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+});
+
+procurementRouter.post('/procurement/supplier-payments/:paymentId/reject',requirePermission('procurement:approve'),async(req,res)=>{
+ const s=z.object({reason:z.string().trim().min(3).max(1000)}).safeParse(req.body);
+ if(!s.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:s.error.flatten()}});
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const p=await c.query('SELECT * FROM supplier_payments WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.paymentId,org(req)]);
+  if(!p.rowCount){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_FOUND','Supplier payment not found',404);}
+  if(p.rows[0].status!=='DRAFT'){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_REVIEWABLE','Only draft supplier payments can be rejected',409);}
+  if(p.rows[0].created_by===actor(req)){await c.query('ROLLBACK');return fail(res,'MAKER_CHECKER_REQUIRED','Payment creator cannot reject the same payment',403);}
+  const updated=await c.query(`UPDATE supplier_payments SET status='REJECTED',reviewed_by=$1,reviewed_at=NOW(),review_reason=$2 WHERE id=$3 RETURNING *`,[actor(req),s.data.reason,req.params.paymentId]);
+  await c.query(`INSERT INTO supplier_payment_audit_events(organisation_id,payment_id,actor_user_id,event_type,details) VALUES($1,$2,$3,'SUPPLIER_PAYMENT_REJECTED',$4)`,[org(req),req.params.paymentId,actor(req),{reason:s.data.reason}]);
+  await audit(c,req,'SUPPLIER_PAYMENT',req.params.paymentId,'SUPPLIER_PAYMENT_REJECTED',{reason:s.data.reason});await c.query('COMMIT');return res.json({data:updated.rows[0]});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+});
+
+procurementRouter.post('/procurement/supplier-payments/:paymentId/post',requirePermission('procurement:manage'),async(req,res)=>{
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const p=await c.query('SELECT * FROM supplier_payments WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.paymentId,org(req)]);
+  if(!p.rowCount){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_FOUND','Supplier payment not found',404);}
+  if(p.rows[0].status==='POSTED'){await c.query('COMMIT');return res.json({data:p.rows[0],replayed:true,providerDispatchEnabled:false,glPosted:false});}
+  if(p.rows[0].status!=='APPROVED'){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_APPROVED','Supplier payment must be approved before posting',409);}
+  const allocations=await c.query(`SELECT a.*,i.total_amount,i.status invoice_status FROM supplier_payment_allocations a JOIN supplier_invoices i ON i.id=a.supplier_invoice_id AND i.organisation_id=a.organisation_id WHERE a.payment_id=$1 AND a.organisation_id=$2 ORDER BY a.supplier_invoice_id FOR UPDATE OF i`,[req.params.paymentId,org(req)]);
+  for(const a of allocations.rows){
+   if(!['OPEN','PART_PAID'].includes(a.invoice_status)){await c.query('ROLLBACK');return fail(res,'INVOICE_NOT_PAYABLE','Allocated invoice is no longer payable',409);}
+   const paid=await c.query(`SELECT COALESCE(SUM(a2.amount),0)::numeric paid FROM supplier_payment_allocations a2 JOIN supplier_payments p2 ON p2.id=a2.payment_id AND p2.organisation_id=a2.organisation_id WHERE a2.supplier_invoice_id=$1 AND a2.organisation_id=$2 AND p2.status='POSTED'`,[a.supplier_invoice_id,org(req)]);
+   if(Number(paid.rows[0].paid)+Number(a.amount)>Number(a.total_amount)+0.0001){await c.query('ROLLBACK');return fail(res,'INVOICE_OVERPAYMENT','Payment allocation exceeds invoice outstanding balance',409);}
+  }
+  const updated=await c.query(`UPDATE supplier_payments SET status='POSTED',posted_by=$1,posted_at=NOW() WHERE id=$2 RETURNING *`,[actor(req),req.params.paymentId]);
+  for(const a of allocations.rows){
+   const paid=await c.query(`SELECT COALESCE(SUM(a2.amount),0)::numeric paid FROM supplier_payment_allocations a2 JOIN supplier_payments p2 ON p2.id=a2.payment_id AND p2.organisation_id=a2.organisation_id WHERE a2.supplier_invoice_id=$1 AND a2.organisation_id=$2 AND p2.status='POSTED'`,[a.supplier_invoice_id,org(req)]);
+   const status=Number(paid.rows[0].paid)>=Number(a.total_amount)-0.0001?'PAID':'PART_PAID';
+   await c.query('UPDATE supplier_invoices SET status=$1 WHERE id=$2 AND organisation_id=$3',[status,a.supplier_invoice_id,org(req)]);
+  }
+  await c.query(`INSERT INTO supplier_payment_audit_events(organisation_id,payment_id,actor_user_id,event_type,details) VALUES($1,$2,$3,'SUPPLIER_PAYMENT_POSTED',$4)`,[org(req),req.params.paymentId,actor(req),{allocationCount:allocations.rowCount}]);
+  await audit(c,req,'SUPPLIER_PAYMENT',req.params.paymentId,'SUPPLIER_PAYMENT_POSTED',{allocationCount:allocations.rowCount});
+  await c.query('COMMIT');return res.json({data:updated.rows[0],replayed:false,providerDispatchEnabled:false,glPosted:false});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+});
+
+// Apply an already-posted, unallocated supplier advance to an outstanding invoice.
+procurementRouter.post('/procurement/supplier-payments/:paymentId/allocations',requirePermission('procurement:manage'),async(req,res)=>{
+ const s=z.object({invoiceId:uuid,amount:z.number().positive().max(9999999999.99).refine(v=>Math.abs(Math.round(v*100)-v*100)<1e-7)}).safeParse(req.body);
+ if(!s.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:s.error.flatten()}});
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const payment=await c.query('SELECT * FROM supplier_payments WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.paymentId,org(req)]);
+  if(!payment.rowCount){await c.query('ROLLBACK');return fail(res,'PAYMENT_NOT_FOUND','Supplier payment not found',404);}
+  if(payment.rows[0].status!=='POSTED'){await c.query('ROLLBACK');return fail(res,'ADVANCE_NOT_POSTED','Only posted supplier advances can receive new allocations',409);}
+  const invoice=await c.query(`SELECT * FROM supplier_invoices WHERE id=$1 AND organisation_id=$2 AND supplier_id=$3 FOR UPDATE`,[s.data.invoiceId,org(req),payment.rows[0].supplier_id]);
+  if(!invoice.rowCount||!['OPEN','PART_PAID'].includes(invoice.rows[0].status)){await c.query('ROLLBACK');return fail(res,'PAYMENT_INVOICE_INVALID','Invoice must belong to this supplier and be OPEN or PART_PAID',409);}
+  const current=await c.query(`SELECT COALESCE(SUM(a.amount),0)::numeric allocated,
+    COALESCE(SUM(a.amount) FILTER (WHERE p.status='POSTED'),0)::numeric posted_allocated
+   FROM supplier_payment_allocations a JOIN supplier_payments p ON p.id=a.payment_id AND p.organisation_id=a.organisation_id
+   WHERE a.supplier_invoice_id=$1 AND a.organisation_id=$2`,[s.data.invoiceId,org(req)]);
+  const advanceUsed=await c.query('SELECT COALESCE(SUM(amount),0)::numeric allocated FROM supplier_payment_allocations WHERE payment_id=$1 AND organisation_id=$2',[req.params.paymentId,org(req)]);
+  const outstanding=Number(invoice.rows[0].total_amount)-Number(current.rows[0].posted_allocated);
+  if(Number(advanceUsed.rows[0].allocated)+s.data.amount>Number(payment.rows[0].amount)+0.0001){await c.query('ROLLBACK');return fail(res,'ADVANCE_OVERALLOCATED','Allocation exceeds the remaining supplier advance',409);}
+  if(s.data.amount>outstanding+0.0001){await c.query('ROLLBACK');return fail(res,'INVOICE_OVERPAYMENT','Allocation exceeds invoice outstanding balance',409);}
+  const allocation=await c.query(`INSERT INTO supplier_payment_allocations(organisation_id,payment_id,supplier_invoice_id,supplier_id,amount) VALUES($1,$2,$3,$4,$5) RETURNING *`,[org(req),req.params.paymentId,s.data.invoiceId,payment.rows[0].supplier_id,s.data.amount]);
+  const newPaid=Number(current.rows[0].posted_allocated)+s.data.amount;
+  const status=newPaid>=Number(invoice.rows[0].total_amount)-0.0001?'PAID':'PART_PAID';
+  await c.query('UPDATE supplier_invoices SET status=$1 WHERE id=$2 AND organisation_id=$3',[status,s.data.invoiceId,org(req)]);
+  await c.query(`INSERT INTO supplier_payment_audit_events(organisation_id,payment_id,actor_user_id,event_type,details) VALUES($1,$2,$3,'SUPPLIER_ADVANCE_ALLOCATED',$4)`,[org(req),req.params.paymentId,actor(req),{invoiceId:s.data.invoiceId,amount:s.data.amount}]);
+  await audit(c,req,'SUPPLIER_PAYMENT',req.params.paymentId,'SUPPLIER_ADVANCE_ALLOCATED',{invoiceId:s.data.invoiceId,amount:s.data.amount});
+  await c.query('COMMIT');return res.status(201).json({data:allocation.rows[0],invoiceStatus:status});
+ }catch(e:any){await c.query('ROLLBACK');if(e?.code==='23505')return fail(res,'DUPLICATE_PAYMENT_ALLOCATION','This payment is already allocated to the invoice',409);throw e;}finally{c.release();}
+});
+
+procurementRouter.get('/procurement/accounts-payable/ageing',requirePermission('procurement:read'),async(req,res)=>{
+ const asOf=String(req.query.asOf??new Date().toISOString().slice(0,10));
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(asOf)||Number.isNaN(Date.parse(`${asOf}T00:00:00Z`)))return fail(res,'INVALID_AS_OF_DATE','asOf must be an ISO date YYYY-MM-DD',400);
+ const r=await pool.query(`WITH invoice_balances AS (
+  SELECT i.id,i.supplier_id,s.name supplier_name,i.invoice_number,i.invoice_date,
+   COALESCE(i.due_date,i.invoice_date+s.payment_terms_days) due_date,i.status,
+   i.total_amount-COALESCE(SUM(a.amount) FILTER (WHERE p.status='POSTED'),0) outstanding
+  FROM supplier_invoices i JOIN suppliers s ON s.id=i.supplier_id AND s.organisation_id=i.organisation_id
+  LEFT JOIN supplier_payment_allocations a ON a.supplier_invoice_id=i.id AND a.organisation_id=i.organisation_id
+  LEFT JOIN supplier_payments p ON p.id=a.payment_id AND p.organisation_id=a.organisation_id
+  WHERE i.organisation_id=$1 AND i.status IN ('OPEN','PART_PAID','DISPUTED')
+  GROUP BY i.id,s.id
+ ) SELECT supplier_id,supplier_name,
+  COALESCE(SUM(outstanding) FILTER (WHERE status<>'DISPUTED' AND due_date >= $2::date),0)::numeric(14,2) current_amount,
+  COALESCE(SUM(outstanding) FILTER (WHERE status<>'DISPUTED' AND due_date < $2::date AND due_date >= $2::date-30),0)::numeric(14,2) days_1_30,
+  COALESCE(SUM(outstanding) FILTER (WHERE status<>'DISPUTED' AND due_date < $2::date-30 AND due_date >= $2::date-60),0)::numeric(14,2) days_31_60,
+  COALESCE(SUM(outstanding) FILTER (WHERE status<>'DISPUTED' AND due_date < $2::date-60 AND due_date >= $2::date-90),0)::numeric(14,2) days_61_90,
+  COALESCE(SUM(outstanding) FILTER (WHERE status<>'DISPUTED' AND due_date < $2::date-90),0)::numeric(14,2) days_90_plus,
+  COALESCE(SUM(outstanding) FILTER (WHERE status='DISPUTED'),0)::numeric(14,2) disputed_amount,
+  COALESCE(SUM(outstanding),0)::numeric(14,2) total_outstanding,
+  COUNT(*) FILTER (WHERE outstanding>0)::int open_invoice_count
+ FROM invoice_balances WHERE outstanding>0 GROUP BY supplier_id,supplier_name ORDER BY supplier_name`,[org(req),asOf]);
+ return res.json({asOf,data:r.rows,source:'supplier_invoice_subledger',glReconciled:false});
+});

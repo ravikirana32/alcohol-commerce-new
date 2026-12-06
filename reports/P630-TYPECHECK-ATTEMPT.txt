@@ -1,0 +1,4 @@
+Semantic TypeScript typecheck: NOT RUN successfully.
+Command: npm run typecheck
+Result: exited 2 because workspace dependencies/type declarations are absent (express, pg, zod, vitest, @types/node, React/Vite types).
+This is an environment/dependency failure, not a passing typecheck. Install dependencies with npm ci in a provisioned environment and rerun.

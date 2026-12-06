@@ -1,0 +1,14 @@
+PASS governed report runner supports only the five approved report codes
+PASS source queries enforce organisation and outlet scope for retail/bar and finance data
+PASS client-supplied report rows are no longer accepted for export evidence
+PASS saved report execution checks tenant ownership and ACTIVE status
+PASS report execution persists deterministic hash and source basis totals
+PASS outlet filter is verified against the active organisation
+PASS scheduled delivery remains explicitly disabled and not misrepresented as live
+PASS unit tests cover tenant query, posted journal P&L, hash and totals
+PASS API route boundary tests cover auth, source query and saved report controls
+PASS Supertest API tests exercise authentication gates for saved, run and export endpoints
+PASS browser test exercises reporting dashboard and evidence-backed export
+PASS reports UI adds inventory, posted-journal P&L and governed export controls
+PASS feature matrix retains explicit evidence boundary
+P636 verification: 13/13 passed

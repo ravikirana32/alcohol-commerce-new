@@ -1,0 +1,655 @@
+### scripts/verify-p600-reconciliation.mjs (exit 0)
+PASS P600 migration exists
+PASS P600 policy service exists
+PASS P600 policy tests exist
+PASS P600 database test exists
+PASS Cumulative gap register updated
+PASS Bank match attempts capture exact reconciliation evidence
+PASS Chargeback events are append-only
+PASS Bank match attempts are append-only
+PASS Bank match requires a fully matched settlement batch
+PASS Bank mismatch is not linked as a successful match
+PASS Chargeback state machine is enforced
+PASS Chargeback event history is appended on transitions
+PASS Bank match attempt history endpoint is tenant scoped
+P600 static verification passed: 13/13.
+
+### scripts/verify-p601-financial-reversals.mjs (exit 0)
+PASS Migration 275 adds append-only reversal decision evidence
+PASS Migration grants approval permission only to owner roles
+PASS Request endpoint is organisation scoped and permission gated
+PASS Review endpoint enforces dedicated permission and maker-checker
+PASS Approval creates a reversal journal with inverted lines
+PASS Reversal approval checks accounting period
+PASS Decision history is queryable and append-only
+PASS Policy tests cover reversal invariants
+PASS Root gap register contains P601 and maintenance policy
+PASS Root future roadmap contains next finance controls phase
+P601 static verification: 10/10 passed
+
+### scripts/verify-p602-source-journal-reconciliation.mjs (exit 0)
+PASS durable reconciliation run table
+PASS append-only run evidence trigger
+PASS tenant-scoped source posting query
+PASS missing journal detection
+PASS unposted journal detection
+PASS integer-paisa balance comparison
+PASS run creation API permission guarded
+PASS run listing API permission guarded
+PASS run detail API tenant scoped
+PASS root gap register updated
+PASS root future roadmap updated
+P602 static verification: 11/11 PASS
+
+### scripts/verify-p603-gl-reconciliation.mjs (exit 0)
+PASS durable GL run table
+PASS append-only GL evidence trigger
+PASS organisation-scoped journal query
+PASS period date validation
+PASS one-paisa journal balance check
+PASS draft journal exception
+PASS inactive account activity exception
+PASS non-postable account activity exception
+PASS run endpoint permission guarded
+PASS run history tenant scoped
+PASS root gap register updated
+PASS root future roadmap updated
+P603 static verification: 12/12 PASS
+
+### scripts/verify-p604-settlement-reconciliation.mjs (exit 0)
+PASS durable settlement run table
+PASS append-only evidence trigger
+PASS organisation-scoped settlement source
+PASS period date validation
+PASS source posting missing detection
+PASS mapping and fee mapping checks
+PASS integer-paisa amount comparisons
+PASS finance-manage execution permission
+PASS finance-view history permission
+PASS tenant-scoped run detail
+PASS root gap register updated
+PASS root roadmap updated
+P604 static verification: 12/12 PASS
+
+### scripts/verify-p605-inventory-reconciliation.mjs (exit 0)
+PASS migration creates immutable run evidence
+PASS run endpoint requires finance manage
+PASS history and detail require finance view
+PASS tenant scoping applied to run queries
+PASS FIFO layers and stock balances compared
+PASS GL balance limited to posted journals
+PASS mapping ambiguity and account validity handled
+PASS unvalued quantities and open cost exceptions reported
+PASS currency and value mismatch reported
+PASS evidence is read-only with explicit limitations
+PASS P605 migration is ordered after P604
+P605 static verification: 11/11 passed
+
+### scripts/verify-p606-tax-reconciliation.mjs (exit 0)
+PASS append-only tax run table
+PASS append-only mutation trigger
+PASS finance manage run permission
+PASS finance view history permission
+PASS finance view detail permission
+PASS tenant-scoped run history
+PASS tenant-scoped run detail
+PASS snapshot evidence inspected
+PASS source posting evidence inspected
+PASS GL tax liability balance inspected
+PASS no automatic journal posting in reconciliation route
+PASS refund limitation disclosed
+P606 static verification: 12/12 passed
+
+### scripts/verify-p607-ap-reconciliation.mjs (exit 0)
+PASS append-only AP evidence table
+PASS append-only mutation trigger
+PASS tenant-scoped run persistence
+PASS PURCHASE credit mapping
+PASS posted PURCHASE source posting lookup
+PASS posted AP journal amount check
+PASS open and disputed invoice scope
+PASS partial-paid limitation disclosed in findings
+PASS three-way match and GRN evidence
+PASS finance manage permission on run API
+PASS finance view permission on history/detail
+PASS tenant scope on run detail
+P607 static checks: 12/12 passed
+
+### scripts/verify-p608-cash-bank-reconciliation.mjs (exit 0)
+PASS append-only reconciliation evidence table
+PASS append-only mutation trigger
+PASS organisation-scoped closed shift query
+PASS declared versus expected cash check
+PASS denomination cash count comparison
+PASS multiple counter ambiguity disclosed
+PASS bank statement to settlement comparison
+PASS bank settlement confirmation required
+PASS unmatched bank lines detected
+PASS finance manage permission on run API
+PASS finance view permissions on history/detail
+PASS tenant-scoped run detail
+P608 static checks: 12/12 passed
+
+### scripts/verify-p609-reconciliation-governance.mjs (exit 0)
+PASS maker-checker request evidence table
+PASS immutable decision evidence table
+PASS single pending request uniqueness
+PASS request status constrained to one decision transition
+PASS decision evidence append-only trigger
+PASS dashboard includes P603-P608 sources
+PASS dashboard finance:view guarded
+PASS exception register finance:view guarded
+PASS disposition request finance:manage guarded
+PASS decision finance:manage guarded
+PASS maker cannot approve own request
+PASS tenant scoped source run lookup
+P609 static checks: 12/12 passed
+
+### scripts/verify-p610-period-close-governance.mjs (exit 0)
+PASS period close waiver table
+PASS independent waiver decision evidence
+PASS immutable close evidence with hash
+PASS waiver request API permission
+PASS waiver reviewer permission
+PASS maker cannot review own waiver
+PASS close evidence API tenant scoped
+PASS period close checks P603-P608
+PASS pending P609 disposition blocks close
+PASS approved waiver required for existing exception
+PASS close blocked by reconciliation blockers
+PASS evidence hash persisted
+P610 static checks: 12/12 passed
+
+### scripts/verify-p611-period-close-workspace.mjs (exit 0)
+PASS period close workspace integrated in finance navigation
+PASS finance navigation includes period-close permission
+PASS period list and selection
+PASS reconciliation phase status cards/table
+PASS waiver request form
+PASS waiver queue and review actions
+PASS close evidence history and hash display
+PASS period close action permission guarded
+PASS waiver list API tenant scoped
+PASS waiver review API maker-checker
+PASS close API continues to enforce P610 blockers
+PASS responsive styles exist
+P611 static checks: 12/12 passed
+
+### scripts/verify-p612-exception-evidence.mjs (exit 0)
+PASS phase source map is a fixed P603-P608 allowlist
+PASS finding lookup is tenant scoped
+PASS finding index is validated
+PASS finding fingerprint uses canonical stored finding JSON
+PASS detail endpoint requires finance:view
+PASS evidence endpoint requires finance:manage
+PASS evidence is linked to exact finding fingerprint
+PASS evidence payload has SHA-256 fingerprint
+PASS migration constrains phase, evidence type and finding index
+PASS database rejects evidence update and delete
+PASS UI provides finding drilldown and evidence form
+PASS UI explicitly preserves finding status
+P612 static checks: 12/12 passed
+
+### scripts/verify-p613-reconciliation-recheck.mjs (exit 0)
+PASS recheck phase uses fixed P603-P608 table allowlist
+PASS request requires a source finding and distinct candidate run
+PASS candidate run must be newer than source run
+PASS both runs are organisation scoped
+PASS request stores source and candidate snapshot fingerprints
+PASS requester cannot review own recheck
+PASS review revalidates immutable snapshots before decision
+PASS review outcome is attestation and does not resolve or post
+PASS review permission is finance period close
+PASS request list and append-only event history are tenant scoped
+PASS migration restricts status and stores immutable source references
+PASS database enforces one-way reviewed transition and append-only audit
+PASS source reconciliation migrations retain append-only triggers
+P613 static checks: 13/13 passed
+
+### scripts/verify-p614-reconciliation-comparison.mjs (exit 0)
+PASS all six source phases allowlisted
+PASS no array-index identity fallback
+PASS ambiguous matches explicit
+PASS non-comparable findings explicit
+PASS newer candidate required
+PASS tenant scoped source lookup
+PASS read permission enforced
+PASS comparison is non-mutating
+PASS append-only evidence table
+PASS no dynamic table identifiers
+10/10 passed
+
+### scripts/verify-p615-comparison-evidence.mjs (exit 0)
+PASS durable comparison POST requires finance manage
+PASS comparison evidence list requires finance view
+PASS comparison evidence writes tenant id and actor
+PASS source and candidate snapshots fingerprinted
+PASS comparison payload fingerprinted
+PASS source duplicate identities become ambiguous
+PASS candidate duplicate identities become ambiguous
+PASS no automatic finding resolution
+PASS comparison evidence fingerprint migration
+PASS comparison evidence lookup tenant scoped
+PASS comparison remains source-run non-mutating
+11/11 passed
+
+### scripts/verify-p616-comparison-fixtures.mjs (exit 0)
+PASS P603 valid identity matches
+PASS P603 missing required identity is non-comparable
+PASS P603 non-identity field changes do not change identity
+PASS P603 missing candidate finding is absent
+PASS P603 reordered candidate findings match by identity
+PASS P603 duplicate source identity is ambiguous
+PASS P603 duplicate candidate identity is ambiguous
+PASS P604 valid identity matches
+PASS P604 missing required identity is non-comparable
+PASS P604 non-identity field changes do not change identity
+PASS P604 missing candidate finding is absent
+PASS P604 reordered candidate findings match by identity
+PASS P604 duplicate source identity is ambiguous
+PASS P604 duplicate candidate identity is ambiguous
+PASS P605 valid identity matches
+PASS P605 missing required identity is non-comparable
+PASS P605 non-identity field changes do not change identity
+PASS P605 missing candidate finding is absent
+PASS P605 reordered candidate findings match by identity
+PASS P605 duplicate source identity is ambiguous
+PASS P605 duplicate candidate identity is ambiguous
+PASS P606 valid identity matches
+PASS P606 missing required identity is non-comparable
+PASS P606 non-identity field changes do not change identity
+PASS P606 missing candidate finding is absent
+PASS P606 reordered candidate findings match by identity
+PASS P606 duplicate source identity is ambiguous
+PASS P606 duplicate candidate identity is ambiguous
+PASS P607 valid identity matches
+PASS P607 missing required identity is non-comparable
+PASS P607 non-identity field changes do not change identity
+PASS P607 missing candidate finding is absent
+PASS P607 reordered candidate findings match by identity
+PASS P607 duplicate source identity is ambiguous
+PASS P607 duplicate candidate identity is ambiguous
+PASS P608 valid identity matches
+PASS P608 missing required identity is non-comparable
+PASS P608 non-identity field changes do not change identity
+PASS P608 missing candidate finding is absent
+PASS P608 reordered candidate findings match by identity
+PASS P608 duplicate source identity is ambiguous
+PASS P608 duplicate candidate identity is ambiguous
+PASS empty identity value is non-comparable
+PASS unknown phase is non-comparable
+PASS fixture contract lists all required edge cases
+45 P616 fixture checks passed
+
+### scripts/verify-p617-criteria-version-policy.mjs (exit 0)
+PASS equal_versions
+PASS different_versions
+PASS missing_source_version
+PASS missing_candidate_version
+PASS blank_version
+7 P617 criteria policy checks passed
+
+### scripts/verify-p617-static.mjs (exit 0)
+P617 criteria policy regression checks passed under P618 wrapper
+
+### scripts/verify-p618-criteria-compatibility.mjs (exit 0)
+41 P618 source profile and compatibility checks passed
+
+### scripts/verify-p618-static.mjs (exit 0)
+P618 static integration checks 5/5 passed
+
+### scripts/verify-p619-replay-integrity.mjs (exit 0)
+P619 replay/integrity static checks 12/12 passed
+
+### scripts/verify-p619-static.mjs (exit 0)
+P619 static integration checks 11/11 passed
+
+### scripts/verify-p620-evidence-review-workspace.mjs (exit 0)
+PASS comparison evidence list remains tenant-scoped and bounded through the paginated P621 endpoint
+PASS list and verify endpoints require finance:view
+PASS UI loads persisted evidence from API
+PASS UI exposes integrity status filters
+PASS UI triggers read-only verification endpoint
+PASS UI does not label integrity verification as approval or resolution
+PASS UI displays policy and fingerprint metadata
+PASS UI exposes persisted comparison payload details
+PASS legacy evidence is explicitly retained and labelled
+PASS verification result is server-sourced before display
+P620 evidence review checks: 10/10 passed
+
+### scripts/verify-p621-evidence-pagination.mjs (exit 0)
+PASS list endpoint requires finance:view
+PASS limit defaults to 25 and is capped at 100
+PASS offset is validated and bounded
+PASS invalid pagination returns explicit 400 code
+PASS page query is tenant-scoped and parameterized
+PASS total count query is tenant-scoped
+PASS response includes stable pagination metadata
+PASS UI requests bounded 25-row pages
+PASS UI exposes previous/next boundary controls
+PASS UI exposes page count and discloses page-local filter
+PASS UI exposes refresh loading state
+PASS no write path or migration added by P621
+P621 evidence pagination checks: 12/12 passed
+
+### scripts/verify-p622-comparison-evidence-api-tests.mjs (exit 0)
+PASS route integration test mounts finance automation router
+PASS permission denial is tested before database access
+PASS default page size and metadata are tested
+PASS maximum pagination boundaries are tested
+PASS invalid lower, upper, fractional and negative values are tested
+PASS organisation scoping is asserted for list and count queries
+PASS tenant id is sourced from authenticated request context
+PASS ordering and parameterized bounds are asserted
+PASS page-local count and hasMore behaviour are asserted
+PASS test suite keeps endpoint read-only
+P622 API test contract checks: 10/10 passed
+
+### scripts/verify-p623-comparison-evidence-postgres.mjs (exit 0)
+PASS database test is explicitly opt-in
+PASS database URL must use loopback PostgreSQL
+PASS database name must identify a test database
+PASS migration schema and pagination indexes are checked
+PASS two existing organisations are required for tenant tests
+PASS tenant list and count are queried with organisation predicates
+PASS stable timestamp and id ordering with limit and offset is exercised
+PASS test data is isolated in explicit transactions with rollback
+PASS append-only update and delete triggers are exercised
+PASS fingerprint uniqueness is checked within but not across organisations
+P623 PostgreSQL test contract checks: 10/10 passed
+
+### scripts/verify-p624-feature-matrix.mjs (exit 0)
+PASS matrix retains at least the original 54 requirement rows
+PASS requirement IDs are unique
+PASS requirement IDs are non-empty
+PASS all statuses use approved vocabulary
+PASS every requirement has a source evidence reference
+PASS every requirement has an assessment
+PASS every requirement has a target phase or deferral
+PASS Markdown matrix exists and has table rows
+PASS CSV matrix row count matches the authoritative JSON matrix
+PASS product scope names all seven applications
+PASS matrix covers every named product application
+PASS dedicated Brand and Distributor Portals remain separate from Trade Partners
+PASS native mobile app absence is recorded
+PASS consumer legal gate remains backend-only and feature-flagged pending approval
+PASS P585 has 13 mandatory gates
+PASS P585 gates are not falsely marked passed
+PASS root and docs current phase agree
+PASS package versions align
+PASS gap register P624 section and current title exist
+PASS future roadmap links to matrix and programme
+PASS assessment points to latest traceability baseline
+PASS complete delivery programme is retained in docs
+PASS P624 implementation/test/status/report docs exist
+PASS no migration or runtime route change is declared
+
+P624 static checks: 24/24 passed
+
+### scripts/verify-p625-engineering-foundation.mjs (exit 0)
+PASS current version consistent in root and lockfile
+PASS API and web workspaces aligned
+PASS API integration test exercises actual Express app with Supertest
+PASS database helper refuses non-loopback or non-test database
+PASS fixture factories cover tenant, outlet and user
+PASS CI provisions PostgreSQL and runs API, typecheck and build
+PASS high-risk flags disabled in CI
+PASS Playwright API and browser configurations retained
+PASS release safety gates remain unchanged and NO-GO
+
+P625 verifier: 9/9 passed.
+
+### scripts/verify-p626-identity-rbac.mjs (exit 0)
+PASS JWT subject is bound to the referenced database session
+PASS JWT claim shape is validated before use
+PASS Platform privilege is sourced from current database user state
+PASS Stale platform/tenant context is rejected
+PASS Non-active tenant status blocks organisation-scoped authentication
+PASS Membership and role are revalidated on each request
+PASS Organisation switching checks active membership
+PASS Organisation switching creates a distinct server session
+PASS Session identity negative tests exist
+PASS IAM feature status is not overstated
+P626/P627 identity/RBAC verifier: 10/10 passed
+
+### scripts/verify-p627-platform-admin.mjs (exit 0)
+PASS platform router enforces authenticated platform permission
+PASS tenant provisioning starts pending and is audited
+PASS tenant lifecycle transitions are constrained
+PASS subscription assignment requires an active plan and records audit
+PASS plan catalogue supports limits, entitlements and audited changes
+PASS lifecycle event table has tenant and actor foreign keys
+PASS non-active tenant status blocks organisation-scoped authentication
+PASS platform route remains mounted in API
+PASS platform administration UI is permission-gated in navigation
+PASS platform UI includes provisioning, status and plan flows
+PASS HTTP tests cover anonymous access denial
+P627 static verifier: 11/11 passed
+
+### scripts/verify-p628-retail-pos.mjs (exit 0)
+PASS retail checkout is bound to a locked open cashier shift
+PASS committed idempotent retry is returned before requiring a currently open shift
+PASS retail sale stores cashier shift association
+PASS cashier shift migration preserves historical sales and indexes new association
+PASS shift reconciliation prefers explicit sale shift association
+PASS retail POS retains server-priced checkout and same-request retry
+PASS retail sales workspace supports partial refund and physical return allocation
+PASS shift workspace supports open, cash movement and declared cash close
+PASS HTTP boundary tests cover unauthenticated retail and shift operations
+PASS master matrix retains honest partial status and records P628 target
+P628 retail POS verifier: 10/10 passed
+
+### scripts/verify-p629-bar-pos.mjs (exit 0)
+PASS KOT transition policy is centralized
+PASS Forward preparation states are ordered
+PASS Same-state retries are idempotent
+PASS KOT cancellation uses approved ticket void workflow
+PASS Skipped and backward transitions are rejected
+PASS KOT route uses shared lifecycle policy
+PASS KOT route returns unchanged success on replay
+PASS KOT status mutation checks outlet operational access
+PASS KOT status mutation retains organisation-scoped row lock
+PASS KOT transition tests cover success, replay, invalid and cancellation
+PASS P629 verifier is registered
+PASS Runtime test command is registered
+P629 static checks: 12/12 passed
+
+### scripts/verify-p630-catalogue-promotions.mjs (exit 0)
+PASS migration creates tenant-scoped promotion rules and audit events
+PASS promotion code uniqueness is case-insensitive per tenant
+PASS promotion schedule and discount constraints are enforced
+PASS API routes require authentication, organisation scope and permissions
+PASS preview validates outlet and tenant-owned active products
+PASS preview is explicitly non-redeeming and non-posting
+PASS promotion engine enforces time, weekday, channel, eligibility and limits
+PASS promotion engine calculates in integer minor units and caps discounts
+PASS weekday evaluation uses a validated IANA timezone rather than server-local time
+PASS promotion route is mounted in Express application
+PASS promotions UI is connected to navigation and permission map
+PASS price endpoint and catalogue UI support future effective dates with overlap protection
+PASS promotion service tests cover core eligibility and failure paths
+PASS API authentication boundary and browser promotion workflow test sources exist
+P630 verifier: 14/14 passed
+
+### scripts/verify-p631-inventory.mjs (exit 0)
+PASS milli-unit quantity precision
+PASS negative stock prevention
+PASS deterministic FEFO ordering
+PASS expired batch exclusion
+PASS batch quantity precision validation
+PASS aggregate FIFO rounding and detail balancing
+PASS cost layer scoped conditional update
+PASS movement identity retained on cost event
+PASS finance COGS evidence endpoint and disclaimer
+PASS migration FEFO indexes and view
+PASS matrix does not overstate inventory completion
+PASS unit tests cover precision, FEFO, costing and replay
+P631 static checks: 12/12
+
+### scripts/verify-p632-procurement-payables.mjs (exit 0)
+PASS supplier payment routes are authenticated and permission-gated
+PASS maker-checker approval is enforced
+PASS payment posting requires approval and is idempotent
+PASS invoice allocations are supplier scoped and prevent overpayment
+PASS payment creation supports idempotency fingerprint
+PASS provider dispatch and GL posting remain disabled
+PASS posted advances can be allocated later with balance and invoice guards
+PASS AP ageing separates overdue and disputed balances
+PASS migration has tenant-scoped payment and allocation tables
+PASS payment audit and indexes are append-oriented
+PASS frontend exposes payment register and ageing workflows
+PASS integer minor-unit calculation helpers exist
+P632 verification: 12/12 passed
+
+### scripts/verify-p633-payment-orchestration.mjs (exit 0)
+PASS tender registration requires idempotency key and request fingerprint
+PASS tender registration locks source before calculating remaining due
+PASS partial tender totals cannot exceed retail or bar source total
+PASS non-cash tender cannot be marked confirmed before settlement match
+PASS provider reference pair and pending state are validated
+PASS settlement header gross and fees reconcile to item totals
+PASS settlement import is idempotent for exact payload and rejects changed replay
+PASS provider settlement import stores normalized provider identity
+PASS webhook signature and event payload conflict checks remain enforced
+PASS live Razorpay mode remains explicitly gated
+PASS provider adapter remains non-dispatching
+PASS policy tests cover settlement totals and tender over-allocation
+P633 verification: 12/12 passed
+
+### scripts/verify-p634-general-ledger.mjs (exit 0)
+PASS manual journal requires organisation-scoped idempotency key and payload fingerprint
+PASS manual journals use exact minor units and reject non-postable accounts
+PASS GL journal register, detail and account activity endpoints are tenant scoped
+PASS database enforces journal line count, balance and postable account state at posting
+PASS accounting periods cannot overlap within an organisation
+PASS period close checks create pending request and never close automatically
+PASS period close approval requires independent reviewer, fresh close evidence and no journal drift
+PASS period close requests and events are auditable and immutable
+PASS period-close UI clearly separates checks from independent approval
+PASS policy tests cover balanced journals, independent reviewer, stale evidence and overlapping periods
+PASS API authentication boundary and browser close-approval tests are authored
+P634 verification: 11/11 passed
+
+### scripts/verify-p635-tax-regulatory.mjs (exit 0)
+PASS P635 migration follows P634 and adds immutable tax invoice evidence
+PASS invoice evidence numbering is organisation unique and source transaction unique
+PASS invoice evidence is linked to original tax snapshots and source transaction lines
+PASS only completed retail sales and paid bar tickets may receive invoice evidence
+PASS tax invoice policy validates identifiers, dates, seller fields, supply state and snapshot set
+PASS evidence hash is deterministic and persisted as immutable record
+PASS regulatory export run metadata is period bounded, hashed and independently reviewable
+PASS API endpoints require organisation scope and explicit permissions
+PASS tax invoice evidence API route is mounted
+PASS policy and route boundary tests cover validation and tenant/transaction controls
+PASS tax UI exposes invoice evidence register and non-certification warning
+PASS browser test exercises invoice evidence workspace visibility
+P635 verification: 12/12 passed
+
+### scripts/verify-p636-reporting.mjs (exit 0)
+PASS governed report runner supports only the five approved report codes
+PASS source queries enforce organisation and outlet scope for retail/bar and finance data
+PASS client-supplied report rows are no longer accepted for export evidence
+PASS saved report execution checks tenant ownership and ACTIVE status
+PASS report execution persists deterministic hash and source basis totals
+PASS outlet filter is verified against the active organisation
+PASS scheduled delivery remains explicitly disabled and not misrepresented as live
+PASS unit tests cover tenant query, posted journal P&L, hash and totals
+PASS API route boundary tests cover auth, source query and saved report controls
+PASS Supertest API tests exercise authentication gates for saved, run and export endpoints
+PASS browser test exercises reporting dashboard and evidence-backed export
+PASS reports UI adds inventory, posted-journal P&L and governed export controls
+PASS feature matrix retains explicit evidence boundary
+P636 verification: 13/13 passed
+
+### scripts/verify-p637-brand-portal.mjs (exit 0)
+PASS P637 migration is the next ordered migration
+PASS dedicated Brand Portal is routed independently
+PASS brand API requires authentication and organisation scope
+PASS brand profile access is restricted to active BRAND organisations
+PASS campaign targets require active trade relationships and active outlets
+PASS campaign approval requires platform role and legal reference
+PASS claims require active targeted campaign and eligible outlet
+PASS claims explicitly do not create financial postings
+PASS asset registration restricts URI scheme and campaign ownership
+PASS database audit/review records are append-only and claim evidence is immutable
+PASS legacy campaign endpoints cannot bypass P637 review/target governance
+PASS brand UI includes profile, assets, campaigns and claims
+PASS retailer/bar workspace exposes eligible campaign claims
+PASS API and browser test sources exist
+PASS master gap register retained and appended for P637
+PASS version is synchronized
+P637_STATIC_RESULT=16/16
+
+### scripts/verify-p638-distributor-portal.mjs (exit 0)
+PASS migration 299 exists and is non-empty
+PASS distributor router is mounted
+PASS router uses authentication and organisation scope
+PASS profile reads require distributor read permission
+PASS profile writes require distributor manage permission
+PASS self-service is restricted to active distributor organisations
+PASS profile edits reset verification to pending
+PASS platform review has dedicated permission
+PASS review requires explicit reference and note
+PASS review decision is constrained
+PASS profile review evidence is persisted
+PASS audit evidence is persisted
+PASS review and audit evidence is append-only
+PASS outlet assignments are scoped to distributor organisation
+PASS order history is scoped to supplier organisation
+PASS dashboard exposes assignment relationship and order counts
+PASS assignment provisioning checks platform admin
+PASS assignment provisioning validates verified distributor and active retailer/bar outlet
+PASS assignment provisioning records actor and audit
+PASS dedicated distributor UI is mounted in navigation
+PASS UI displays profile, assignments and orders
+PASS dispatch writes fulfilment evidence
+PASS no automatic financial or inventory posting in portal route
+PASS P638 gaps are retained in master register
+PASS feature matrix has P638 distributor row
+P638 static verification: 25/25 passed
+
+### scripts/verify-p639-customer-experience.mjs (exit 0)
+PASS migration 300 adds CRM, loyalty, privacy and customer-sale links
+PASS consent and loyalty evidence are append-only
+PASS customer router mounted before legacy ecosystem routes
+PASS CRM APIs require auth, org scope and fine-grained permissions
+PASS customer reads and updates are organisation scoped
+PASS consent history is append-only and purpose-specific
+PASS sale reward requires completed sale and attached customer
+PASS loyalty earn and redeem use transaction and idempotency
+PASS refund reversal requires confirmed refunded or voided sale
+PASS loyalty event mutation blocked by trigger
+PASS privacy requests are captured without automatic erasure
+PASS segments are organisation scoped and marketing consent filtered
+PASS consumer discovery is feature-flagged off by default
+PASS consumer discovery requires jurisdiction approvals and exposes no transaction capability
+PASS consumer listings require platform legal review
+PASS dedicated CRM UI is mounted in navigation
+PASS UI exposes customer, consent and privacy request workflows
+PASS policy tests cover latest consent, discovery gate and redemption bounds
+PASS HTTP boundary test source covers unauthenticated CRM and privacy operations
+PASS browser E2E source covers customer creation, consent withdrawal and privacy request
+PASS P639 gaps retained
+PASS feature matrix includes P639 CRM/loyalty/consumer rows
+P639 static verification: 22/22 passed
+
+### scripts/verify-p640-offline-sync.mjs (exit 0)
+PASS migration 301 adds conflict evidence and device cursors
+PASS conflict evidence retains incoming and existing identity
+PASS sync batch replay binds organisation, outlet, device and payload
+PASS sequence checkpoint calculates contiguous and observed values
+PASS conflicts are persisted rather than only returned in memory
+PASS batch endpoint exposes cursors and open conflicts
+PASS offline queue uses versioned IndexedDB with atomic sequence metadata
+PASS offline queue claims bounded batches and recovers expired leases
+PASS queue acknowledgement states preserve conflicts and review required
+PASS queue health reports oldest pending and no financial posting
+PASS policy detects gaps and refuses automatic conflict resolution
+PASS health workspace shows batches, gaps and conflicts
+PASS health workspace is mounted in reconciliation workspace
+PASS API route boundary test source exists
+PASS Express HTTP integration source covers unauthenticated intake/list/enrolment
+PASS sequence/replay policy tests cover gaps and tenant binding
+PASS browser E2E source covers sync gap and conflict visibility
+PASS P640 gaps retained
+P640 static verification: 18/18 passed

@@ -1,0 +1,5 @@
+
+> alcohol-commerce-platform@0.642.0-dev test:e2e:p642
+> playwright test --config playwright.frontend.config.ts tests/e2e/p642-integrated-journeys.spec.ts
+
+error: unknown command 'test'

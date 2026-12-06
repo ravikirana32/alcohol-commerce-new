@@ -1,0 +1,17 @@
+{
+  "phase": "P603",
+  "version": "0.603.0-dev",
+  "migration": "apps/api/src/db/277_p603_gl_reconciliation.sql",
+  "added": [
+    "apps/api/src/services/p603GlReconciliationPolicy.ts",
+    "apps/api/src/services/p603GlReconciliationPolicy.test.ts",
+    "apps/api/src/routes/financeAutomation.ts",
+    "scripts/verify-p603-gl-reconciliation.mjs",
+    "docs/P603-IMPLEMENTATION.md",
+    "docs/P603-TEST-PLAN.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md"
+  ],
+  "runtimeAcceptance": "PENDING",
+  "productionRelease": "NO_GO"
+}

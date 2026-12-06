@@ -1,0 +1,48 @@
+# P631 File Difference Report
+
+Added: 21
+Modified: 18
+Deleted: 0
+
+## Added
+- `P631-DELIVERY-REPORT.md`
+- `P631-STATUS.md`
+- `apps/api/src/db/293_p631_inventory_ledger_costing.sql`
+- `apps/api/src/services/inventoryCosting.test.ts`
+- `apps/api/src/services/inventoryLedger.test.ts`
+- `apps/api/src/services/inventoryLedger.ts`
+- `docs/P631-DELIVERY-REPORT.md`
+- `docs/P631-IMPLEMENTATION.md`
+- `docs/P631-STATUS.md`
+- `docs/P631-TEST-PLAN.md`
+- `manifests/P631-CHANGE-MANIFEST.json`
+- `manifests/P631-CUMULATIVE-MANIFEST.json`
+- `reports/P631-BUILD-ATTEMPT.txt`
+- `reports/P631-FILE-DIFF.txt`
+- `reports/P631-HISTORICAL-REGRESSION.txt`
+- `reports/P631-MATRIX-REGRESSION.txt`
+- `reports/P631-MIGRATION-STATIC-VERIFICATION.txt`
+- `reports/P631-STATIC-VERIFICATION.txt`
+- `reports/P631-TYPESCRIPT-SYNTAX.txt`
+- `reports/P631-VITEST-ATTEMPT.txt`
+- `scripts/verify-p631-inventory.mjs`
+
+## Modified
+- `APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md`
+- `CURRENT-PHASE.md`
+- `FUTURE-FIX-ROADMAP.md`
+- `GAP-REGISTER.md`
+- `VERSION`
+- `apps/api/package.json`
+- `apps/api/src/routes/finance.ts`
+- `apps/api/src/services/inventoryBatchFefo.ts`
+- `apps/api/src/services/inventoryCosting.ts`
+- `apps/web/package.json`
+- `docs/CURRENT-PHASE.md`
+- `docs/FINAL-PRODUCTION-ROADMAP.md`
+- `docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv`
+- `docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json`
+- `docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md`
+- `package-lock.json`
+- `package.json`
+- `scripts/verify-p624-feature-matrix.mjs`

@@ -1,0 +1,37 @@
+{
+  "phase": "P620",
+  "version": "0.620.0-dev",
+  "baseline": "P513-P619 cumulative",
+  "summary": "Added a Finance workspace for operational review and read-only integrity verification of persisted reconciliation comparison evidence.",
+  "databaseMigration": null,
+  "apiEndpointsReused": [
+    "GET /api/v1/finance/reconciliation/exceptions/comparison-evidence",
+    "GET /api/v1/finance/reconciliation/exceptions/comparison-evidence/:evidenceId/verify"
+  ],
+  "security": "Existing finance:view permission and organisation-scoped queries retained; no mutation endpoint added.",
+  "filesChanged": [
+    "apps/web/src/components/PeriodCloseWorkspace.tsx",
+    "scripts/verify-p620-evidence-review-workspace.mjs",
+    "docs/P620-IMPLEMENTATION.md",
+    "docs/P620-TEST-PLAN.md",
+    "docs/P620-STATUS.md",
+    "CURRENT-PHASE.md",
+    "docs/CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "apps/api/package.json",
+    "apps/web/package.json"
+  ],
+  "verification": {
+    "verifyP620": "10/10 passed",
+    "verifyP619": "12/12 replay integrity; 11/11 static integration",
+    "typescriptSyntax": "314 files, 0 diagnostics",
+    "postgresRuntime": "NOT RUN",
+    "browserE2E": "NOT RUN",
+    "semanticTypecheckAndBuild": "NOT RUN",
+    "financeUAT": "NOT RUN"
+  },
+  "productionStatus": "NO-GO"
+}

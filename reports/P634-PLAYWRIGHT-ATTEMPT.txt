@@ -1,0 +1,6 @@
+
+> alcohol-commerce-platform@0.634.0-dev test:frontend:p634
+> playwright test --config playwright.frontend.config.ts tests/frontend/p634-period-close.spec.ts
+
+error: unknown command 'test'
+exit=1

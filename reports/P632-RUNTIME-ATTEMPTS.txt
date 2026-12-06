@@ -1,0 +1,8 @@
+P632 runtime verification attempts
+===================================
+Vitest: npm run test:api:p632 -> not run; executable unavailable (vitest: not found).
+Playwright: npm run test:frontend:p632 -> not run; CLI unavailable (unknown command 'test').
+Typecheck: npm run typecheck -> blocked by missing workspace dependencies and type declarations (Express, Zod, pg, Node and Vitest types).
+Build: npm run build -> blocked by same missing dependencies/type declarations.
+PostgreSQL: not run; psql is unavailable in this environment.
+No runtime pass is claimed.

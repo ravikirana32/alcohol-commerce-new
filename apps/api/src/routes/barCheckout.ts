@@ -1450,12 +1450,23 @@ barCheckoutRouter.post('/bar/kot/:kotId/status', requirePermission('bar:sell'), 
     await client.query('BEGIN');
     const kot=await client.query("SELECT * FROM bar_kot_orders WHERE id=$1 AND organisation_id=$2 FOR UPDATE",[req.params.kotId,req.auth!.organisationId]);
     if(!kot.rowCount){await client.query('ROLLBACK');return res.status(404).json({error:{code:'KOT_NOT_FOUND'}});}
-    if(parsed.data.status==='CANCELLED'){
+    const operationalAccess=await checkOutletOperationalAccess(client,req.auth!.organisationId!,kot.rows[0].outlet_id,'BAR_SERVICE',{
+      userId:req.auth!.userId,roleCode:req.auth!.roleCode
+    });
+    if(!operationalAccess.allowed){
       await client.query('ROLLBACK');
-      return res.status(409).json({error:{code:'USE_TICKET_VOID_WORKFLOW',message:'Cancel the unpaid ticket through the manager-authorised void workflow so stock and cost are reversed together'}});
+      return res.status(403).json({error:{code:operationalAccess.code,message:operationalAccess.message}});
     }
-    const allowed:Record<string,string[]>={NEW:['ACCEPTED','CANCELLED'],ACCEPTED:['PREPARING','CANCELLED'],PREPARING:['READY','CANCELLED'],READY:['SERVED'],SERVED:[],CANCELLED:[]};
-    if(!allowed[kot.rows[0].status]?.includes(parsed.data.status)){await client.query('ROLLBACK');return res.status(409).json({error:{code:'INVALID_KOT_TRANSITION',message:`Cannot change KOT from ${kot.rows[0].status} to ${parsed.data.status}`}});}
+    const transition=resolveBarKotTransition(kot.rows[0].status as BarKotStatus,parsed.data.status as BarKotStatus);
+    if(!transition.allowed){
+      await client.query('ROLLBACK');
+      if(transition.code==='USE_TICKET_VOID_WORKFLOW')return res.status(409).json({error:{code:transition.code,message:'Cancel the unpaid ticket through the manager-authorised void workflow so stock and cost are reversed together'}});
+      return res.status(409).json({error:{code:transition.code,message:`Cannot change KOT from ${kot.rows[0].status} to ${parsed.data.status}`}});
+    }
+    if(transition.unchanged){
+      await client.query('COMMIT');
+      return res.json({data:kot.rows[0],unchanged:true});
+    }
     const actorColumn:Record<string,string>={ACCEPTED:'accepted_by',PREPARING:'preparing_by',READY:'ready_by',SERVED:'served_by',CANCELLED:'cancelled_by'};
     const updated=await client.query(`UPDATE bar_kot_orders SET status=$1,${actorColumn[parsed.data.status]}=$2,updated_at=NOW() WHERE id=$3 AND organisation_id=$4 RETURNING *`,[parsed.data.status,req.auth!.userId,req.params.kotId,req.auth!.organisationId]);
     await client.query(`INSERT INTO audit_events(organisation_id,outlet_id,actor_user_id,event_type,entity_type,entity_id,reason,metadata)
@@ -1481,6 +1492,13 @@ barCheckoutRouter.post('/bar/kot/:kotId/reprints', requirePermission('bar:sell')
       [req.params.kotId,req.auth!.organisationId]
     );
     if(!kot.rowCount){await client.query('ROLLBACK');return res.status(404).json({error:{code:'KOT_NOT_FOUND'}});}
+    const operationalAccess=await checkOutletOperationalAccess(client,req.auth!.organisationId!,kot.rows[0].outlet_id,'BAR_SERVICE',{
+      userId:req.auth!.userId,roleCode:req.auth!.roleCode
+    });
+    if(!operationalAccess.allowed){
+      await client.query('ROLLBACK');
+      return res.status(403).json({error:{code:operationalAccess.code,message:operationalAccess.message}});
+    }
     const access=await checkOutletOperationalAccess(client,req.auth!.organisationId!,kot.rows[0].outlet_id,'BAR_SERVICE',{
       userId:req.auth!.userId,roleCode:req.auth!.roleCode
     });

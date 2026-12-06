@@ -1,0 +1,39 @@
+PASS tender registration requires idempotency key and request fingerprint
+PASS tender registration locks source before calculating remaining due
+PASS partial tender totals cannot exceed retail or bar source total
+PASS non-cash tender cannot be marked confirmed before settlement match
+PASS provider reference pair and pending state are validated
+PASS settlement header gross and fees reconcile to item totals
+PASS settlement import is idempotent for exact payload and rejects changed replay
+PASS provider settlement import stores normalized provider identity
+PASS webhook signature and event payload conflict checks remain enforced
+PASS live Razorpay mode remains explicitly gated
+PASS provider adapter remains non-dispatching
+PASS policy tests cover settlement totals and tender over-allocation
+P633 verification: 12/12 passed
+PASS matrix retains at least the original 54 requirement rows
+PASS requirement IDs are unique
+PASS requirement IDs are non-empty
+PASS all statuses use approved vocabulary
+PASS every requirement has a source evidence reference
+PASS every requirement has an assessment
+PASS every requirement has a target phase or deferral
+PASS Markdown matrix exists and has table rows
+PASS CSV matrix row count matches the authoritative JSON matrix
+PASS product scope names all seven applications
+PASS matrix covers every named product application
+PASS Brand/Distributor shared workspace finding is recorded
+PASS native mobile app absence is recorded
+PASS consumer legal gate is recorded
+PASS P585 has 13 mandatory gates
+PASS P585 gates are not falsely marked passed
+PASS root and docs current phase agree
+PASS package versions align
+PASS gap register P624 section and current title exist
+PASS future roadmap links to matrix and programme
+PASS assessment points to latest traceability baseline
+PASS complete delivery programme is retained in docs
+PASS P624 implementation/test/status/report docs exist
+PASS no migration or runtime route change is declared
+
+P624 static checks: 24/24 passed

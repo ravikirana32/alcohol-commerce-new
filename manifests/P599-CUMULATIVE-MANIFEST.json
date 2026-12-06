@@ -1,0 +1,39 @@
+{
+  "phase": "P599",
+  "version": "0.599.0-dev",
+  "baseline": "P513-P598 cumulative uploaded archive",
+  "status": "IMPLEMENTED_RUNTIME_ACCEPTANCE_PENDING",
+  "deliverables": [
+    "apps/api/src/db/273_p599_payment_webhook_inbox.sql",
+    "apps/api/src/services/razorpayWebhook.ts",
+    "apps/api/src/services/razorpayWebhook.test.ts",
+    "apps/api/src/routes/paymentProviderWebhooks.ts",
+    "apps/api/test/p599PaymentWebhookRoute.test.ts",
+    "docs/P599-IMPLEMENTATION.md",
+    "docs/P599-TEST-PLAN.md",
+    "docs/P599-STATUS.md",
+    "docs/P599-RELEASE-NOTES.md",
+    "apps/api/test/p599PaymentWebhook.database.test.ts"
+  ],
+  "safety": {
+    "webhook_receipt_posts_financial_transactions": false,
+    "live_payment_capture_enabled_by_phase": false,
+    "provider_dispatch_enabled_by_phase": false
+  },
+  "acceptance_pending": [
+    "migration 273 on clean database",
+    "migration 273 on upgrade database",
+    "Vitest API tests",
+    "concurrent duplicate delivery integration",
+    "Razorpay sandbox webhook delivery and retry",
+    "reverse proxy raw body preservation",
+    "production secret management and retention review"
+  ],
+  "test_inventory": {
+    "api_helper_unit_cases": 5,
+    "api_route_cases": 7,
+    "web_e2e_assertion": "Existing Razorpay tab payment browser journey asserts no browser call to server-to-server webhook endpoint",
+    "database_and_provider_acceptance_cases_documented": 10,
+    "api_database_integration_cases": 2
+  }
+}

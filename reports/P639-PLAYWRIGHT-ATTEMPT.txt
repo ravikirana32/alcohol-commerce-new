@@ -1,0 +1,5 @@
+
+> alcohol-commerce-platform@0.639.0-dev test:frontend:p639
+> playwright test --config playwright.frontend.config.ts tests/frontend/p639-customer-experience.spec.ts
+
+error: unknown command 'test'

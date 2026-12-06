@@ -1,0 +1,1 @@
+TypeScript syntax transpilation: 334 files, 0 diagnostics

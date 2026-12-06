@@ -1,0 +1,418 @@
+{
+  "phase": "P638",
+  "version": "0.638.0-dev",
+  "baseline": "P513-P637 cumulative v0.637.0-dev",
+  "added_files": [
+    {
+      "path": "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+      "size_bytes": 57674,
+      "sha256": "4df0bdaa1813370420672dfac8f0507826e34597eef87ccb388b53893ecd5204",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "CURRENT-PHASE.md",
+      "size_bytes": 1096,
+      "sha256": "4a07d1e0a7e6bc04e6a3f10708018d28c3bc169df5cfc8c2cb6de9288956a138",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "FUTURE-FIX-ROADMAP.md",
+      "size_bytes": 36450,
+      "sha256": "c5088a2831e54230fd03277b32d0254bdd61d4320240d373ac2dc2420b37c218",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "GAP-REGISTER.md",
+      "size_bytes": 93813,
+      "sha256": "9fba89c3356322b26a715d70222e51e08b0939c73635909ccc8391be84d02e53",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 98797,
+      "sha256": "647646ada09eaf050baa4faf89611f5aed7e29ec63c6cb03af6250296ae221eb",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "P638-DELIVERY-REPORT.md",
+      "size_bytes": 2896,
+      "sha256": "b8c9750d0e5616beafad8fbec042655cfbbf58c42abc38d3c06f229331d10eaa",
+      "change": "ADDED"
+    },
+    {
+      "path": "P638-STATUS.md",
+      "size_bytes": 2068,
+      "sha256": "5d92bc5d9223eb1c4b16b2c676b993424ec54685001d9a099f34c1777c177320",
+      "change": "ADDED"
+    },
+    {
+      "path": "RUNBOOK.md",
+      "size_bytes": 15917,
+      "sha256": "0d096e2b738d2aa632d8f4b507c25c95e43875a765d1d0ee0fe4f112840e90ad",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 12,
+      "sha256": "50fa68f5bc168b17b98cb33910be6b8ddf9dd8528e5a72bd19a8ba181bedf57d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/package.json",
+      "size_bytes": 2899,
+      "sha256": "3544608d6c5a6684114cd32118019f5b6adc10e7e8c66383a1166c143e5b6566",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/app.ts",
+      "size_bytes": 7886,
+      "sha256": "5f5426e7ccc789ad4cf3736396cd0127b2017919fecd833f01ff805cf1f334f5",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "1cd52f401f4ed065c8d8f91ffe62944ff5220ad38324e724062aeceee9af341c",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/db/299_p638_distributor_portal_governance.sql",
+      "size_bytes": 3096,
+      "sha256": "38eb3e504a316765ac6ede2817d454db6f95bb181e4335c1e3fcb8e8e16319e7",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/routes/distributorPortal.ts",
+      "size_bytes": 8571,
+      "sha256": "776371de5da750a19f1ab4aa593c14c0dac5480ef246496b7f7b2c92bc2421b1",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/routes/ecosystem.ts",
+      "size_bytes": 30773,
+      "sha256": "0703914b50fc1b680a72cde35746e1f725c426168f9f93f401145f4a2f1f2a7e",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/test/p638DistributorPortalHttpIntegration.test.ts",
+      "size_bytes": 1095,
+      "sha256": "9f690c12398cfa872a25ae9bca22a21a1411958a0638053360485bf09195ced2",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p638DistributorPortalRouteBoundary.test.ts",
+      "size_bytes": 2518,
+      "sha256": "b2ff10afe414b02c790d4403d766d1c74963ecf2635c75c80f81d5009fed7952",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/web/package.json",
+      "size_bytes": 907,
+      "sha256": "715b9cf321d88de69bb3f5f7a3e5055d465525192e4af7a12b81eb29b38d8658",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "size_bytes": 19526,
+      "sha256": "93e6ed6fc4092c7f81dfa6b04c6233639a4ba751bfe7de8ea0dbe2464bc6d5c4",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/DistributorPortalWorkspace.tsx",
+      "size_bytes": 8046,
+      "sha256": "eef7689577eb3edfa526c3413c1befd88620f8ecd44ca44c6a635a2f13c92396",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/web/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "1cd52f401f4ed065c8d8f91ffe62944ff5220ad38324e724062aeceee9af341c",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/COMPLETE-DELIVERY-PROGRAMME-P624-P642.md",
+      "size_bytes": 37194,
+      "sha256": "99cb42e98e631e348ad483efccf18b0d8fc19778a975554ba097d29c58615600",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/CURRENT-PHASE.md",
+      "size_bytes": 1096,
+      "sha256": "4a07d1e0a7e6bc04e6a3f10708018d28c3bc169df5cfc8c2cb6de9288956a138",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+      "size_bytes": 22524,
+      "sha256": "58930d77ef749cb0828e17bc1e1e7029ce35459d25b42f908382d4015cf35a07",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json",
+      "size_bytes": 33580,
+      "sha256": "db5b6d71ebd4dd21f687788c2355bfd2349d1f2f76f743c8b7fafff5b47efc9b",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+      "size_bytes": 19808,
+      "sha256": "f65dee15ca92dc1f7236870249a0d2c2e64276f512728c46b40b99fb8bc84645",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 98797,
+      "sha256": "647646ada09eaf050baa4faf89611f5aed7e29ec63c6cb03af6250296ae221eb",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/P638-DELIVERY-REPORT.md",
+      "size_bytes": 2896,
+      "sha256": "b8c9750d0e5616beafad8fbec042655cfbbf58c42abc38d3c06f229331d10eaa",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P638-IMPLEMENTATION.md",
+      "size_bytes": 2393,
+      "sha256": "65002027b3165359e031c11104696acb04bdf3c88e2e22b032ede5182b78c77f",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P638-STATUS.md",
+      "size_bytes": 2068,
+      "sha256": "5d92bc5d9223eb1c4b16b2c676b993424ec54685001d9a099f34c1777c177320",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P638-TEST-PLAN.md",
+      "size_bytes": 1417,
+      "sha256": "09f25c1b914e69c2eb9e0ffc9fe9a3696d0c5f993cc7bd6e74fbf7b0400108d5",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P638/DELIVERY-REPORT.md",
+      "size_bytes": 2896,
+      "sha256": "b8c9750d0e5616beafad8fbec042655cfbbf58c42abc38d3c06f229331d10eaa",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P638/IMPLEMENTATION.md",
+      "size_bytes": 2393,
+      "sha256": "65002027b3165359e031c11104696acb04bdf3c88e2e22b032ede5182b78c77f",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P638/STATUS.md",
+      "size_bytes": 2054,
+      "sha256": "7999b9608790cb492bd6d9074c1778988d8e9e7354be64129944f5a92c1df860",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/phase-deliveries/P638/TEST-PLAN.md",
+      "size_bytes": 1417,
+      "sha256": "09f25c1b914e69c2eb9e0ffc9fe9a3696d0c5f993cc7bd6e74fbf7b0400108d5",
+      "change": "ADDED"
+    },
+    {
+      "path": "package-lock.json",
+      "size_bytes": 190498,
+      "sha256": "7d4f4bd47083cd8e94f7a0c5b18074d40ddcaadb205132ed946161816a37455e",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package.json",
+      "size_bytes": 18602,
+      "sha256": "c34e8c2ac2a6ba1b5496008187d3e1d8cd396aa182112ffd26496a73248b3374",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "reports/P638-API-BUILD-ATTEMPT.exit",
+      "size_bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-API-BUILD-ATTEMPT.txt",
+      "size_bytes": 104908,
+      "sha256": "a8b7e2d0094b896ba5a51aa2314fdcf55e914bb6b07ce5fbc235ad3a961c35e6",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-API-TYPECHECK-ATTEMPT.exit",
+      "size_bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-API-TYPECHECK-ATTEMPT.txt",
+      "size_bytes": 104934,
+      "sha256": "48be8b4be0601fee81a9a706c171b1e9c5f261157b1068eb3b8a71229f06e490",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-FEATURE-MATRIX-VERIFICATION.exit",
+      "size_bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-FEATURE-MATRIX-VERIFICATION.txt",
+      "size_bytes": 1194,
+      "sha256": "e1406fb35c6c0266e80ffed97e3ff32b472e2fdd9d3ef5e8b396455c7fba7955",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-HISTORICAL-SUMMARY.txt",
+      "size_bytes": 42,
+      "sha256": "1d67a11de672af8bdc3ac26b0fe0d9fc3330bbee0e85a89901098e5ea5874396",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-HISTORICAL-VERIFIERS.txt",
+      "size_bytes": 28439,
+      "sha256": "76fe73c472b2bf1c66b8badb922a47ba2449edb0fc7affabb7ad3186ea9e90aa",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-MIGRATION-STATIC.exit",
+      "size_bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-MIGRATION-STATIC.txt",
+      "size_bytes": 191,
+      "sha256": "6e7131d9627efacbb3df71330bb8e120d65b0a45fe31d292b1120de3d32f4936",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-P637-REGRESSION.txt",
+      "size_bytes": 995,
+      "sha256": "698b3a73db7c8014bbc053585e59522f157dd9e2558025f7b8c38dfd487209e1",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-PLAYWRIGHT-ATTEMPT.exit",
+      "size_bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-PLAYWRIGHT-ATTEMPT.txt",
+      "size_bytes": 195,
+      "sha256": "fa93624783918b18eb94461a5e8f3f2a17179619059a3f46f3f4f7a9ec620f49",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-POSTGRES-TOOLING-ATTEMPT.txt",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-RELEASE-GATE-POLICY.txt",
+      "size_bytes": 247,
+      "sha256": "fa098505a0578ce09b5852ad2158b5c8ad38663e1b09a80e0a3dea590e0412e3",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-STATIC-VERIFICATION.exit",
+      "size_bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-STATIC-VERIFICATION.txt",
+      "size_bytes": 1332,
+      "sha256": "628fa9c37cbc6f7830bf4c2cdc0a3cc8c029eaf98b61b6b6aa481d8abae3b994",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-TYPESCRIPT-SYNTAX.exit",
+      "size_bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-TYPESCRIPT-SYNTAX.txt",
+      "size_bytes": 58,
+      "sha256": "8bc8bed46fce81bc3b7528c2e4b56c9bcc7bed6b7580d30582f70ede553deb55",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-VERIFICATION-SUMMARY.md",
+      "size_bytes": 1512,
+      "sha256": "04f037490e7e68ebfe74ef54c9852be6d3fa964391140d69b66c0e4e9670a55d",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-VITEST-ATTEMPT.exit",
+      "size_bytes": 4,
+      "sha256": "743c7850cccfba5e53a9002663ec1ddd1079315a98bdbfdde10e6044f56abefe",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-VITEST-ATTEMPT.txt",
+      "size_bytes": 760,
+      "sha256": "6489b721b2dd7b236637651be3d6c14ca2d87441dafa15c31145e0ff6f491780",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-WEB-BUILD-ATTEMPT.exit",
+      "size_bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-WEB-BUILD-ATTEMPT.txt",
+      "size_bytes": 897829,
+      "sha256": "944dc73358a7a8ef199e18cb96991a738210859b5bfa6c89797bf2cb3cdce336",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-WEB-TYPECHECK-ATTEMPT.exit",
+      "size_bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-WEB-TYPECHECK-ATTEMPT.txt",
+      "size_bytes": 897839,
+      "sha256": "f6decb12870916875eb837c56119992bccde6eeb89cd431757c251685c700510",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P638-ZIP-VERIFICATION.txt",
+      "size_bytes": 517,
+      "sha256": "c8b0182437cc1bd5b26718d0803e28e7b965f8c1aff37c1844cd5c674e5f4d80",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/verify-p624-feature-matrix.mjs",
+      "size_bytes": 5376,
+      "sha256": "1619f8556f9d1463bfdf1ff24b6501a9964ef201e9226e6362c70bebfa5c6316",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-p637-brand-portal.mjs",
+      "size_bytes": 4293,
+      "sha256": "a25d5d1b338f1cfd508a2508c88d7c1eef8b63d38404924e9542b555d0ee89aa",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-p638-distributor-portal.mjs",
+      "size_bytes": 3957,
+      "sha256": "212b01ec87dad719865198e9f15b8ce7dab766b062daeaeb3c77482d6b60a38b",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/frontend/p638-distributor-portal.spec.ts",
+      "size_bytes": 2466,
+      "sha256": "91d38fca80ebdd44f78d01e69a8d2fa1ae53c01e083e29ce0134ea89b2763e47",
+      "change": "ADDED"
+    }
+  ],
+  "deleted_paths": [],
+  "file_count": 68,
+  "total_bytes": 2890991
+}

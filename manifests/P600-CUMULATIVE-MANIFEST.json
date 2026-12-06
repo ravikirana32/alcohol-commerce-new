@@ -1,0 +1,32 @@
+{
+  "phase": "P600",
+  "version": "0.600.0-dev",
+  "baseline": "P513-P599 cumulative",
+  "status": "IMPLEMENTED_RUNTIME_ACCEPTANCE_PENDING",
+  "migration": "apps/api/src/db/274_p600_payment_reconciliation_controls.sql",
+  "deliverables": [
+    "apps/api/src/services/p600ReconciliationPolicy.ts",
+    "apps/api/src/services/p600ReconciliationPolicy.test.ts",
+    "apps/api/test/p600Reconciliation.database.test.ts",
+    "docs/P600-IMPLEMENTATION.md",
+    "docs/P600-TEST-PLAN.md",
+    "docs/P600-STATUS.md",
+    "docs/P600-RELEASE-NOTES.md",
+    "scripts/verify-p600-reconciliation.mjs"
+  ],
+  "safety": {
+    "provider_refund_dispatch_enabled": false,
+    "automatic_chargeback_journal_posting_enabled": false,
+    "bank_variance_auto_writeoff_enabled": false
+  },
+  "acceptance_pending": [
+    "migration 274 clean database",
+    "migration 274 upgrade database",
+    "Vitest policy tests",
+    "PostgreSQL integration tests",
+    "authenticated API permission and tenant tests",
+    "Playwright/web regression",
+    "provider and bank sample acceptance",
+    "finance owner approval"
+  ]
+}

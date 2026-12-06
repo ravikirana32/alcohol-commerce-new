@@ -1,0 +1,1002 @@
+
+> alcohol-commerce-platform@0.634.0-dev build
+> npm run build --workspace @acp/api && npm run build --workspace @acp/web
+
+
+> @acp/api@0.634.0-dev build
+> tsc -p tsconfig.json
+
+src/app.ts(1,21): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/app.ts(4,18): error TS2307: Cannot find module 'cors' or its corresponding type declarations.
+src/app.ts(5,20): error TS2307: Cannot find module 'helmet' or its corresponding type declarations.
+src/app.ts(50,24): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(50,64): error TS7006: Parameter 'origin' implicitly has an 'any' type.
+src/app.ts(53,10): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/app.ts(53,15): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/app.ts(53,20): error TS7006: Parameter 'next' implicitly has an 'any' type.
+src/app.ts(79,15): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/app.ts(79,21): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/app.ts(83,23): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/app.ts(83,29): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/app.ts(87,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(89,11): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(90,20): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(91,26): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(92,21): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/app.ts(136,10): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/app.ts(136,16): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/auth/sessionPolicy.ts(2,43): error TS2503: Cannot find namespace 'NodeJS'.
+src/auth/sessionPolicy.ts(2,63): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/migrate.ts(2,16): error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+src/db/migrate.ts(3,18): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/db/migrate.ts(4,31): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
+src/db/migrate.ts(5,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/db/migrate.ts(44,14): error TS7006: Parameter 'name' implicitly has an 'any' type.
+src/db/migrate.ts(81,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/migrate.ts(85,102): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(1,16): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/db/pool.ts(4,26): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(6,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(6,25): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(6,51): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(6,73): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(17,11): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(18,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(19,15): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(20,11): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(21,15): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(23,15): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/pool.ts(28,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/db/seed-demo-users.ts(2,20): error TS2307: Cannot find module 'bcryptjs' or its corresponding type declarations.
+src/db/seed-demo-users.ts(9,17): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(10,17): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(11,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(15,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(18,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(21,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(55,61): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/db/seed-demo-users.ts(98,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/seed-demo-users.ts(105,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/db/status.ts(11,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/middleware/authenticate.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/middleware/authenticate.ts(1,54): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/middleware/authenticate.ts(2,17): error TS2307: Cannot find module 'jsonwebtoken' or its corresponding type declarations.
+src/middleware/authenticate.ts(28,20): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/middleware/authenticate.ts(84,38): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/middleware/authenticate.ts(90,38): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/middleware/requireOrgScope.ts(1,54): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/middleware/requirePermission.test.ts(1,42): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/middleware/requirePermission.test.ts(2,54): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/middleware/requirePermission.ts(1,54): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/middleware/securityRateLimit.ts(1,54): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/middleware/securityRateLimit.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/analytics.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/analytics.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/analytics.ts(15,11): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/analytics.ts(28,49): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/analytics.ts(28,54): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/analytics.ts(75,52): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/analytics.ts(75,57): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/analytics.ts(105,53): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/analytics.ts(105,58): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/analytics.ts(130,60): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/analytics.ts(130,65): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/analytics.ts(147,64): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/analytics.ts(147,69): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/auth.ts(2,20): error TS2307: Cannot find module 'bcryptjs' or its corresponding type declarations.
+src/routes/auth.ts(3,17): error TS2307: Cannot find module 'jsonwebtoken' or its corresponding type declarations.
+src/routes/auth.ts(4,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/auth.ts(5,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/auth.ts(13,49): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/auth.ts(19,49): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/auth.ts(28,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/auth.ts(30,21): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/auth.ts(43,38): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(43,43): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(47,26): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/auth.ts(79,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(79,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(103,46): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/routes/auth.ts(113,36): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/routes/auth.ts(150,62): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(150,67): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(179,44): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(179,49): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/auth.ts(183,49): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/auth.ts(183,54): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/barCheckout.ts(2,40): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/barCheckout.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/barCheckout.ts(30,13): error TS7006: Parameter 'ids' implicitly has an 'any' type.
+src/routes/barCheckout.ts(31,17): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barCheckout.ts(31,23): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barCheckout.ts(55,17): error TS7006: Parameter 'checkout' implicitly has an 'any' type.
+src/routes/barCheckout.ts(55,27): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barCheckout.ts(72,51): error TS7006: Parameter 'amount' implicitly has an 'any' type.
+src/routes/barCheckout.ts(94,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(94,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(108,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(108,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(131,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(131,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(136,53): error TS7006: Parameter 'amount' implicitly has an 'any' type.
+src/routes/barCheckout.ts(221,92): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/routes/barCheckout.ts(221,96): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/routes/barCheckout.ts(238,110): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(238,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(462,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(462,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(465,51): error TS7006: Parameter 'ids' implicitly has an 'any' type.
+src/routes/barCheckout.ts(471,30): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/routes/barCheckout.ts(577,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(577,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(709,93): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(709,97): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(722,117): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(722,121): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(793,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(793,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1172,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1172,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1199,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1199,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1228,102): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1228,106): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1275,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1275,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1293,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1293,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1317,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1317,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1346,72): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1346,76): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1368,81): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1368,85): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1381,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1381,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1384,60): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1415,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1415,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1445,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1445,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1460,22): error TS2304: Cannot find name 'resolveBarKotTransition'.
+src/routes/barCheckout.ts(1460,68): error TS2304: Cannot find name 'BarKotStatus'.
+src/routes/barCheckout.ts(1460,103): error TS2304: Cannot find name 'BarKotStatus'.
+src/routes/barCheckout.ts(1479,89): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1479,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1540,79): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1540,84): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1714,40): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/routes/barCheckout.ts(1714,45): error TS7006: Parameter 'payment' implicitly has an 'any' type.
+src/routes/barMenu.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/barMenu.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/barMenu.ts(18,59): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(20,17): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(20,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barMenu.ts(21,31): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(24,24): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(27,24): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(30,24): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(35,76): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(35,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(85,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(85,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(89,19): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(89,26): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barMenu.ts(111,81): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(111,86): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(141,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(141,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(147,19): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(147,26): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barMenu.ts(162,19): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(162,26): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barMenu.ts(170,29): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/routes/barMenu.ts(173,29): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/routes/barMenu.ts(177,35): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/routes/barMenu.ts(190,67): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/routes/barMenu.ts(245,107): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(245,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(256,79): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(256,84): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(275,82): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(275,87): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(284,42): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(310,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(310,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/barMenu.ts(312,61): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(314,19): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/barMenu.ts(314,26): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/barMenu.ts(315,33): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(318,26): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(321,26): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(332,32): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(336,49): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/barMenu.ts(358,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/barMenu.ts(358,106): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/capabilities.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/capabilities.ts(4,49): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/capabilities.ts(4,55): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/catalogue.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/catalogue.ts(14,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(14,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(17,92): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(17,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(22,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(22,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(28,83): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(28,87): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(29,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(29,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(30,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(30,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(35,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(35,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(36,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(36,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(37,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(37,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(38,92): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(38,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(39,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(39,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(41,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(41,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(42,108): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(42,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(43,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(43,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/catalogue.ts(45,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/catalogue.ts(45,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/deviceOperations.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/deviceOperations.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/devices.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/devices.ts(2,85): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/devices.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/devices.ts(14,63): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/devices.ts(62,74): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/devices.ts(63,83): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/ecosystem.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/ecosystem.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/ecosystem.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/ecosystem.ts(18,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(18,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(38,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(38,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(62,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(62,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(70,80): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(70,84): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(77,83): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(77,87): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(85,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(85,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(93,98): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(93,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(105,82): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(105,86): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(120,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(120,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(128,79): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(128,83): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(133,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(133,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(143,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(143,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(155,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(155,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(160,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(160,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(172,79): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(172,83): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(178,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(178,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(189,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(189,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(195,119): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(195,123): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(205,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(205,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(212,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(212,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(232,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(232,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(238,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(238,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(245,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(245,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(257,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(257,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(279,83): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(279,87): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/ecosystem.ts(286,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/ecosystem.ts(286,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/enterpriseIntegrations.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/enterpriseIntegrations.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/enterpriseIntegrations.ts(30,41): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/enterpriseIntegrations.ts(43,57): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/exciseCompliance.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/exciseCompliance.ts(15,93): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(19,434): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(28,91): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(28,97): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(162,95): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/exciseCompliance.ts(162,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/finance.ts(2,40): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/finance.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/finance.ts(32,82): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(32,86): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(37,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(37,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(51,79): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(51,83): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(62,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(62,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(69,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(69,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(80,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(80,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(85,40): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(86,34): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/finance.ts(86,36): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(86,84): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/finance.ts(86,86): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(87,58): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(89,110): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(98,37): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/routes/finance.ts(109,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(109,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(127,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(127,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(144,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(144,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(167,80): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(167,84): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(180,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(180,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(201,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(201,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/finance.ts(220,96): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/finance.ts(220,100): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/financeAutomation.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/financeAutomation.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/financeAutomation.ts(9,79): error TS2307: Cannot find module '../services/reconciliationFindingComparator.js' or its corresponding type declarations.
+src/routes/financeAutomation.ts(15,113): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(15,117): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(27,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(27,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(77,135): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(78,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(78,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(79,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(79,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(80,113): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(80,117): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(137,102): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(137,106): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(144,129): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(144,133): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(191,121): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(191,125): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(212,98): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(212,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(222,116): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(222,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(230,128): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(230,132): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(277,118): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(277,122): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(304,116): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(304,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(309,123): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(309,127): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(316,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(316,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(317,92): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(350,103): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(350,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(355,110): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(355,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(364,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(364,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(365,92): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(402,112): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(402,116): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(406,119): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(406,123): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(416,112): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(416,116): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(471,110): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(471,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(475,117): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(475,121): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(483,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(483,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(555,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(555,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(559,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(559,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(570,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(570,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(651,109): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(651,113): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(658,116): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(658,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(670,94): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(671,112): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(671,116): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(751,110): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(751,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(758,117): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(758,121): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(770,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(770,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(782,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(782,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(788,16): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ P603: string[]; P604: string[]; P605: (string | null)[]; P606: (string | null)[]; P607: (string | null)[]; P608: string[]; }'.
+src/routes/financeAutomation.ts(808,127): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(808,131): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(827,113): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(827,117): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(842,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(842,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(857,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(857,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(884,122): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(884,126): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(900,142): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(900,146): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(936,138): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(936,142): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(952,71): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(952,73): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(955,118): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(955,122): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(976,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(976,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(992,117): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(992,121): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1018,126): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1018,130): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1031,145): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1031,149): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1071,126): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1071,130): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1094,123): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1094,127): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1100,141): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1100,145): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1104,150): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/financeAutomation.ts(1104,154): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/health.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/health.ts(7,28): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/health.ts(7,34): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/health.ts(11,35): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/health.ts(11,41): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/offlineAuthoritative.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineAuthoritative.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlineLedgerPosting.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineLedgerPosting.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlinePostingApproval.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlinePostingApproval.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlinePostingApproval.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/offlineReconciliation.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineReconciliation.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlineRecovery.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineRecovery.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlineSync.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineSync.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlineSync.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/offlineSync.ts(51,32): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/routes/offlineSync.ts(52,32): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/routes/offlineSync.ts(55,7): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/offlineValidation.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/offlineValidation.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/offlineValidation.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/operations.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/operations.ts(2,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/operations.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/operations.ts(4,20): error TS2307: Cannot find module 'bcryptjs' or its corresponding type declarations.
+src/routes/operations.ts(26,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(26,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(35,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(35,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(43,78): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(43,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(54,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(54,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(62,74): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(62,78): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(66,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(66,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(69,13): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(77,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(77,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(89,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(89,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(95,89): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(95,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(106,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(106,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(112,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(112,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(122,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(122,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(142,98): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(142,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(147,18): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/operations.ts(147,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/operations.ts(187,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(187,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(192,103): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(192,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(199,126): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(199,130): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(209,109): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(209,113): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(210,66): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/operations.ts(237,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(237,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(245,128): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(245,132): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(295,127): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(295,131): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(306,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(306,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(341,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(341,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(346,92): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(346,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(347,73): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/operations.ts(382,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(382,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(385,53): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/operations.ts(449,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(449,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(456,89): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(456,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(457,145): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(498,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(498,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(504,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(504,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(506,92): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(506,171): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(506,173): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/operations.ts(506,322): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/operations.ts(511,25): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/operations.ts(519,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(519,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(524,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(524,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(564,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(564,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(567,113): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(567,238): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(567,240): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/operations.ts(567,270): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/operations.ts(574,62): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/operations.ts(575,60): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/operations.ts(654,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(654,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(657,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(657,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(676,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(676,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(685,120): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(685,124): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(686,70): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(691,120): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(691,124): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(692,70): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(708,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(708,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(711,112): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(711,116): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(784,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(784,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(792,18): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/operations.ts(792,20): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/operations.ts(819,92): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(819,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(832,78): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(832,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(839,55): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/operations.ts(846,56): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/operations.ts(1009,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1009,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1022,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1022,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1034,81): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1034,85): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1061,83): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1061,87): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1100,78): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1100,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1108,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1108,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1128,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1128,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1139,85): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1139,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1146,74): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/operations.ts(1146,79): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1151,78): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1151,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1165,78): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1165,82): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1171,87): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1171,91): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/operations.ts(1185,88): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/operations.ts(1185,92): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/organisationAccess.ts(2,41): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/organisationAccess.ts(3,20): error TS2307: Cannot find module 'bcryptjs' or its corresponding type declarations.
+src/routes/organisationAccess.ts(4,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/organisationAccess.ts(19,102): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(19,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(27,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(27,111): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(38,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(38,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(46,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(46,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(47,70): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(71,76): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(71,80): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(104,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(104,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(105,137): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(127,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(127,115): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(144,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/organisationAccess.ts(144,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/paymentLifecycle.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/paymentLifecycle.ts(12,77): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(12,81): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(13,70): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentLifecycle.ts(13,105): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentLifecycle.ts(14,71): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentLifecycle.ts(28,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(28,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(31,36): error TS7006: Parameter 'n' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(31,38): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(35,102): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(35,106): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(36,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(36,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(37,513): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(42,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentLifecycle.ts(51,128): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(51,132): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(52,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(52,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(54,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(54,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(65,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentLifecycle.ts(79,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(79,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(82,121): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentLifecycle.ts(82,125): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentProviderWebhooks.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/paymentProviderWebhooks.ts(12,83): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentProviderWebhooks.ts(12,88): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentProviderWebhooks.ts(12,93): error TS7006: Parameter 'next' implicitly has an 'any' type.
+src/routes/paymentProviderWebhooks.ts(14,10): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentProviderWebhooks.ts(17,20): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/routes/paymentReconciliation.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/paymentReconciliation.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/paymentReconciliation.ts(13,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentReconciliation.ts(13,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentReconciliation.ts(23,122): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentReconciliation.ts(23,126): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/paymentReconciliation.ts(30,115): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/paymentReconciliation.ts(30,119): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/platform.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/platform.ts(13,41): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/platform.ts(13,47): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(22,41): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(22,46): error TS7006: Parameter 'next' implicitly has an 'any' type.
+src/routes/platform.ts(29,39): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/platform.ts(29,44): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(44,50): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(69,73): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(89,37): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/routes/platform.ts(89,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(94,38): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/platform.ts(94,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(105,47): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/platform.ts(105,51): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/platform.ts(107,381): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/platform.ts(117,76): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/procurement.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/procurement.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/procurement.ts(21,92): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(21,96): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(26,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(26,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(33,108): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(33,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(34,376): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(41,102): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(41,106): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(61,99): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(61,103): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(67,121): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(67,125): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(80,117): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(80,121): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(101,98): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(101,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(104,104): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(104,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(121,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(121,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(139,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(139,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(144,58): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(145,52): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(147,18): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/procurement.ts(147,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/procurement.ts(148,30): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/procurement.ts(160,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(160,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(166,115): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(166,119): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(173,116): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(173,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(178,59): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(179,55): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(180,52): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(183,18): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/procurement.ts(183,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/procurement.ts(184,30): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/procurement.ts(186,24): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/procurement.ts(186,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/routes/procurement.ts(216,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(216,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(244,103): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(244,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(247,58): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(248,51): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(253,53): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(256,18): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(256,20): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/procurement.ts(258,26): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/procurement.ts(261,38): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/routes/procurement.ts(261,42): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/routes/procurement.ts(315,120): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(315,124): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(322,18): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/procurement.ts(322,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/procurement.ts(330,109): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/routes/procurement.ts(446,121): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(446,125): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(484,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(484,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(495,103): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(495,107): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(496,93): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(497,193): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(499,36): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/procurement.ts(500,90): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/procurement.ts(501,29): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/procurement.ts(501,31): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/procurement.ts(518,319): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/procurement.ts(518,321): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/procurement.ts(520,144): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/procurement.ts(520,146): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/procurement.ts(524,123): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(524,127): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(536,122): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(536,126): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(550,119): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(550,123): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(575,126): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(575,130): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/procurement.ts(576,90): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/procurement.ts(602,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/procurement.ts(602,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/promotions.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/promotions.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/promotions.ts(22,17): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/promotions.ts(22,19): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/promotions.ts(24,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/promotions.ts(24,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/promotions.ts(31,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/promotions.ts(31,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/promotions.ts(46,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/promotions.ts(46,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/promotions.ts(52,105): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/promotions.ts(52,109): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/promotions.ts(57,162): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/promotions.ts(57,223): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/routes/promotions.ts(59,548): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/routes/razorpayTabPayments.ts(1,40): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/razorpayTabPayments.ts(2,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/razorpayTabPayments.ts(3,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/routes/razorpayTabPayments.ts(4,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/razorpayTabPayments.ts(47,111): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/razorpayTabPayments.ts(47,116): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/razorpayTabPayments.ts(220,112): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/razorpayTabPayments.ts(220,117): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/regulatoryReports.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/regulatoryReports.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/regulatoryReports.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/regulatoryReports.ts(16,197): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/regulatoryReports.ts(35,321): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/reportGovernance.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/reportGovernance.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/reportGovernance.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/reportGovernance.ts(17,266): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/securityAudit.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/settlements.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/settlements.ts(2,40): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/routes/settlements.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/settlements.ts(27,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(27,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(45,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(45,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(50,114): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(50,118): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(93,118): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(93,122): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(101,91): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(101,95): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(120,86): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(120,90): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(124,101): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(124,105): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(131,106): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(131,110): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(153,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(153,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(221,98): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(221,102): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(287,285): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/routes/settlements.ts(287,289): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/routes/settlements.ts(296,17): error TS7006: Parameter 'value' implicitly has an 'any' type.
+src/routes/settlements.ts(296,24): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/settlements.ts(303,84): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(303,89): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(318,125): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(318,130): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(359,100): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(359,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/settlements.ts(372,97): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/settlements.ts(372,101): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/taxPricing.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/routes/taxPricing.ts(10,459): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/taxPricing.ts(12,76): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(12,80): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(13,93): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(13,572): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/taxPricing.ts(14,95): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(14,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(15,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(16,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(17,108): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(18,112): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(20,114): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(21,94): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(21,98): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(22,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(24,104): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(24,465): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/taxPricing.ts(25,120): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(26,90): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(26,94): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(28,80): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(28,338): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/routes/taxPricing.ts(28,340): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+src/routes/taxPricing.ts(29,74): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(29,78): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/taxPricing.ts(30,75): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/taxPricing.ts(30,79): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/tenant.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/tenant.ts(6,45): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/routes/tenant.ts(6,50): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/routes/tradePortal.ts(1,24): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/routes/tradePortal.ts(2,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(2,21): error TS2307: Cannot find module 'express' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(3,21): error TS2307: Cannot find module 'supertest' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(4,16): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(5,18): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/security/p554AuthorizationMatrix.test.ts(9,56): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/security/p554AuthorizationMatrix.test.ts(14,12): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(14,17): error TS7006: Parameter '_res' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(14,23): error TS7006: Parameter 'next' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(30,93): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(30,99): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(42,93): error TS7006: Parameter 'role' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(53,63): error TS7006: Parameter '_req' implicitly has an 'any' type.
+src/security/p554AuthorizationMatrix.test.ts(53,69): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/server.ts(2,30): error TS2307: Cannot find module 'node:http' or its corresponding type declarations.
+src/server.ts(9,47): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(16,35): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(31,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(33,13): error TS2339: Property 'unref' does not exist on type 'number'.
+src/server.ts(35,23): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/server.ts(41,9): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(47,7): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(52,1): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/server.ts(53,1): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/barCheckoutIntegrity.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/barKotLifecycle.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/barTabSettlement.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/correlationId.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/exciseCompliance.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/inventoryBatchFefo.ts(1,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/services/inventoryCosting.test.ts(1,42): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/inventoryCosting.ts(1,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/services/inventoryLedger.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p535PaymentSecurity.ts(1,57): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/p535PaymentSecurity.ts(2,44): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/p535PaymentSecurity.ts(7,18): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/p535PaymentSecurity.ts(10,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/p600ReconciliationPolicy.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p601ReversalPolicy.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p602ReconciliationPolicy.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p603GlReconciliationPolicy.test.ts(1,34): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p604SettlementControlPolicy.test.ts(1,34): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/p634AccountingPolicy.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/paymentOrchestrationPolicy.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/permissionScope.p556.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/permissionScope.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/promotionEngine.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/providerAdapter.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/razorpayGateway.test.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/razorpayGateway.test.ts(2,53): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/razorpayGateway.test.ts(11,34): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(14,3): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(35,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(36,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(48,77): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(53,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.test.ts(54,5): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.ts(1,45): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/razorpayGateway.ts(32,54): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.ts(50,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayGateway.ts(61,33): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/razorpayWebhook.test.ts(2,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/razorpayWebhook.test.ts(11,16): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(24,43): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(34,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(35,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(36,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.test.ts(40,66): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.ts(1,57): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/razorpayWebhook.ts(15,12): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.ts(19,8): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.ts(22,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.ts(26,45): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/razorpayWebhook.ts(30,54): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/services/retailCheckoutIntegrity.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/stockMovementIdempotency.test.ts(1,42): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/stockMovementIdempotency.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/stockMovementIdempotency.ts(2,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/services/stockReconciliation.ts(1,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/services/supplierPayables.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/taxEngine.test.ts(1,36): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+src/services/taxEngine.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/services/taxQuote.ts(1,33): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+src/services/tenantBoundary.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+npm error Lifecycle script `build` failed with error:
+npm error code 2
+npm error path /mnt/data/P633-work/apps/api
+npm error workspace @acp/api@0.634.0-dev
+npm error location /mnt/data/P633-work/apps/api
+npm error command failed
+npm error command sh -c tsc -p tsconfig.json
+exit=2

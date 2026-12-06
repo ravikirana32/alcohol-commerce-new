@@ -1,0 +1,20 @@
+{
+  "phase": "P618",
+  "version": "0.618.0-dev",
+  "baseline": "P513-P617 cumulative",
+  "summary": "Source-derived P603-P608 finding profiles and provisional same-version-only criteria compatibility policy.",
+  "databaseMigrationsAdded": 0,
+  "financeApproval": "NOT_APPROVED",
+  "crossVersionCompatibility": "DISABLED",
+  "filesChanged": [
+    "docs/P618-IMPLEMENTATION.md",
+    "docs/P618-TEST-PLAN.md",
+    "docs/P618-STATUS.md",
+    "apps/api/src/services/reconciliationFindingComparator.mjs",
+    "apps/api/src/routes/financeAutomation.ts",
+    "tests/fixtures/reconciliation/p618-source-finding-profiles.json",
+    "docs/P618-CRITERIA-COMPATIBILITY-MATRIX.json",
+    "scripts/verify-p618-criteria-compatibility.mjs",
+    "scripts/verify-p618-static.mjs"
+  ]
+}

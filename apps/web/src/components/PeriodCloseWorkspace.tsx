@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react';
+import { ActionGuard } from '../ActionGuard';
+const API=import.meta.env.VITE_API_BASE_URL??'http://localhost:8080';
+type Period={id:string;period_name:string;starts_on:string;ends_on:string;status:string};
+type Run={phaseCode:string;id:string;created_at:string;run_status:string;exception_count:number};
+type Waiver={id:string;period_id:string;period_name:string;phase_code:string;run_id:string;exception_count:number;reason:string;status:string;requested_by_email?:string};
+type Evidence={id:string;blocker_count:number;warning_count:number;evidence:any[];evidence_hash:string;created_at:string};
+type CloseRequest={id:string;period_id:string;period_name?:string;status:string;reason:string;requested_by:string;created_at:string};
+type ComparisonEvidence={id:string;phase_code:string;source_run_id:string;recheck_run_id:string;source_fingerprint:string;recheck_fingerprint:string;comparison_payload:any;compared_by:string;compared_at:string;comparison_fingerprint:string|null;policy_version:string|null;fingerprint_algorithm:string|null;verification?:any};
+export default function PeriodCloseWorkspace({token}:{token:string}){
+ const headers={Authorization:`Bearer ${token}`,'Content-Type':'application/json'};
+ const [periods,setPeriods]=useState<Period[]>([]),[selected,setSelected]=useState(''),[runs,setRuns]=useState<Run[]>([]),[waivers,setWaivers]=useState<Waiver[]>([]),[evidence,setEvidence]=useState<Evidence[]>([]),[closeRequests,setCloseRequests]=useState<CloseRequest[]>([]);
+ const [phase,setPhase]=useState('P603'),[runId,setRunId]=useState(''),[reason,setReason]=useState(''),[decisionReason,setDecisionReason]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [comparisonEvidence,setComparisonEvidence]=useState<ComparisonEvidence[]>([]),[comparisonStatus,setComparisonStatus]=useState('ALL'),[verificationBusy,setVerificationBusy]=useState(''),[expandedComparison,setExpandedComparison]=useState('');
+ const [comparisonPage,setComparisonPage]=useState(0),[comparisonTotal,setComparisonTotal]=useState(0),[comparisonLoading,setComparisonLoading]=useState(false);
+ const comparisonPageSize=25;
+ const [findingRun,setFindingRun]=useState(''),[findingIndex,setFindingIndex]=useState('0'),[finding,setFinding]=useState<any>(null),[evidenceType,setEvidenceType]=useState('EXPLANATION'),[evidenceReference,setEvidenceReference]=useState(''),[evidenceDescription,setEvidenceDescription]=useState('');
+ async function load(){
+  const [p,w,d,cr]=await Promise.all([
+   fetch(`${API}/api/v1/finance/periods`,{headers}),fetch(`${API}/api/v1/finance/period-close/waivers`,{headers}),fetch(`${API}/api/v1/finance/reconciliation/dashboard`,{headers}),fetch(`${API}/api/v1/finance/period-close/requests`,{headers})
+  ]);
+  if(p.ok){const rows=(await p.json()).data as Period[];setPeriods(rows);if(!selected&&rows[0])setSelected(rows[0].id);}
+  if(w.ok)setWaivers((await w.json()).data);
+  if(cr.ok)setCloseRequests((await cr.json()).data);
+  if(d.ok){const data=(await d.json()).data;setRuns(data.runs??[]);}
+ }
+ async function loadComparisonEvidence(page=comparisonPage){setComparisonLoading(true);try{const offset=page*comparisonPageSize;const r=await fetch(`${API}/api/v1/finance/reconciliation/exceptions/comparison-evidence?limit=${comparisonPageSize}&offset=${offset}`,{headers});if(r.ok){const b=await r.json();setComparisonEvidence((b.data??[]).map((x:ComparisonEvidence)=>({...x,verification:x.policy_version==='P619'?undefined:{integrityStatus:'LEGACY_UNVERSIONED',verified:false}})));setComparisonTotal(Number(b.meta?.total??b.data?.length??0));setExpandedComparison('');}else{setMessage('Unable to load comparison evidence.');}}catch{setMessage('Comparison evidence request failed.');}finally{setComparisonLoading(false);}}
+ async function verifyComparisonEvidence(id:string){setVerificationBusy(id);setMessage('');try{const r=await fetch(`${API}/api/v1/finance/reconciliation/exceptions/comparison-evidence/${id}/verify`,{headers});const b=await r.json();if(!r.ok){setMessage(b.error?.code??'Verification failed.');return;}setComparisonEvidence(prev=>prev.map(x=>x.id===id?{...x,verification:b.data}:x));}catch{setMessage('Verification request failed.');}finally{setVerificationBusy('');}}
+ async function loadEvidence(id:string){if(!id)return;const r=await fetch(`${API}/api/v1/finance/periods/${id}/close-evidence`,{headers});if(r.ok)setEvidence((await r.json()).data);}
+ useEffect(()=>{void load();},[]);
+ useEffect(()=>{void loadComparisonEvidence(comparisonPage);},[comparisonPage]);
+ useEffect(()=>{if(selected)void loadEvidence(selected);},[selected]);
+ const period=periods.find(p=>p.id===selected);
+ const latest=phaseRuns();
+ function phaseRuns(){return runs.filter(r=>r.phaseCode===phase);}
+ async function requestWaiver(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage('');try{const r=await fetch(`${API}/api/v1/finance/period-close/waivers`,{method:'POST',headers,body:JSON.stringify({periodId:selected,phaseCode:phase,runId,reason})});const b=await r.json();setMessage(r.ok?'Waiver request submitted for independent review.':b.error?.code??'Unable to submit waiver.');if(r.ok){setReason('');setRunId('');await load();}}finally{setBusy(false);}}
+ async function review(id:string,decision:'APPROVED'|'REJECTED'){if(decisionReason.trim().length<10){setMessage('Enter a review reason of at least 10 characters.');return;}setBusy(true);try{const r=await fetch(`${API}/api/v1/finance/period-close/waivers/${id}/review`,{method:'POST',headers,body:JSON.stringify({decision,reason:decisionReason})});const b=await r.json();setMessage(r.ok?`Waiver ${decision.toLowerCase()}.`:b.error?.code??'Review failed.');if(r.ok){setDecisionReason('');await load();}}finally{setBusy(false);}}
+ async function loadFinding(){if(!findingRun)return;setBusy(true);try{const r=await fetch(`${API}/api/v1/finance/reconciliation/exceptions/${phase}/${findingRun}/${findingIndex}`,{headers});const b=await r.json();setFinding(r.ok?b.data:null);setMessage(r.ok?'Finding loaded.':b.error?.code??'Unable to load finding.');}finally{setBusy(false);}}
+ async function recordFindingEvidence(e:React.FormEvent){e.preventDefault();if(!findingRun)return;setBusy(true);try{const r=await fetch(`${API}/api/v1/finance/reconciliation/exceptions/evidence`,{method:'POST',headers,body:JSON.stringify({phaseCode:phase,runId:findingRun,findingIndex:Number(findingIndex),evidenceType,evidenceReference:evidenceReference||undefined,description:evidenceDescription,metadata:{source:'period-close-workspace'}})});const b=await r.json();setMessage(r.ok?'Correction evidence recorded. The source finding remains unchanged.':b.error?.code??'Unable to record evidence.');if(r.ok){setEvidenceDescription('');await loadFinding();}}finally{setBusy(false);}}
+ async function closePeriod(){if(!selected)return;setBusy(true);try{const r=await fetch(`${API}/api/v1/finance/periods/${selected}/close`,{method:'POST',headers});const b=await r.json();setMessage(r.ok?'Checks passed. Independent reviewer approval is now required; the period remains open until approval.':`${b.error?.code??'Period close blocked'} — reconciliation blockers: ${b.error?.reconciliationBlockers??'see evidence'}`);await load();await loadEvidence(selected);}finally{setBusy(false);}}
+ async function reviewCloseRequest(id:string,decision:'APPROVE'|'REJECT'){if(decisionReason.trim().length<10){setMessage('Enter a review reason of at least 10 characters.');return;}setBusy(true);try{const r=await fetch(`${API}/api/v1/finance/period-close/requests/${id}/review`,{method:'POST',headers,body:JSON.stringify({decision,reason:decisionReason})});const b=await r.json();setMessage(r.ok?(decision==='APPROVE'?'Period closed by independent reviewer.':'Close request rejected.'):(b.error?.code??'Close review failed.'));if(r.ok){setDecisionReason('');await load();if(selected)await loadEvidence(selected);}}finally{setBusy(false);}}
+ return <div className="workspace-stack">
+  <section className="panel">
+   <div className="panel-head"><div><h2>Period-close control centre</h2><p>Review reconciliation readiness, exceptions and independently approved waivers before closing an accounting period.</p></div></div>
+   <label className="p611-period-select">Accounting period<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select period</option>{periods.map(p=><option key={p.id} value={p.id}>{p.period_name} · {p.starts_on} to {p.ends_on} · {p.status}</option>)}</select></label>
+   {period&&<div className="p611-kpis"><div><small>Period status</small><strong>{period.status}</strong></div><div><small>Latest close checks</small><strong>{evidence.length}</strong></div><div><small>Latest blockers</small><strong>{evidence[0]?.blocker_count??'—'}</strong></div><div><small>Warnings</small><strong>{evidence[0]?.warning_count??'—'}</strong></div></div>}
+   <div className="table-wrap"><table><thead><tr><th>Phase</th><th>Latest run</th><th>Status</th><th>Exceptions</th></tr></thead><tbody>{['P603','P604','P605','P606','P607','P608'].map(code=>{const r=runs.find(x=>x.phaseCode===code);return <tr key={code}><td>{code}</td><td>{r?new Date(r.created_at).toLocaleString():'No run found'}</td><td>{r?.run_status??'MISSING'}</td><td>{r?.exception_count??'—'}</td></tr>;})}</tbody></table></div>
+  </section>
+  <section className="panel p620-evidence-review">
+   <div className="panel-head"><div><h2>Reconciliation comparison evidence review</h2><p>Review immutable P614/P615 comparison records and independently replay P619 integrity checks. Integrity verification is not Finance approval, finding resolution, or period-close authorization.</p></div><button className="secondary-button" disabled={comparisonLoading||!!verificationBusy} onClick={()=>void loadComparisonEvidence(comparisonPage)}>{comparisonLoading?'Loading…':'Refresh evidence'}</button></div>
+   <label className="p611-period-select">Integrity status<select value={comparisonStatus} onChange={e=>setComparisonStatus(e.target.value)}><option value="ALL">All statuses</option>{['UNVERIFIED','VERIFIED','INTEGRITY_MISMATCH','LEGACY_UNVERSIONED','SOURCE_RUN_MISSING','INVALID_PHASE'].map(x=><option key={x}>{x}</option>)}</select></label>
+   {comparisonEvidence.filter(x=>comparisonStatus==='ALL'||(x.verification?.integrityStatus??'UNVERIFIED')===comparisonStatus).length===0?<p className="p611-muted">No comparison evidence matches this filter.</p>:<div className="table-wrap"><table><thead><tr><th>Compared</th><th>Phase</th><th>Source / candidate</th><th>Policy</th><th>Integrity</th><th>Action</th></tr></thead><tbody>{comparisonEvidence.filter(x=>comparisonStatus==='ALL'||(x.verification?.integrityStatus??'UNVERIFIED')===comparisonStatus).map(x=><tr key={x.id}><td>{new Date(x.compared_at).toLocaleString()}</td><td>{x.phase_code}</td><td><small>Source: {x.source_run_id}</small><small className="p611-cell-sub">Candidate: {x.recheck_run_id}</small></td><td>{x.policy_version??'Legacy'}<small className="p611-cell-sub">{x.fingerprint_algorithm??'No algorithm metadata'}</small></td><td><strong>{x.verification?.integrityStatus??'UNVERIFIED'}</strong></td><td><button className="secondary-button" disabled={!!verificationBusy||!x.policy_version} onClick={()=>void verifyComparisonEvidence(x.id)}>{verificationBusy===x.id?'Verifying…':'Verify integrity'}</button> <button className="secondary-button" onClick={()=>setExpandedComparison(expandedComparison===x.id?'':x.id)}>{expandedComparison===x.id?'Hide':'Details'}</button></td></tr>)}</tbody></table></div>}
+   {comparisonEvidence.filter(x=>x.id===expandedComparison).map(x=><div className="p611-evidence" key={x.id}><strong>Evidence {x.id}</strong><p>Compared by: {x.compared_by} · {x.compared_at}</p><p>Source fingerprint: <code>{x.source_fingerprint}</code></p><p>Candidate fingerprint: <code>{x.recheck_fingerprint}</code></p><p>Comparison fingerprint: <code>{x.comparison_fingerprint??'Not recorded'}</code></p>{x.verification&&<><h3>Verification result: {x.verification.integrityStatus}</h3><pre>{JSON.stringify(x.verification.checks??x.verification.limitations??{},null,2)}</pre></>}<h3>Persisted comparison payload</h3><pre>{JSON.stringify(x.comparison_payload,null,2)}</pre></div>)}
+   <div className="p611-review" aria-label="Comparison evidence pagination">
+    <span className="p611-muted">Showing {comparisonTotal===0?0:comparisonPage*comparisonPageSize+1}–{Math.min((comparisonPage+1)*comparisonPageSize,comparisonTotal)} of {comparisonTotal} records · Page filter applies to this page</span>
+    <button type="button" className="secondary-button" disabled={comparisonLoading||comparisonPage===0} onClick={()=>setComparisonPage(p=>Math.max(0,p-1))}>Previous</button>
+    <button type="button" className="secondary-button" disabled={comparisonLoading||(comparisonPage+1)*comparisonPageSize>=comparisonTotal} onClick={()=>setComparisonPage(p=>p+1)}>Next</button>
+   </div>
+   <p className="p611-muted">Legacy evidence is retained and labelled unversioned. Verification is read-only and does not modify source runs, findings, journals, inventory, tax, payments, or period-close state.</p>
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Exception drill-down and correction evidence</h2><p>Inspect the exact stored finding and append supporting references. Evidence does not resolve or alter the finding.</p></div></div>
+   <div className="form-grid"><label>Phase<select value={phase} onChange={e=>{setPhase(e.target.value);setFinding(null);}}>{['P603','P604','P605','P606','P607','P608'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Run<select value={findingRun} onChange={e=>{setFindingRun(e.target.value);setFinding(null);}}><option value="">Select a run</option>{runs.filter(r=>r.phaseCode===phase).map(r=><option key={r.id} value={r.id}>{new Date(r.created_at).toLocaleString()} · {r.exception_count} findings</option>)}</select></label>
+    <label>Finding index<input type="number" min="0" value={findingIndex} onChange={e=>setFindingIndex(e.target.value)}/></label>
+    <div className="p611-form-action"><button className="secondary-button" disabled={busy||!findingRun} onClick={()=>void loadFinding()}>Load finding</button></div>
+   </div>
+   {finding&&<><div className="p611-evidence"><strong>Finding · {finding.phaseCode} · index {finding.findingIndex}</strong><pre>{JSON.stringify(finding.finding,null,2)}</pre><small>Finding SHA-256: {finding.findingFingerprint}</small></div>
+    <h3>Append correction evidence</h3><form className="form-grid" onSubmit={recordFindingEvidence}>
+     <label>Evidence type<select value={evidenceType} onChange={e=>setEvidenceType(e.target.value)}>{['EXPLANATION','DOCUMENT_REFERENCE','TICKET_REFERENCE','TRANSACTION_REFERENCE','OTHER'].map(x=><option key={x}>{x}</option>)}</select></label>
+     <label>Evidence reference<input value={evidenceReference} onChange={e=>setEvidenceReference(e.target.value)} placeholder="Document / ticket / transaction ID"/></label>
+     <label className="p611-full">Description<textarea value={evidenceDescription} onChange={e=>setEvidenceDescription(e.target.value)} minLength={10} maxLength={3000} required placeholder="Describe what this evidence supports and where it can be verified."/></label>
+     <ActionGuard action="finance.manage"><button className="primary-button" disabled={busy}>Record evidence</button></ActionGuard>
+    </form>
+    <h3>Existing evidence</h3>{(finding.evidence??[]).length===0?<p className="p611-muted">No evidence recorded for this finding.</p>:(finding.evidence??[]).map((ev:any)=><details className="p611-evidence" key={ev.id}><summary>{ev.evidence_type} · {new Date(ev.created_at).toLocaleString()}</summary><p>{ev.description}</p><code>{ev.evidence_fingerprint}</code>{ev.evidence_reference&&<p>Reference: {ev.evidence_reference}</p>}</details>)}
+   </>}
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Request exception waiver</h2><p>Waivers are tied to one exact reconciliation run and period. They do not correct source records.</p></div></div>
+   <form className="form-grid" onSubmit={requestWaiver}>
+    <label>Reconciliation phase<select value={phase} onChange={e=>{setPhase(e.target.value);setRunId('');}}>{['P603','P604','P605','P606','P607','P608'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Exception run<select value={runId} onChange={e=>setRunId(e.target.value)} required><option value="">Select a run</option>{latest.filter(r=>Number(r.exception_count)>0).map(r=><option key={r.id} value={r.id}>{new Date(r.created_at).toLocaleString()} · {r.exception_count} findings</option>)}</select></label>
+    <label className="p611-full">Waiver reason<textarea value={reason} onChange={e=>setReason(e.target.value)} minLength={10} maxLength={2000} required placeholder="Explain why this exception should be accepted for this period close."/></label>
+    <ActionGuard action="finance.manage"><button className="primary-button" disabled={busy||!selected||!runId}>Submit waiver request</button></ActionGuard>
+   </form>
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Waiver review queue</h2><p>Only a different authorized reviewer can approve or reject the request.</p></div></div>
+   {waivers.length===0?<p className="p611-muted">No waiver requests found.</p>:<div className="table-wrap"><table><thead><tr><th>Period / Phase</th><th>Findings</th><th>Requester</th><th>Status</th><th>Reason</th><th>Review</th></tr></thead><tbody>{waivers.map(w=><tr key={w.id}><td>{w.period_name}<small className="p611-cell-sub">{w.phase_code}</small></td><td>{w.exception_count}</td><td>{w.requested_by_email??'User'}</td><td>{w.status}</td><td>{w.reason}</td><td>{w.status==='PENDING'?<div className="p611-review"><input aria-label="Review reason" placeholder="Review reason (10+ chars)" value={decisionReason} onChange={e=>setDecisionReason(e.target.value)}/><ActionGuard action="finance.period.close"><button className="secondary-button" disabled={busy} onClick={()=>void review(w.id,'APPROVED')}>Approve</button><button className="danger-button" disabled={busy} onClick={()=>void review(w.id,'REJECTED')}>Reject</button></ActionGuard></div>:<span>—</span>}</td></tr>)}</tbody></table></div>}
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Period close approval queue</h2><p>Passing checks only creates a request. A different authorized reviewer must approve it; changed evidence invalidates the request.</p></div></div>
+   {closeRequests.length===0?<p className="p611-muted">No period close approval requests found.</p>:<div className="table-wrap"><table><thead><tr><th>Period</th><th>Requested</th><th>Status</th><th>Review reason</th><th>Decision</th></tr></thead><tbody>{closeRequests.map(r=><tr key={r.id}><td>{r.period_name??r.period_id}</td><td>{new Date(r.created_at).toLocaleString()}</td><td>{r.status}</td><td>{r.reason}</td><td>{r.status==='PENDING'?<div className="p611-review"><input aria-label="Period close review reason" placeholder="Review reason (10+ chars)" value={decisionReason} onChange={e=>setDecisionReason(e.target.value)}/><ActionGuard action="finance.period.close"><button className="secondary-button" disabled={busy} onClick={()=>void reviewCloseRequest(r.id,'APPROVE')}>Approve close</button><button className="danger-button" disabled={busy} onClick={()=>void reviewCloseRequest(r.id,'REJECT')}>Reject</button></ActionGuard></div>:<span>—</span>}</td></tr>)}</tbody></table></div>}
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Close evidence history</h2><p>Each attempt stores a timestamped evidence snapshot and SHA-256 fingerprint.</p></div></div>
+   {evidence.length===0?<p className="p611-muted">No close attempts recorded for this period.</p>:evidence.map(ev=><details className="p611-evidence" key={ev.id}><summary>{new Date(ev.created_at).toLocaleString()} · {ev.blocker_count} blockers · {ev.warning_count} warnings</summary><code>{ev.evidence_hash}</code><pre>{JSON.stringify(ev.evidence,null,2)}</pre></details>)}
+   {period?.status==='OPEN'&&<ActionGuard action="finance.period.close"><button className="primary-button" disabled={busy} onClick={()=>void closePeriod()}>Run close checks and request approval</button></ActionGuard>}
+  </section>
+  {message&&<div className="notice" role="status">{message}</div>}
+ </div>;
+}

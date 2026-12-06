@@ -48,5 +48,5 @@ const lines = [
   '|---|---|---|---:|---:|---:|---|',
   ...routes.map(r => `| ${r.method} | \`${r.path}\` | ${r.file} | ${r.permissionGuard ? 'yes' : 'no'} | ${r.authenticationGuard ? 'yes' : 'no'} | ${r.explicitScopeGuardInRouteDeclaration ? 'yes' : 'not visible'} | ${r.pathIdentifiers.join(', ') || '—'} |`), ''
 ];
-fs.writeFileSync('doc-new/P557-TENANT-ROUTE-COVERAGE.md', lines.join('\n'));
+fs.writeFileSync('docs/archive/phase-history/P557-TENANT-ROUTE-COVERAGE.md', lines.join('\n'));
 console.log(`P557 route audit: ${routes.length} declarations in ${files.length} files; ${summary.explicitScopeGuardVisible} show explicit scope marker; ${summary.routeDeclarationsFound - summary.explicitScopeGuardVisible} require source-level review.`);

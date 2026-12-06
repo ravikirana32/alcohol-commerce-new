@@ -31,6 +31,7 @@ devicesRouter.post('/devices', requirePermission('device:manage'), async (req:an
     WHERE pos_devices.status<>'REVOKED' RETURNING id,device_name,platform,key_fingerprint,status,created_at`,
     [org(req),p.data.deviceName,p.data.platform,p.data.publicKeyPem,fingerprint,req.auth.userId]);
   if(!r.rowCount)return fail(res,'DEVICE_REVOKED','A revoked device key cannot be re-enrolled; generate a new key pair',409);
+  await pool.query("INSERT INTO p641_device_audit_events(organisation_id,device_id,event_type,actor_user_id,event_data) VALUES($1,$2,'ENROLLMENT_REGISTERED',$3,$4::jsonb)",[org(req),r.rows[0].id,req.auth.userId,JSON.stringify({platform:p.data.platform,keyFingerprint:fingerprint})]);
   res.status(201).json({data:r.rows[0]});
 });
 
@@ -65,13 +66,18 @@ devicesRouter.post('/devices/:deviceId/attest', requirePermission('device:manage
     await c.query('UPDATE pos_device_challenges SET consumed_at=NOW() WHERE id=$1',[p.data.challengeId]);
     if(!valid){await c.query('COMMIT');return fail(res,'DEVICE_SIGNATURE_INVALID','Device proof signature did not verify',401);}
     const u=await c.query("UPDATE pos_devices SET status='TRUSTED',last_attested_at=NOW(),last_seen_at=NOW(),updated_at=NOW() WHERE id=$1 RETURNING id,status,last_attested_at,last_seen_at",[req.params.deviceId]);
+    await c.query("INSERT INTO p641_device_audit_events(organisation_id,device_id,event_type,actor_user_id,event_data) VALUES($1,$2,'DEVICE_ATTESTED',$3,'{}'::jsonb)",[org(req),req.params.deviceId,req.auth.userId]);
     await c.query('COMMIT');res.json({data:u.rows[0]});
   } catch(e){await c.query('ROLLBACK');throw e;} finally{c.release();}
 });
 
 devicesRouter.post('/devices/:deviceId/revoke', requirePermission('device:manage'), async(req:any,res:any)=>{
-  const r=await pool.query("UPDATE pos_devices SET status='REVOKED',updated_at=NOW() WHERE id=$1 AND organisation_id=$2 AND status<>'REVOKED' RETURNING id,status,updated_at",[req.params.deviceId,org(req)]);
-  if(!r.rowCount)return fail(res,'DEVICE_NOT_FOUND','Active device not found',404);
-  await pool.query('UPDATE pos_device_challenges SET consumed_at=NOW() WHERE device_id=$1 AND consumed_at IS NULL',[req.params.deviceId]);
-  res.json({data:r.rows[0]});
+  const c=await pool.connect();try{await c.query('BEGIN');
+    const r=await c.query("UPDATE pos_devices SET status='REVOKED',revoked_at=NOW(),updated_at=NOW() WHERE id=$1 AND organisation_id=$2 AND status<>'REVOKED' RETURNING id,status,updated_at",[req.params.deviceId,org(req)]);
+    if(!r.rowCount){await c.query('ROLLBACK');return fail(res,'DEVICE_NOT_FOUND','Active device not found',404);}
+    await c.query('UPDATE pos_device_challenges SET consumed_at=NOW() WHERE device_id=$1 AND consumed_at IS NULL',[req.params.deviceId]);
+    await c.query("UPDATE p641_device_commands SET status='CANCELLED' WHERE device_id=$1 AND organisation_id=$2 AND status='PENDING'",[req.params.deviceId,org(req)]);
+    await c.query("INSERT INTO p641_device_audit_events(organisation_id,device_id,event_type,actor_user_id,event_data) VALUES($1,$2,'DEVICE_REVOKED',$3,'{}'::jsonb)",[org(req),req.params.deviceId,req.auth.userId]);
+    await c.query('COMMIT');res.json({data:r.rows[0]});
+  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });

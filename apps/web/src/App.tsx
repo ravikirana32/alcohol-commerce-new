@@ -8,15 +8,21 @@ import InventoryWorkspace from './components/InventoryWorkspace';
 import InventoryReconciliationWorkspace from './components/InventoryReconciliationWorkspace';
 import OrganisationWorkspace from './components/OrganisationWorkspace';
 import CatalogueWorkspace from './components/CatalogueWorkspace';
+import PromotionsWorkspace from './components/PromotionsWorkspace';
 import BarMenuWorkspace from './components/BarMenuWorkspace';
 import ProcurementWorkspace from './components/ProcurementWorkspace';
 import OfflineDeviceWorkspace from './components/OfflineDeviceWorkspace';
+import DeviceFleetWorkspace from './components/DeviceFleetWorkspace';
 import OfflineReconciliationWorkspace from './components/OfflineReconciliationWorkspace';
 import ExciseComplianceWorkspace from './components/ExciseComplianceWorkspace';
 import TaxPricingWorkspace from './components/TaxPricingWorkspace';
 import FinanceAutomationWorkspace from './components/FinanceAutomationWorkspace';
 import TradePortalWorkspace from './components/TradePortalWorkspace';
+import BrandPortalWorkspace from './components/BrandPortalWorkspace';
+import DistributorPortalWorkspace from './components/DistributorPortalWorkspace';
+import CustomerExperienceWorkspace from './components/CustomerExperienceWorkspace';
 import ReportsWorkspace from './components/ReportsWorkspace';
+import PlatformAdminWorkspace from './components/PlatformAdminWorkspace';
 import { APP_VERSION } from './config/version';
 import { PermissionProvider } from './ActionGuard';
 import {
@@ -28,6 +34,7 @@ import {
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard, group: 'Workspace' },
+  { label: 'Platform Admin', icon: ShieldCheck, group: 'Platform' },
   { label: 'Retail POS', icon: Store, group: 'Operations' },
   { label: 'Bar POS', icon: Wine, group: 'Operations' },
   { label: 'Shift Management', icon: ClipboardCheck, group: 'Operations' },
@@ -38,6 +45,7 @@ const navigation = [
   { label: 'Inventory Control', icon: Boxes, group: 'Operations' },
   { label: 'Organisation & Team', icon: Users, group: 'Administration' },
   { label: 'Products', icon: Package, group: 'Operations' },
+  { label: 'Promotions', icon: ReceiptText, group: 'Operations' },
   { label: 'Inventory', icon: Boxes, group: 'Operations' },
   { label: 'Procurement', icon: Truck, group: 'Operations' },
   { label: 'Offline & Devices', icon: Activity, group: 'Operations' },
@@ -45,6 +53,7 @@ const navigation = [
   { label: 'Brands', icon: Building2, group: 'Ecosystem' },
   { label: 'Distributors', icon: Truck, group: 'Ecosystem' },
   { label: 'Trade Partners', icon: Users, group: 'Ecosystem' },
+  { label: 'CRM & Loyalty', icon: Users, group: 'Customers' },
   { label: 'Reports', icon: BarChart3, group: 'Insights' },
   { label: 'Compliance', icon: ShieldCheck, group: 'Administration' },
   { label: 'Tax & Pricing', icon: ReceiptText, group: 'Administration' },
@@ -55,6 +64,7 @@ const navigation = [
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 const navigationPermissions: Record<string, string[]> = {
+  'Platform Admin': ['platform:manage'],
   'Retail POS': ['retail:billing', 'retail:sell', 'retail:manage'],
   'Bar POS': ['bar:billing', 'bar:sell', 'bar:manage'],
   'Shift Management': ['shift:read', 'shift:manage'],
@@ -65,6 +75,7 @@ const navigationPermissions: Record<string, string[]> = {
   'Inventory Control': ['inventory:read', 'inventory:manage', 'inventory:adjust'],
   'Organisation & Team': ['organisation:read', 'organisation:manage', 'user:read', 'user:manage'],
   'Products': ['catalogue:read', 'catalogue:manage'],
+  'Promotions': ['catalogue:read', 'catalogue:manage'],
   'Inventory': ['inventory:read', 'inventory:manage'],
   'Procurement': ['procurement:read', 'procurement:manage'],
   'Offline & Devices': ['device:read', 'device:manage'],
@@ -72,10 +83,11 @@ const navigationPermissions: Record<string, string[]> = {
   'Brands': ['brand:read', 'brand:manage'],
   'Distributors': ['distributor:read', 'distributor:manage', 'distribution:manage'],
   'Trade Partners': ['trade:read', 'trade:manage', 'trade:visit'],
+  'CRM & Loyalty': ['crm:read', 'crm:manage'],
   'Reports': ['reports:read', 'analytics:read', 'brand:analytics:read'],
   'Compliance': ['excise:read', 'excise:evaluate', 'licence:read', 'licence:manage'],
   'Tax & Pricing': ['tax:read', 'tax:manage-prices', 'tax:manage-products'],
-  'Finance & Accounting': ['finance:read', 'finance:view', 'finance:manage'],
+  'Finance & Accounting': ['finance:read', 'finance:view', 'finance:manage', 'finance:period:close'],
   'Settings': ['platform:manage', 'organisation:manage', 'user:manage', 'ops:manage']
 };
 
@@ -172,6 +184,8 @@ function App() {
             <div className="notice" role="alert"><LockKeyhole size={17}/><div><strong>Access restricted</strong><span>Your account does not have permission to open this workspace. Contact your organisation administrator if access is required.</span></div></div>
           ) : active === 'Retail POS' || active === 'Bar POS' ? (
             <POSWorkspace mode={active === 'Retail POS' ? 'RETAIL' : 'BAR'} token={token!}/>
+          ) : active === 'Platform Admin' ? (
+            <PlatformAdminWorkspace token={token!}/>
           ) : active === 'Shift Management' ? (
             <ShiftWorkspace token={token!}/>
           ) : active === 'Sales & Refunds' ? (
@@ -190,7 +204,7 @@ function App() {
           ) : active === 'Procurement' ? (
             <ProcurementWorkspace token={token!}/>
           ) : active === 'Offline & Devices' ? (
-            <OfflineDeviceWorkspace/>
+            <><OfflineDeviceWorkspace/><DeviceFleetWorkspace token={token!}/></>
           ) : active === 'Offline Reconciliation' ? (
             <OfflineReconciliationWorkspace token={token!}/>
           ) : active === 'Compliance' ? (
@@ -201,10 +215,18 @@ function App() {
             <FinanceAutomationWorkspace token={token!}/>
           ) : active === 'Reports' ? (
             <ReportsWorkspace token={token!}/>
-          ) : active === 'Trade Partners' || active === 'Brands' || active === 'Distributors' ? (
+          ) : active === 'Brands' ? (
+            <BrandPortalWorkspace token={token!}/>
+          ) : active === 'Distributors' ? (
+            <DistributorPortalWorkspace token={token!}/>
+          ) : active === 'Trade Partners' ? (
             <TradePortalWorkspace token={token!}/>
+          ) : active === 'CRM & Loyalty' ? (
+            <CustomerExperienceWorkspace token={token!}/>
           ) : active === 'Products' ? (
             <CatalogueWorkspace token={token!}/>
+          ) : active === 'Promotions' ? (
+            <PromotionsWorkspace token={token!}/>
           ) : active === 'Bar Menu & Recipes' ? (
             <BarMenuWorkspace token={token!}/>
           ) : (

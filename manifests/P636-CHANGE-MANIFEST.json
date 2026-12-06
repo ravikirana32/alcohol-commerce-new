@@ -1,0 +1,244 @@
+{
+  "phase": "P636",
+  "version": "0.636.0-dev",
+  "baseline": "P513-P635 cumulative v0.635.0-dev",
+  "added_files": [
+    {
+      "path": "MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 92501,
+      "sha256": "4a5c5705fae28c418cc04957afab1e56279b962335dc2d99093f59f79515850d",
+      "change": "ADDED"
+    },
+    {
+      "path": "P636-DELIVERY-REPORT.md",
+      "size_bytes": 1287,
+      "sha256": "fd1488940afa2cfc9494526ba5c97a9e5bed11f8b207dc765c32811f7fa55dc4",
+      "change": "ADDED"
+    },
+    {
+      "path": "P636-STATUS.md",
+      "size_bytes": 438,
+      "sha256": "108dd0408a381b0c4d68de9fe9c792cf0c816a11f07895d96d68f24725883bed",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/governedReportExecution.test.ts",
+      "size_bytes": 2671,
+      "sha256": "d56a466ad66de6e2604d9eaf2583d04fa74cb7912929f1d9b9b766f97b8d9dd4",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/governedReportExecution.ts",
+      "size_bytes": 6137,
+      "sha256": "e9bdcbbd15697a6942b5cdc87b7bec7cd12d8c1a24ca3b49f9b06d6192756c3c",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p636GovernedReportsApi.test.ts",
+      "size_bytes": 1445,
+      "sha256": "71559b3d4cbbfa387b971d8484b49c770be141dfd830e676845f1cbef690f7cb",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p636GovernedReportsRouteBoundary.test.ts",
+      "size_bytes": 1841,
+      "sha256": "c8daa6dd7b8b9135f48acbffe4c2ce30420ce81a01d5fcf19d95d65ef7443d9c",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/MASTER-OPEN-GAPS-REGISTER.md",
+      "size_bytes": 92501,
+      "sha256": "4a5c5705fae28c418cc04957afab1e56279b962335dc2d99093f59f79515850d",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P636-IMPLEMENTATION.md",
+      "size_bytes": 2609,
+      "sha256": "5886a6bcc7e5f5a7b19018516958f6b88011250a78c5e7949c636fada770900c",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P636-STATUS.md",
+      "size_bytes": 617,
+      "sha256": "301586472a45045dac0e14f76493ef65a4e08ded3596cd8f23b31aee484a061b",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P636-TEST-PLAN.md",
+      "size_bytes": 1636,
+      "sha256": "bb12482989acd2049635a798aecce16790a53aad85bf94934234c064afab3357",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-DELIVERY-METADATA.json",
+      "size_bytes": 342,
+      "sha256": "968677398196cea352cb0d629bf89df76a4011de14a6d6a26458615927624bcf",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-FEATURE-MATRIX-VERIFICATION.txt",
+      "size_bytes": 1173,
+      "sha256": "e7b0cecdd52eb12a5715a872f2f51c5bc85aa6886b0871cb767652481c7a1d3c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-HISTORICAL-REGRESSION.txt",
+      "size_bytes": 26037,
+      "sha256": "ddf7314a7838ad7608199b4dc20d85c8d350811370d2e1ed157a361fb79e09dc",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-MIGRATION-STATIC.txt",
+      "size_bytes": 191,
+      "sha256": "c25e420b195f3533c3fa4b81ce408b1d86ad2bae768af6d4ef28df99b1fb141c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-RELEASE-GATE.txt",
+      "size_bytes": 39,
+      "sha256": "bb483b83ff77e4352cd89851e1b234d3b3bbf1f25996bbcf762848cfa74bd2a9",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-RUNTIME-ATTEMPTS.txt",
+      "size_bytes": 1015,
+      "sha256": "27c59318a1fd3de0bc3d11b86ebb0ed665a54a863a0d1df1c3ed7f81acf3ae15",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-STATIC-VERIFICATION.txt",
+      "size_bytes": 1015,
+      "sha256": "5f8c3f43b9ce5e126a7eeb4df3d240ad0c8622bb2e5f4356dc2364e676a6718e",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P636-TYPESCRIPT-SYNTAX.txt",
+      "size_bytes": 58,
+      "sha256": "c4d0fb84143b16cd615f6bd197b6a7283f4c4be2bda19810c486ee6288317305",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/verify-p636-reporting.mjs",
+      "size_bytes": 3573,
+      "sha256": "9142167bd5fe7945198c8ce678b346f8b0406b99e23a088575db37d6d0bf434b",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/frontend/p636-governed-reports.spec.ts",
+      "size_bytes": 2615,
+      "sha256": "ae91508b930eea88e3be64eb0a890cb5ce8507d90883a7589bb0e240598170de",
+      "change": "ADDED"
+    },
+    {
+      "path": "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+      "size_bytes": 56759,
+      "sha256": "dc7444d793a2f49ccc8bf1f5ae251551db215e088212d8c3372b1d433bb1cf18",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "CURRENT-PHASE.md",
+      "size_bytes": 1095,
+      "sha256": "30770bc832bf46f6bd3a1f23e901f7d5cebdd04a25dc20f66083f79925c6cc4f",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "FUTURE-FIX-ROADMAP.md",
+      "size_bytes": 34080,
+      "sha256": "1e7ed67806e3989c2e49473bb504f3c4fae971039a997d58f987b689248e5400",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "GAP-REGISTER.md",
+      "size_bytes": 92501,
+      "sha256": "4a5c5705fae28c418cc04957afab1e56279b962335dc2d99093f59f79515850d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "RUNBOOK.md",
+      "size_bytes": 14634,
+      "sha256": "93efd87ef077e781cf803b1f2402cb03ed18d4ce7a94495c183253b9de7d47f2",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 12,
+      "sha256": "68493708cb3c1dd4db2b9a243519e8b3f3962b33788c77eab9bad44e743c907e",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/package.json",
+      "size_bytes": 2899,
+      "sha256": "1aa7955c1ef05e4e00e5b822fa014f2a322ea972680f3b69e20f68d95150c391",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "4ce17c694360116d738aa2e7df6f3e4cbdb1029dba66a5ca03cf14e6019df640",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/routes/reportGovernance.ts",
+      "size_bytes": 7718,
+      "sha256": "7178f9a5421e1c6feddba211b2c31a512f26d5d63ba216b389700f99540e7205",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/package.json",
+      "size_bytes": 907,
+      "sha256": "23b2231cf712eaf12fdfae13d45d14dc62d16eaecf0c66c8d088f6f6cab7846b",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/ReportsWorkspace.tsx",
+      "size_bytes": 8554,
+      "sha256": "82c53d5c0a2606612d203b35481727acc23fd6dd1c33cce3eeaaa04e4cf5b587",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "4ce17c694360116d738aa2e7df6f3e4cbdb1029dba66a5ca03cf14e6019df640",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/CURRENT-PHASE.md",
+      "size_bytes": 1095,
+      "sha256": "30770bc832bf46f6bd3a1f23e901f7d5cebdd04a25dc20f66083f79925c6cc4f",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+      "size_bytes": 20923,
+      "sha256": "656ca46432d19b0164826eed368db3f52e9a750378d05e82d543d0fc80195fa8",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json",
+      "size_bytes": 31770,
+      "sha256": "cc719df23251ef000c4cde6656cad1d4dc21030de565044596181dc6ba89140f",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+      "size_bytes": 18763,
+      "sha256": "ff848655eccfec2729055b459e1eadb5bf84ecd9b54762abd5f3a649ab7d899c",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package-lock.json",
+      "size_bytes": 190498,
+      "sha256": "baa1637999300e2802f2506fdeb35bf94e04fc5b52dfb740ec297c4b59593adb",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package.json",
+      "size_bytes": 18172,
+      "sha256": "e6f799488038d591539c12f9661663c6ae6fc10ee59c6287c6529c883f7189cd",
+      "change": "MODIFIED"
+    }
+  ],
+  "deleted_paths": [],
+  "file_count": 39,
+  "total_bytes": 740333
+}

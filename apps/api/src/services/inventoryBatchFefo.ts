@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { toInventoryMilliUnits } from './inventoryLedger.js';
 
 type BatchScope = { organisationId: string; outletId: string; productId: string };
 
@@ -7,9 +8,7 @@ export async function consumeInventoryBatchFefo(client: PoolClient, input: Batch
   quantityUnits: number;
   allowExpired?: boolean;
 }): Promise<{ tracked: boolean }> {
-  if (!Number.isFinite(input.quantityUnits) || input.quantityUnits <= 0) {
-    throw new Error('Invalid batch consumption quantity');
-  }
+  toInventoryMilliUnits(input.quantityUnits);
   const history = await client.query(
     `SELECT 1 FROM inventory_batches
       WHERE organisation_id=$1 AND outlet_id=$2 AND product_id=$3 LIMIT 1`,
@@ -57,9 +56,7 @@ export async function restoreInventoryBatchFefo(client: PoolClient, input: Batch
   returnMovementId: string;
   quantityUnits: number;
 }): Promise<{ tracked: boolean }> {
-  if (!Number.isFinite(input.quantityUnits) || input.quantityUnits <= 0) {
-    throw new Error('Invalid batch restoration input');
-  }
+  toInventoryMilliUnits(input.quantityUnits);
   if (!input.sourceMovementIds.length) {
     const history=await client.query(
       'SELECT 1 FROM inventory_batches WHERE organisation_id=$1 AND outlet_id=$2 AND product_id=$3 LIMIT 1',

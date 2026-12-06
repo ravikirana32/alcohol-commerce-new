@@ -1,0 +1,37 @@
+{
+  "version": "P618",
+  "decision": "PROVISIONAL_CONSERVATIVE_POLICY",
+  "approvalStatus": "NOT_FINANCE_APPROVED",
+  "rule": "Same non-empty criteria_version only. No cross-version pairs are approved.",
+  "phases": {
+    "P603": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    },
+    "P604": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    },
+    "P605": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    },
+    "P606": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    },
+    "P607": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    },
+    "P608": {
+      "policy": "SAME_VERSION_ONLY",
+      "approvedCrossVersionPairs": []
+    }
+  },
+  "limitations": [
+    "Current source code contains global aggregate findings without stable entity identifiers; these remain NON_COMPARABLE.",
+    "P603-P608 source-derived examples are not a substitute for Finance-approved production fixtures.",
+    "No historical criteria-version compatibility pair is approved in this phase."
+  ]
+}

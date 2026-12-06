@@ -9,8 +9,10 @@ type PO={id:string;po_number:string;status:string;approval_status?:string;suppli
 type POLine={id:string;product_id:string;product_name:string;ordered_units:number;received_units:number;unit_cost:number};
 type Receipt={id:string;receipt_number:string;purchase_order_id:string;po_number:string;status:string};
 type MatchRun={id:string;goodsReceiptId:string;goodsReceiptIds:string[];status:string;quantityVariance:number;valueVariance:number;purchaseOrderQuantityVariance:number;purchaseOrderValueVariance:number;created_by:string};
-type Invoice={id:string;invoice_number:string;invoice_date:string;due_date?:string;total_amount:number;status:string;supplier_name:string;po_number:string;purchase_order_id:string;created_by:string;lines:unknown[];match_runs:MatchRun[]};
+type Invoice={id:string;supplier_id:string;invoice_number:string;invoice_date:string;due_date?:string;total_amount:number;status:string;supplier_name:string;po_number:string;purchase_order_id:string;created_by:string;lines:unknown[];match_runs:MatchRun[]};
 type InvoiceLine={productId:string;quantityUnits:string;unitCost:string};
+type SupplierPayment={id:string;supplier_id:string;unallocated_amount:number;payment_number:string;supplier_name:string;payment_date:string;amount:number;status:string;allocations:{invoiceId:string;amount:number;invoiceNumber:string}[]};
+type APAgeing={supplier_id:string;supplier_name:string;current_amount:number;days_1_30:number;days_31_60:number;days_61_90:number;days_90_plus:number;disputed_amount:number;total_outstanding:number};
 type POEntryLine={productId:string;orderedUnits:string;unitCost:string};
 type ReceiptEntryLine={purchaseOrderLineId:string;productId:string;productName:string;remainingUnits:number;receivedUnits:string;acceptedUnits:string;unitCost:string;batchNumber:string;expiryDate:string};
 
@@ -21,6 +23,17 @@ export default function ProcurementWorkspace({token}:{token:string}){
  const [orders,setOrders]=useState<PO[]>([]);
  const [receipts,setReceipts]=useState<Receipt[]>([]);
  const [invoices,setInvoices]=useState<Invoice[]>([]);
+ const [supplierPayments,setSupplierPayments]=useState<SupplierPayment[]>([]);
+ const [apAgeing,setApAgeing]=useState<APAgeing[]>([]);
+ const [paymentSupplierId,setPaymentSupplierId]=useState('');
+ const [paymentInvoiceId,setPaymentInvoiceId]=useState('');
+ const [paymentNumber,setPaymentNumber]=useState('');
+ const [paymentDate,setPaymentDate]=useState(new Date().toISOString().slice(0,10));
+ const [paymentAmount,setPaymentAmount]=useState('');
+ const [paymentAllocation,setPaymentAllocation]=useState('');
+ const [paymentMethod,setPaymentMethod]=useState('BANK_TRANSFER');
+ const [paymentAttempt,setPaymentAttempt]=useState<{fingerprint:string;key:string}|null>(null);
+ const [advanceAllocation,setAdvanceAllocation]=useState<Record<string,{invoiceId:string;amount:string}>>({});
  const [invoiceLines,setInvoiceLines]=useState<InvoiceLine[]>([]);
  const [selectedPO,setSelectedPO]=useState('');
  const [poLines,setPOLines]=useState<POLine[]>([]);
@@ -56,15 +69,16 @@ export default function ProcurementWorkspace({token}:{token:string}){
  },[token]);
  const load=useCallback(async()=>{
   try{
-   const [s,p,r,i,o,c]=await Promise.all([
+   const [s,p,r,i,o,c,payments,ageing]=await Promise.all([
     request('/procurement/suppliers'),request('/procurement/purchase-orders'),
     request('/procurement/goods-receipts'),request('/procurement/supplier-invoices'),
-    request('/outlets'),request('/catalogue/products?status=ACTIVE')
+    request('/outlets'),request('/catalogue/products?status=ACTIVE'),request('/procurement/supplier-payments'),request('/procurement/accounts-payable/ageing')
    ]);
-   setSuppliers(s.data??[]);setOrders(p.data??[]);setReceipts(r.data??[]);setInvoices(i.data??[]);
+   setSuppliers(s.data??[]);setOrders(p.data??[]);setReceipts(r.data??[]);setInvoices(i.data??[]);setSupplierPayments(payments.data??[]);setApAgeing(ageing.data??[]);
    setOutlets(o.data??[]);setProducts(c.data??[]);
    setPOOutletId(current=>current||(o.data?.[0]?.id??''));
    setPOSupplierId(current=>current||(s.data?.find((row:Supplier)=>row.status==='ACTIVE')?.id??''));
+   setPaymentSupplierId(current=>current||(s.data?.find((row:Supplier)=>row.status==='ACTIVE')?.id??''));
   }catch(e){setError(e instanceof Error?e.message:'Unable to load procurement');}
  },[request]);
  useEffect(()=>{void load();},[load]);
@@ -132,6 +146,24 @@ export default function ProcurementWorkspace({token}:{token:string}){
    setMessage(`Goods receipt ${posted.data.receipt_number} posted; accepted stock is available and batch evidence is recorded.`);
    setReceivingPO(null);setReceivingLines([]);setReceiptAttempt(null);await load();
   }catch(e){setError(e instanceof Error?e.message:'Goods receipt posting failed');}finally{setBusy(false);}
+ }
+ async function createSupplierPayment(event:FormEvent){
+  event.preventDefault();setBusy(true);setError('');setMessage('');
+  const body={supplierId:paymentSupplierId,paymentNumber,paymentDate,amount:Number(paymentAmount),paymentMethod,
+   allocations:paymentInvoiceId&&Number(paymentAllocation)>0?[{invoiceId:paymentInvoiceId,amount:Number(paymentAllocation)}]:[]};
+  const fingerprint=JSON.stringify(body);const attempt=paymentAttempt?.fingerprint===fingerprint?paymentAttempt:{fingerprint,key:crypto.randomUUID()};if(attempt!==paymentAttempt)setPaymentAttempt(attempt);
+  try{await request('/procurement/supplier-payments',{method:'POST',headers:{'Idempotency-Key':attempt.key},body:JSON.stringify(body)});
+   setPaymentNumber('');setPaymentAmount('');setPaymentAllocation('');setPaymentInvoiceId('');setPaymentAttempt(null);setMessage('Supplier payment draft recorded. No bank or payment provider was contacted.');await load();
+  }catch(e){setError(e instanceof Error?e.message:'Supplier payment creation failed');}finally{setBusy(false);}
+ }
+ async function applyAdvance(payment:SupplierPayment){
+  const selection=advanceAllocation[payment.id];if(!selection?.invoiceId||Number(selection.amount)<=0)return;
+  setBusy(true);setError('');setMessage('');try{await request(`/procurement/supplier-payments/${payment.id}/allocations`,{method:'POST',body:JSON.stringify({invoiceId:selection.invoiceId,amount:Number(selection.amount)})});setMessage('Supplier advance allocated to invoice.');setAdvanceAllocation(rows=>({...rows,[payment.id]:{invoiceId:'',amount:''}}));await load();}
+  catch(e){setError(e instanceof Error?e.message:'Advance allocation failed');}finally{setBusy(false);}
+ }
+ async function paymentAction(id:string,action:'approve'|'post'|'reject'){
+  setBusy(true);setError('');setMessage('');try{await request(`/procurement/supplier-payments/${id}/${action}`,{method:'POST',body:JSON.stringify(action==='reject'?{reason:'Rejected during procurement payment review'}:{})});setMessage(`Supplier payment ${action==='approve'?'approved':action==='reject'?'rejected':'posted to the internal subledger'}.`);await load();}
+  catch(e){setError(e instanceof Error?e.message:'Supplier payment action failed');}finally{setBusy(false);}
  }
  async function choosePO(poId:string){
   setSelectedPO(poId);setPOLines([]);setInvoiceLines([]);
@@ -277,6 +309,27 @@ export default function ProcurementWorkspace({token}:{token:string}){
      {(()=>{const receiptRows=receipts.filter(receipt=>receipt.purchase_order_id===invoice.purchase_order_id);const alreadyMatched=invoice.match_runs?.some(run=>run.status==='MATCHED');return receiptRows.length>0?<ActionGuard action="procurement.manage"><button className="secondary-button" disabled={busy||alreadyMatched} onClick={()=>void matchInvoice(invoice,receiptRows.map(receipt=>receipt.id))}>Match against all {receiptRows.length} posted receipt(s)</button></ActionGuard>:<small>Waiting for a posted goods receipt.</small>;})()}
     </td></tr>)}
     {!invoices.length&&<tr><td colSpan={5}>No supplier invoices recorded.</td></tr>}
+   </tbody></table></div>
+  </section>
+  <section className="panel">
+   <div className="panel-head"><div><h2>Accounts payable and supplier payments</h2><p>Record internal supplier payments, allocate against approved invoices, and review ageing. Posting updates the supplier subledger only; it does not initiate a bank transfer or post a GL journal.</p></div></div>
+   <ActionGuard action="procurement.manage"><form onSubmit={createSupplierPayment} className="form-grid">
+    <label>Supplier<select required value={paymentSupplierId} onChange={e=>{setPaymentSupplierId(e.target.value);setPaymentInvoiceId('');}}><option value="">Select supplier</option>{suppliers.filter(x=>x.status==='ACTIVE').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+    <label>Payment number<input required minLength={2} maxLength={80} value={paymentNumber} onChange={e=>setPaymentNumber(e.target.value)}/></label>
+    <label>Payment date<input type="date" required value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>
+    <label>Amount (₹)<input type="number" min="0.01" step="0.01" required value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)}/></label>
+    <label>Method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}>{['BANK_TRANSFER','UPI','CHEQUE','CASH','OTHER'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Allocate invoice<select value={paymentInvoiceId} onChange={e=>setPaymentInvoiceId(e.target.value)}><option value="">Keep as supplier advance / unallocated</option>{invoices.filter(x=>x.status==='OPEN'||x.status==='PART_PAID').filter(x=>x.supplier_id===paymentSupplierId).map(x=><option key={x.id} value={x.id}>{x.invoice_number} · ₹{Number(x.total_amount).toFixed(2)}</option>)}</select></label>
+    {paymentInvoiceId&&<label>Allocation amount (₹)<input type="number" min="0.01" step="0.01" max={paymentAmount||undefined} required value={paymentAllocation} onChange={e=>setPaymentAllocation(e.target.value)}/></label>}
+    <button className="primary-button" disabled={busy||!paymentSupplierId||!paymentNumber.trim()||Number(paymentAmount)<=0||(paymentInvoiceId&&Number(paymentAllocation)<=0)}>Create payment draft</button>
+   </form></ActionGuard>
+   <h3>Supplier payment register</h3><div className="table-wrap"><table><thead><tr><th>Payment</th><th>Supplier</th><th>Date</th><th>Amount</th><th>Allocations</th><th>Status / actions</th></tr></thead><tbody>
+    {supplierPayments.map(p=><tr key={p.id}><td>{p.payment_number}</td><td>{p.supplier_name}</td><td>{p.payment_date}</td><td>₹{Number(p.amount).toFixed(2)}</td><td>{(p.allocations??[]).map(a=><div key={a.invoiceId}>{a.invoiceNumber}: ₹{Number(a.amount).toFixed(2)}</div>)}</td><td>{p.status}{p.status==='DRAFT'&&<ActionGuard action="procurement.approve"><button className="secondary-button" disabled={busy} onClick={()=>void paymentAction(p.id,'approve')}>Approve</button> <button className="secondary-button" disabled={busy} onClick={()=>void paymentAction(p.id,'reject')}>Reject</button></ActionGuard>}{p.status==='APPROVED'&&<ActionGuard action="procurement.manage"><button className="secondary-button" disabled={busy} onClick={()=>void paymentAction(p.id,'post')}>Post to subledger</button></ActionGuard>}{p.status==='POSTED'&&Number(p.unallocated_amount)>0&&<div className="form-grid"><small>Unallocated advance: ₹{Number(p.unallocated_amount).toFixed(2)}</small><select aria-label={`Invoice for advance ${p.payment_number}`} value={advanceAllocation[p.id]?.invoiceId??''} onChange={e=>setAdvanceAllocation(rows=>({...rows,[p.id]:{invoiceId:e.target.value,amount:rows[p.id]?.amount??''}}))}><option value="">Apply to invoice</option>{invoices.filter(i=>i.supplier_id===p.supplier_id&&(i.status==='OPEN'||i.status==='PART_PAID')).map(i=><option key={i.id} value={i.id}>{i.invoice_number}</option>)}</select><input aria-label={`Advance amount ${p.payment_number}`} type="number" min="0.01" max={p.unallocated_amount} step="0.01" value={advanceAllocation[p.id]?.amount??''} onChange={e=>setAdvanceAllocation(rows=>({...rows,[p.id]:{invoiceId:rows[p.id]?.invoiceId??'',amount:e.target.value}}))}/><button className="secondary-button" disabled={busy||!advanceAllocation[p.id]?.invoiceId||Number(advanceAllocation[p.id]?.amount)<=0||Number(advanceAllocation[p.id]?.amount)>Number(p.unallocated_amount)} onClick={()=>void applyAdvance(p)}>Apply advance</button></div>}</td></tr>)}
+    {!supplierPayments.length&&<tr><td colSpan={6}>No supplier payments recorded.</td></tr>}
+   </tbody></table></div>
+   <h3>Accounts payable ageing</h3><div className="table-wrap"><table><thead><tr><th>Supplier</th><th>Current</th><th>1–30</th><th>31–60</th><th>61–90</th><th>90+</th><th>Disputed</th><th>Total</th></tr></thead><tbody>
+    {apAgeing.map(a=><tr key={a.supplier_id}><td>{a.supplier_name}</td><td>₹{Number(a.current_amount).toFixed(2)}</td><td>₹{Number(a.days_1_30).toFixed(2)}</td><td>₹{Number(a.days_31_60).toFixed(2)}</td><td>₹{Number(a.days_61_90).toFixed(2)}</td><td>₹{Number(a.days_90_plus).toFixed(2)}</td><td>₹{Number(a.disputed_amount).toFixed(2)}</td><td>₹{Number(a.total_outstanding).toFixed(2)}</td></tr>)}
+    {!apAgeing.length&&<tr><td colSpan={8}>No outstanding supplier invoices.</td></tr>}
    </tbody></table></div>
   </section>
   {(error||message)&&<div className={error?'notice':'notice success'} role={error?'alert':'status'}><span>{error||message}</span></div>}

@@ -1,0 +1,18 @@
+P633 runtime attempts (2026-11-16)
+
+1) npm run test:api:p633
+   Result: NOT RUN; command exited 127 because `vitest` executable is not installed (`sh: vitest: not found`). Full output: reports/P633-VITEST-ATTEMPT.txt.
+
+2) npm run typecheck
+   Result: BLOCKED; TypeScript compiler started but required dependencies and declarations are absent, including vitest, node built-ins and pg. Full output: reports/P633-TYPECHECK-ATTEMPT.txt.
+
+3) PostgreSQL migration/integration
+   Result: NOT RUN; psql and PostgreSQL runtime are unavailable in this environment.
+
+4) Playwright browser E2E
+   Result: NOT RUN; Playwright CLI/runtime is unavailable in this environment.
+
+5) Provider sandbox certification
+   Result: NOT RUN; no provider sandbox execution or credential validation was performed.
+
+No runtime pass is claimed based on source/static checks.

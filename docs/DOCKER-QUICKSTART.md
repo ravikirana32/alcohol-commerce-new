@@ -7,7 +7,7 @@ This is a **local development/test stack**, not a production deployment. It star
 1. Install Docker Desktop on Windows/macOS, or Docker Engine plus Docker Compose v2 on Linux.
 2. Start Docker and wait until its engine is running.
 3. On Linux, ensure your user can access Docker (`docker` group membership or `sudo`).
-4. Keep ports 5432, 6379, 8080 and 5173 available, or change the matching port values in `.env` before startup.
+4. PostgreSQL and Redis use the private Compose network and do not publish host ports. The default host ports are API `8081` and web `5174`; change `API_PORT` or `WEB_PORT` in `.env` if either is occupied. The API and migration containers use `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=acp`, `PGUSER=acp` and `PGPASSWORD` directly, avoiding password URL-encoding issues.
 5. Internet access is required on the first run to download container images and npm dependencies.
 
 ## Start everything — one command

@@ -27,8 +27,8 @@ function Get-DotEnvValue([string]$key, [string]$fallback) {
 }
 docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { docker compose logs --tail=120; throw 'Docker Compose startup failed.' }
-$apiPort = Get-DotEnvValue 'API_PORT' '8080'
-$webPort = Get-DotEnvValue 'WEB_PORT' '5173'
+$apiPort = Get-DotEnvValue 'API_PORT' '8081'
+$webPort = Get-DotEnvValue 'WEB_PORT' '5174'
 $healthy = $false
 for ($i=0; $i -lt 60; $i++) {
   try {

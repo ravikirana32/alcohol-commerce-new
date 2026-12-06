@@ -1,0 +1,21 @@
+{
+  "phase": "P642",
+  "version": "0.642.0-dev",
+  "decision": "HOLD",
+  "production_approved": false,
+  "live_payments_enabled": false,
+  "outbound_provider_dispatch_enabled": false,
+  "offline_alcohol_posting_enabled": false,
+  "ai_features_enabled": false,
+  "blockers": [
+    "P585 mandatory release gates remain 13/13 NOT_RUN",
+    "PostgreSQL clean-install and cumulative upgrade not executed in this environment",
+    "Semantic typecheck and production builds not verified",
+    "Authenticated API/PostgreSQL end-to-end scenarios not executed",
+    "Playwright browser end-to-end suite not executed",
+    "Independent security, legal, tax, finance and provider approvals not supplied",
+    "Backup restore/failover and rollback drills not executed",
+    "Performance, accessibility, device and pilot acceptance not supplied"
+  ],
+  "evidence_policy": "Static source checks and authored test cases are not runtime acceptance evidence. A blocker can only be cleared by attaching current, independently reviewable evidence and accountable approval."
+}

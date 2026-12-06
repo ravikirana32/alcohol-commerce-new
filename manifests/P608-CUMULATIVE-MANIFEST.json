@@ -1,0 +1,46 @@
+{
+  "phase": "P608",
+  "version": "0.608.0-dev",
+  "title": "Cash shift and bank statement-to-settlement reconciliation",
+  "baseline": "P607",
+  "migration": "apps/api/src/db/282_p608_cash_bank_reconciliation.sql",
+  "apis": [
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/cash-bank/run",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/cash-bank/runs",
+      "permission": "finance:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/cash-bank/runs/:runId",
+      "permission": "finance:view"
+    }
+  ],
+  "safety": {
+    "readOnly": true,
+    "appendOnlyEvidence": true,
+    "journalPosting": false,
+    "bankMatching": false,
+    "settlementTransition": false
+  },
+  "scope": [
+    "closed shift declared vs expected cash",
+    "denomination count evidence",
+    "bank statement line vs BANK_CONFIRMED settlement batch amount and currency",
+    "unmatched bank line findings"
+  ],
+  "limitations": [
+    "not full cash/bank GL control-account reconciliation",
+    "expected_cash trusted from existing shift-close workflow",
+    "bank opening/closing balances unavailable",
+    "cash tender allocation to shift not independently reconstructed",
+    "multiple distinct denomination counters flagged ambiguous"
+  ],
+  "productionDecision": "NO_GO",
+  "runtimeAcceptance": "NOT_RUN"
+}

@@ -6,6 +6,7 @@ import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
 import { appendStockMovementOnce } from '../services/stockMovementIdempotency.js';
+import { assertBrandCampaignTransition, type BrandCampaignStatus } from '../services/brandPortalPolicy.js';
 
 export const ecosystemRouter=Router();
 ecosystemRouter.use(authenticate,requireOrgScope);
@@ -101,29 +102,34 @@ ecosystemRouter.post('/crm/customers/:customerId/consents',requirePermission('cr
  res.status(201).json({data:r.rows[0]});
 });
 
-// P14: brand campaign drafting and outlet targeting. Activation is subject to separate legal review.
+// P14 legacy campaign routes remain for compatibility but enforce P637 governance.
 ecosystemRouter.post('/brands/campaigns',requirePermission('brand:manage'),async(req,res)=>{
- const s=valid(z.object({name:z.string().min(2),objective:z.string().min(2),startsAt:z.string().optional(),endsAt:z.string().optional(),outletIds:z.array(uuid).default([])}),req.body);
+ const s=valid(z.object({name:z.string().trim().min(2).max(160),objective:z.string().trim().min(2).max(1000),startsAt:z.string().datetime().optional(),endsAt:z.string().datetime().optional(),outletIds:z.array(uuid).min(1).max(500)}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});
+ const brand=await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='BRAND' AND status='ACTIVE'",[org(req)]);if(!brand.rowCount)return bad(res,'BRAND_ORGANISATION_REQUIRED','Active brand organisation required',403);
+ if(s.data.startsAt&&s.data.endsAt&&new Date(s.data.endsAt)<=new Date(s.data.startsAt))return bad(res,'INVALID_CAMPAIGN_WINDOW','Campaign end must be after start');
  const c=await pool.connect();
  try{await c.query('BEGIN');
- const b=await c.query('INSERT INTO brand_campaigns(organisation_id,name,objective,starts_at,ends_at,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',
- [org(req),s.data.name,s.data.objective,s.data.startsAt??null,s.data.endsAt??null,req.auth!.userId]);
- for(const outletId of s.data.outletIds){
-  const o=await c.query('SELECT id FROM outlets WHERE id=$1',[outletId]);
-  if(!o.rowCount){await c.query('ROLLBACK');return bad(res,'OUTLET_NOT_FOUND','Target outlet not found',404);}
-  await c.query('INSERT INTO brand_campaign_outlets(campaign_id,outlet_id) VALUES($1,$2)',[b.rows[0].id,outletId]);
- }
+ const ids=[...new Set(s.data.outletIds)];const eligible=await c.query(`SELECT o.id FROM outlets o JOIN trade_relationships tr ON tr.buyer_organisation_id=o.organisation_id
+  WHERE o.id=ANY($1::uuid[]) AND o.status='ACTIVE' AND tr.supplier_organisation_id=$2 AND tr.status='ACTIVE' FOR SHARE OF o`,[ids,org(req)]);
+ if(eligible.rowCount!==ids.length){await c.query('ROLLBACK');return bad(res,'OUTLET_NOT_ELIGIBLE','All campaign outlets must be active and have an active relationship with this brand',403);}
+ const b=await c.query(`INSERT INTO brand_campaigns(organisation_id,name,objective,starts_at,ends_at,created_by,status) VALUES($1,$2,$3,$4,$5,$6,'DRAFT') RETURNING *`,[org(req),s.data.name,s.data.objective,s.data.startsAt??null,s.data.endsAt??null,req.auth!.userId]);
+ for(const outletId of ids)await c.query('INSERT INTO brand_campaign_outlets(campaign_id,outlet_id) VALUES($1,$2)',[b.rows[0].id,outletId]);
+ await c.query("INSERT INTO brand_portal_audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,'CAMPAIGN_CREATED','BRAND_CAMPAIGN',$3,$4)",[org(req),req.auth!.userId,b.rows[0].id,JSON.stringify({targetOutletCount:ids.length,legacyRoute:true})]);
  await c.query('COMMIT');res.status(201).json({data:b.rows[0]});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
-ecosystemRouter.post('/brands/campaigns/:campaignId/review',requirePermission('brand:manage'),async(req,res)=>{
+ecosystemRouter.post('/brands/campaigns/:campaignId/review',requirePermission('brand:review'),async(req,res)=>{
  if(!req.auth!.isPlatformAdmin)return bad(res,'PLATFORM_ADMIN_REQUIRED','Campaign review requires platform admin',403);
- const s=valid(z.object({decision:z.enum(['APPROVED','REJECTED','PAUSED']),reviewReference:z.string().min(4)}),req.body);
- if(!s.success)return res.status(400).json({error:s.error.flatten()});
- const r=await pool.query('UPDATE brand_campaigns SET status=$1 WHERE id=$2 RETURNING *',[s.data.decision,req.params.campaignId]);
- if(!r.rowCount)return bad(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);
- res.json({data:r.rows[0],reviewReference:s.data.reviewReference});
+ const s=valid(z.object({decision:z.enum(['APPROVED','REJECTED','PAUSED']),reviewReference:z.string().trim().min(4).max(120),legalApprovalReference:z.string().trim().min(4).max(120).optional()}),req.body);
+ if(!s.success)return res.status(400).json({error:s.error.flatten()});if(s.data.decision==='APPROVED'&&!s.data.legalApprovalReference)return bad(res,'LEGAL_APPROVAL_REQUIRED','Legal/compliance approval reference is required');
+ const c=await pool.connect();try{await c.query('BEGIN');const current=await c.query('SELECT * FROM brand_campaigns WHERE id=$1 FOR UPDATE',[req.params.campaignId]);if(!current.rowCount){await c.query('ROLLBACK');return bad(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);}
+ try{assertBrandCampaignTransition(current.rows[0].status as BrandCampaignStatus,s.data.decision,s.data.legalApprovalReference);}catch(e){await c.query('ROLLBACK');return bad(res,'INVALID_CAMPAIGN_TRANSITION',e instanceof Error?e.message:'Invalid transition',409);}
+ const updated=await c.query('UPDATE brand_campaigns SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *',[s.data.decision,req.params.campaignId]);
+ await c.query('INSERT INTO brand_campaign_reviews(campaign_id,organisation_id,decision,review_reference,legal_approval_reference,reviewer_user_id) VALUES($1,$2,$3,$4,$5,$6)',[req.params.campaignId,current.rows[0].organisation_id,s.data.decision,s.data.reviewReference,s.data.legalApprovalReference??null,req.auth!.userId]);
+ await c.query("INSERT INTO brand_portal_audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,'CAMPAIGN_REVIEWED','BRAND_CAMPAIGN',$3,$4)",[current.rows[0].organisation_id,req.auth!.userId,req.params.campaignId,JSON.stringify({decision:s.data.decision,reviewReference:s.data.reviewReference,legacyRoute:true})]);
+ await c.query('COMMIT');res.json({data:updated.rows[0]});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
 ecosystemRouter.get('/brands/campaigns',requirePermission('brand:read'),async(req,res)=>{
  const r=await pool.query('SELECT * FROM brand_campaigns WHERE organisation_id=$1 ORDER BY created_at DESC',[org(req)]);res.json({data:r.rows});
@@ -134,10 +140,21 @@ ecosystemRouter.post('/platform/distributor-assignments',requirePermission('dist
  if(!req.auth!.isPlatformAdmin)return bad(res,'PLATFORM_ADMIN_REQUIRED','Platform admin required',403);
  const s=valid(z.object({distributorOrganisationId:uuid,outletId:uuid,territoryCode:z.string().optional()}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});
- const r=await pool.query(`INSERT INTO distributor_outlet_assignments(distributor_org_id,outlet_id,territory_code)
- VALUES($1,$2,$3) ON CONFLICT(distributor_org_id,outlet_id) DO UPDATE SET territory_code=EXCLUDED.territory_code,status='ACTIVE' RETURNING *`,
- [s.data.distributorOrganisationId,s.data.outletId,s.data.territoryCode??null]);
- res.status(201).json({data:r.rows[0]});
+ const distributor=await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR' AND status='ACTIVE'",[s.data.distributorOrganisationId]);
+ if(!distributor.rowCount)return bad(res,'DISTRIBUTOR_NOT_FOUND','Active distributor organisation required',404);
+ const verified=await pool.query("SELECT id FROM distributor_profiles WHERE organisation_id=$1 AND verification_status='VERIFIED'",[s.data.distributorOrganisationId]);
+ if(!verified.rowCount)return bad(res,'DISTRIBUTOR_NOT_VERIFIED','Distributor profile must be verified before outlet assignment',403);
+ const outlet=await pool.query("SELECT o.id,o.organisation_id FROM outlets o JOIN organisations buyer ON buyer.id=o.organisation_id AND buyer.status='ACTIVE' AND buyer.organisation_type IN ('RETAILER','BAR_OPERATOR') WHERE o.id=$1 AND o.status='ACTIVE'",[s.data.outletId]);
+ if(!outlet.rowCount)return bad(res,'ACTIVE_BUYER_OUTLET_REQUIRED','Active retailer or bar outlet required',404);
+ const c=await pool.connect();
+ try{await c.query('BEGIN');
+ const r=await c.query(`INSERT INTO distributor_outlet_assignments(distributor_org_id,outlet_id,territory_code,assigned_by,updated_at)
+ VALUES($1,$2,$3,$4,NOW()) ON CONFLICT(distributor_org_id,outlet_id) DO UPDATE SET territory_code=EXCLUDED.territory_code,status='ACTIVE',assigned_by=EXCLUDED.assigned_by,updated_at=NOW() RETURNING *`,
+ [s.data.distributorOrganisationId,s.data.outletId,s.data.territoryCode??null,req.auth!.userId]);
+ await c.query(`INSERT INTO distributor_portal_audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata)
+ VALUES($1,$2,'OUTLET_ASSIGNED','DISTRIBUTOR_OUTLET_ASSIGNMENT',$3,$4::jsonb)`,[s.data.distributorOrganisationId,req.auth!.userId,r.rows[0].id,JSON.stringify({outletId:s.data.outletId,territoryCode:s.data.territoryCode??null})]);
+ await c.query('COMMIT');res.status(201).json({data:r.rows[0]});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
 // P15: distributor order capture; fulfilment requires a separately verified distributor workflow.
 ecosystemRouter.post('/distributor/orders',requirePermission('distributor:manage'),async(req,res)=>{
@@ -205,13 +222,15 @@ ecosystemRouter.post('/platform/consumer-discovery/:organisationId/enable',requi
 ecosystemRouter.post('/consumer/listings',requirePermission('consumer:manage'),async(req,res)=>{
  const s=valid(z.object({outletId:uuid,publicName:z.string().min(2),publicAddress:z.record(z.any()).optional(),publicHours:z.record(z.any()).optional()}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});
+ const outlet=await pool.query("SELECT id FROM outlets WHERE id=$1 AND organisation_id=$2 AND status='ACTIVE'",[s.data.outletId,org(req)]);
+ if(!outlet.rowCount)return bad(res,'OUTLET_NOT_FOUND','Active outlet not found in this organisation',404);
  const r=await pool.query(`INSERT INTO consumer_public_listings(organisation_id,outlet_id,public_name,public_address,public_hours)
  VALUES($1,$2,$3,$4,$5) RETURNING *`,[org(req),s.data.outletId,s.data.publicName,s.data.publicAddress??{},s.data.publicHours??{}]);
  res.status(201).json({data:r.rows[0],message:'Listing is hidden pending jurisdiction-specific legal review.'});
 });
 ecosystemRouter.post('/consumer/listings/:listingId/review',requirePermission('consumer:review'),async(req,res)=>{
  if(!req.auth!.isPlatformAdmin)return bad(res,'PLATFORM_ADMIN_REQUIRED','Legal listing review is restricted to platform admin',403);
- const s=valid(z.object({decision:z.enum(['PUBLISHED','WITHDRAWN','HIDDEN']),legalReviewReference:z.string().min(4),notes:z.string().optional()}),req.body);
+ const s=valid(z.object({decision:z.enum(['PUBLISHED','WITHDRAWN','HIDDEN']),legalReviewReference:z.string().min(4),jurisdictionCode:z.string().trim().min(2).max(12),notes:z.string().optional()}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});
  const c=await pool.connect();
  try{await c.query('BEGIN');
@@ -223,7 +242,8 @@ ecosystemRouter.post('/consumer/listings/:listingId/review',requirePermission('c
  }
  const l=await c.query('UPDATE consumer_public_listings SET status=$1,approved_by=$2,approved_at=NOW() WHERE id=$3 RETURNING *',[s.data.decision,req.auth!.userId,req.params.listingId]);
  if(!l.rowCount){await c.query('ROLLBACK');return bad(res,'LISTING_NOT_FOUND','Listing not found',404);}
- await c.query('INSERT INTO consumer_listing_audit(listing_id,action,actor_id,notes) VALUES($1,$2,$3,$4)',[req.params.listingId,s.data.decision,req.auth!.userId,`${s.data.legalReviewReference}: ${s.data.notes??''}`]);
+ await c.query(`INSERT INTO consumer_publication_approvals(listing_id,jurisdiction_code,approved,legal_reference) VALUES($1,$2,$3,$4)`,[req.params.listingId,s.data.jurisdictionCode,s.data.decision==='PUBLISHED',s.data.legalReviewReference]);
+ await c.query('INSERT INTO consumer_listing_audit(listing_id,action,actor_id,notes) VALUES($1,$2,$3,$4)',[req.params.listingId,s.data.decision,req.auth!.userId,`${s.data.jurisdictionCode} ${s.data.legalReviewReference}: ${s.data.notes??''}`]);
  await c.query('COMMIT');res.json({data:l.rows[0]});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });

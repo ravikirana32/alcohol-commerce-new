@@ -1,0 +1,5 @@
+
+> alcohol-commerce-platform@0.641.0-dev check:syntax
+> node scripts/check-typescript-syntax.mjs
+
+TypeScript syntax transpilation: 371 files, 0 diagnostics

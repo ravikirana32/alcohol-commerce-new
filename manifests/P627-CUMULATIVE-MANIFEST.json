@@ -1,0 +1,30 @@
+{
+  "phase": "P627",
+  "version": "0.627.0-dev",
+  "baseline": "P513-P626 cumulative 0.626.0-dev",
+  "databaseMigration": "290_p627_saas_tenant_lifecycle.sql",
+  "runtimeBehaviourChanged": true,
+  "scope": [
+    "platform-admin tenant directory and pending provisioning",
+    "reasoned tenant activation, suspension, reactivation and closure",
+    "tenant lifecycle audit events",
+    "subscription plan catalogue with limits and entitlements",
+    "trial subscription assignment without payment collection",
+    "dedicated permission-gated Platform Admin web workspace"
+  ],
+  "businessFeatureStatusesUpgraded": false,
+  "productionApproval": "NO-GO",
+  "p585ReleaseGates": "NOT_RUN",
+  "verification": {
+    "p627_static": "11/11 PASS",
+    "p626_identity_regression": "10/10 PASS",
+    "p624_feature_matrix": "24/24 PASS",
+    "historical_static_verifier_scripts": "31 scripts PASS; 0 failures",
+    "typescript_syntax": "320 files; 0 diagnostics",
+    "migration_static": "290 ordered SQL migrations PASS",
+    "runtime_vitest": "NOT_RUN - npm ci unavailable offline; zod@3.25.76 not cached",
+    "postgresql_runtime": "NOT_RUN",
+    "browser_e2e": "NOT_RUN",
+    "semantic_typecheck_and_build": "NOT_RUN"
+  }
+}

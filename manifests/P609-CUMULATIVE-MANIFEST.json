@@ -1,0 +1,45 @@
+{
+  "phase": "P609",
+  "version": "0.609.0-dev",
+  "title": "Finance reconciliation dashboard and exception governance",
+  "baseline": "P608",
+  "migration": "apps/api/src/db/283_p609_reconciliation_governance.sql",
+  "apis": [
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/dashboard",
+      "permission": "finance:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions",
+      "permission": "finance:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/dispositions",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/dispositions/:requestId/decision",
+      "permission": "finance:manage"
+    }
+  ],
+  "controls": {
+    "makerChecker": true,
+    "makerCannotApproveOwnRequest": true,
+    "findingFingerprint": "SHA-256",
+    "decisionEvidenceAppendOnly": true,
+    "sourceEvidenceMutated": false
+  },
+  "limitations": [
+    "disposition is not correction or resolution",
+    "dashboard latest 20 runs per phase",
+    "exception register bounded to latest 20 runs per phase",
+    "period close integration pending",
+    "owner/ageing SLA and UI pending"
+  ],
+  "productionDecision": "NO_GO",
+  "runtimeAcceptance": "NOT_RUN"
+}

@@ -1,0 +1,12 @@
+
+> @acp/web@0.637.0-dev test:e2e
+> playwright test --config ../../playwright.frontend.config.ts tests/frontend/p637-brand-portal.spec.ts
+
+error: unknown command 'test'
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path /mnt/data/P637-work/apps/web
+npm error workspace @acp/web@0.637.0-dev
+npm error location /mnt/data/P637-work/apps/web
+npm error command failed
+npm error command sh -c playwright test --config ../../playwright.frontend.config.ts tests/frontend/p637-brand-portal.spec.ts

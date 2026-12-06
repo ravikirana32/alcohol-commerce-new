@@ -1,0 +1,2 @@
+MIGRATION STATIC CHECK PASSED: 303 ordered SQL files; early phase register precedes P151/P176 seed migrations
+NOTE: static-only; PostgreSQL clean-install/upgrade execution is still required.

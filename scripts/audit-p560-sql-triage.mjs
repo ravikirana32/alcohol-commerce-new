@@ -18,5 +18,5 @@ fs.mkdirSync('reports', { recursive: true });
 fs.writeFileSync('reports/P560-SQL-TRIAGE.json',JSON.stringify(report,null,2)+'\n');
 const md=['# P560 SQL Candidate Triage','',`- Migration files scanned: ${report.migrationFilesScanned}`,`- P559 review candidates triaged: ${rows.length}`,...Object.entries(counts).map(([k,v])=>`- ${k}: ${v}`),'','## Method and safety','',report.method,'','## Triage categories','',...Object.entries(counts).map(([k,v])=>`- **${k} (${v})**`),'','## Candidate details',''];
 for(const r of rows)md.push(`- **${r.category}** — ${r.operation} ${r.file}:${r.line}; tables: ${r.tables.join(', ')||'unresolved'}; ${r.rationale}`);
-fs.writeFileSync('doc-new/P560-SQL-TRIAGE.md',md.join('\n')+'\n');
+fs.writeFileSync('docs/archive/phase-history/P560-SQL-TRIAGE.md',md.join('\n')+'\n');
 console.log(`P560 triage: ${rows.length} candidates; ${Object.entries(counts).map(([k,v])=>`${k}=${v}`).join(', ')}`);

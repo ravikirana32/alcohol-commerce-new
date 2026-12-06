@@ -1,0 +1,17 @@
+{
+  "phase": "P604",
+  "version": "0.604.0-dev",
+  "migration": "apps/api/src/db/278_p604_settlement_subledger_reconciliation.sql",
+  "added": [
+    "apps/api/src/services/p604SettlementControlPolicy.ts",
+    "apps/api/src/services/p604SettlementControlPolicy.test.ts",
+    "apps/api/src/routes/financeAutomation.ts",
+    "scripts/verify-p604-settlement-reconciliation.mjs",
+    "docs/P604-IMPLEMENTATION.md",
+    "docs/P604-TEST-PLAN.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md"
+  ],
+  "runtimeAcceptance": "PENDING",
+  "productionRelease": "NO_GO"
+}

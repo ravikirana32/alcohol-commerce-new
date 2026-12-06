@@ -1,0 +1,50 @@
+{
+  "phase": "P622",
+  "version": "0.622.0-dev",
+  "baseline": "P513-P621 cumulative",
+  "summary": "Added HTTP-level regression coverage for P621 reconciliation comparison-evidence pagination API.",
+  "databaseMigration": null,
+  "runtimeBehaviourChanged": false,
+  "testFile": "apps/api/test/p622ComparisonEvidencePaginationRoute.test.ts",
+  "securityCoverage": [
+    "finance:view permission denial",
+    "authenticated organisation ID passed to list and count SQL",
+    "parameterized limit and offset",
+    "deterministic ordering"
+  ],
+  "filesChanged": [
+    "apps/api/test/p622ComparisonEvidencePaginationRoute.test.ts",
+    "scripts/verify-p622-comparison-evidence-api-tests.mjs",
+    "docs/P622-IMPLEMENTATION.md",
+    "docs/P622-TEST-PLAN.md",
+    "docs/P622-STATUS.md",
+    "docs/P622-DELIVERY-REPORT.md",
+    "P622-STATUS.md",
+    "P622-DELIVERY-REPORT.md",
+    "CURRENT-PHASE.md",
+    "docs/CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "VERSION"
+  ],
+  "verification": {
+    "p622Static": "10/10 passed",
+    "p621Regression": "12/12 passed",
+    "p620Regression": "10/10 passed",
+    "p619ReplayIntegrity": "12/12 passed",
+    "p619Static": "11/11 passed",
+    "typescriptSyntax": "315 files, 0 diagnostics",
+    "migrationStatic": "289 ordered SQL files passed",
+    "vitest": "NOT RUN; node_modules absent",
+    "postgresRuntime": "NOT RUN",
+    "authenticatedTenantRuntime": "NOT RUN",
+    "browserE2E": "NOT RUN",
+    "semanticTypecheckAndBuild": "NOT RUN",
+    "financeUAT": "NOT RUN"
+  },
+  "productionStatus": "NO-GO"
+}

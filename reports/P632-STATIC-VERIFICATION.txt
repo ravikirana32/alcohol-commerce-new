@@ -1,0 +1,13 @@
+PASS supplier payment routes are authenticated and permission-gated
+PASS maker-checker approval is enforced
+PASS payment posting requires approval and is idempotent
+PASS invoice allocations are supplier scoped and prevent overpayment
+PASS payment creation supports idempotency fingerprint
+PASS provider dispatch and GL posting remain disabled
+PASS posted advances can be allocated later with balance and invoice guards
+PASS AP ageing separates overdue and disputed balances
+PASS migration has tenant-scoped payment and allocation tables
+PASS payment audit and indexes are append-oriented
+PASS frontend exposes payment register and ageing workflows
+PASS integer minor-unit calculation helpers exist
+P632 verification: 12/12 passed

@@ -1,0 +1,20 @@
+
+> alcohol-commerce-platform@0.641.0-dev verify:p641
+> node scripts/verify-p641-device-fleet.mjs
+
+PASS route mounted
+PASS authentication and organisation scope
+PASS read/manage permission separation
+PASS trusted-only outlet binding
+PASS organisation-scoped outlet lookup
+PASS remote command allowlist
+PASS bounded command expiry
+PASS command acknowledgement lifecycle
+PASS append-only device audit
+PASS enrollment, attestation and revocation write audit evidence
+PASS single active device binding
+PASS database enforces composite tenant consistency
+PASS device fleet UI integrated
+PASS financial and destructive command boundary
+PASS migration ordered after P640
+P641 static verification: 15/15

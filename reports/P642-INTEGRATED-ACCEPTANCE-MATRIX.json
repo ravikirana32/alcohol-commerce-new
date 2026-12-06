@@ -1,0 +1,26 @@
+{
+  "phase": "P642",
+  "version": "0.642.0-dev",
+  "baseline": "P513-P641 cumulative 0.641.0-dev",
+  "evidence_policy": "A scenario is PASS only after its named runtime evidence is attached. Source presence and static verification never upgrade runtime status.",
+  "scenarios": [
+    {"id":"E2E-01","name":"Tenant onboarding, activation and outlet setup","domains":["identity","platform-admin","organisation"],"priority":"critical","status":"NOT_RUN","evidence":"Authenticated PostgreSQL API journey plus browser trace and audit rows"},
+    {"id":"E2E-02","name":"Role and outlet isolation across two tenants","domains":["identity","rbac","audit"],"priority":"critical","status":"NOT_RUN","evidence":"Positive/negative IDOR matrix using real tenant, outlet and role identities"},
+    {"id":"E2E-03","name":"Catalogue, price, tax and promotion lifecycle","domains":["catalogue","pricing","tax","promotion"],"priority":"critical","status":"NOT_RUN","evidence":"DB-backed create/approve/effective-date/checkout scenario and tax owner sign-off"},
+    {"id":"E2E-04","name":"Retail checkout, receipt and shift close","domains":["retail-pos","cashier-shift","receipt"],"priority":"critical","status":"NOT_RUN","evidence":"Browser-to-API-to-PostgreSQL journey with balanced tender and shift reconciliation"},
+    {"id":"E2E-05","name":"Retail partial refund, stock and tax reversal","domains":["retail-sales","refund","inventory","tax","finance"],"priority":"critical","status":"NOT_RUN","evidence":"Source sale through refund, inventory reversal, provider result and GL reconciliation"},
+    {"id":"E2E-06","name":"Bar table, tab, KOT, split settlement and close","domains":["bar-pos","kot","payment","shift"],"priority":"critical","status":"NOT_RUN","evidence":"Concurrent browser/API/DB flow including KOT state and split tender assertions"},
+    {"id":"E2E-07","name":"Inventory receipt, FEFO, sale depletion and return","domains":["procurement","inventory","retail-pos"],"priority":"critical","status":"NOT_RUN","evidence":"Batch ledger, stock balance and valuation reconciliation on PostgreSQL"},
+    {"id":"E2E-08","name":"Distributor order, dispatch, receiving and dispute","domains":["distributor","trade","inventory"],"priority":"high","status":"NOT_RUN","evidence":"Authenticated multi-organisation workflow and signed receiving/dispute evidence"},
+    {"id":"E2E-09","name":"Brand campaign approval and outlet claim review","domains":["brand","trade","compliance"],"priority":"high","status":"NOT_RUN","evidence":"Platform/legal approval, eligibility recheck and immutable claim review history"},
+    {"id":"E2E-10","name":"Customer consent, loyalty earn, redeem and refund reversal","domains":["crm","consent","loyalty","retail-pos"],"priority":"critical","status":"NOT_RUN","evidence":"Consent-negative tests, duplicate replay, points ledger and liability reconciliation"},
+    {"id":"E2E-11","name":"Offline event capture, reconnect, replay and gap recovery","domains":["offline-sync","device","retail-pos"],"priority":"critical","status":"NOT_RUN","evidence":"Browser/device restart and network fault injection with no duplicate postings"},
+    {"id":"E2E-12","name":"Device enrolment, outlet binding, revocation and command execution","domains":["device-fleet","security"],"priority":"critical","status":"NOT_RUN","evidence":"Device-native signed polling/acknowledgement and credential revocation tests"},
+    {"id":"E2E-13","name":"Payment webhook replay, refund and settlement reconciliation","domains":["payments","refund","finance"],"priority":"critical","status":"NOT_RUN","evidence":"Provider sandbox certification, duplicate/out-of-order webhook and settlement statement"},
+    {"id":"E2E-14","name":"AP, GL journal, reconciliation and period close","domains":["procurement","ap","gl","period-close"],"priority":"critical","status":"NOT_RUN","evidence":"PostgreSQL source-to-journal reconciliation and maker-checker period close UAT"},
+    {"id":"E2E-15","name":"Tax, excise and statutory report approval","domains":["tax","excise","regulatory"],"priority":"critical","status":"NOT_RUN","evidence":"Jurisdiction-specific official-rule validation and signed legal/tax acceptance"},
+    {"id":"E2E-16","name":"SaaS tenant suspension, subscription and audit lifecycle","domains":["platform-admin","saas","identity"],"priority":"high","status":"NOT_RUN","evidence":"Authenticated tenant lifecycle, entitlement enforcement and subscription billing acceptance"},
+    {"id":"E2E-17","name":"Backup restore, failover and rollback rehearsal","domains":["operations","database","deployment"],"priority":"critical","status":"NOT_RUN","evidence":"Timed restore/failover drill, data integrity checks and rollback execution log"},
+    {"id":"E2E-18","name":"Accessibility, performance, security and pilot UAT","domains":["web","security","operations"],"priority":"critical","status":"NOT_RUN","evidence":"Independent penetration/accessibility/performance reports and signed pilot/support acceptance"}
+  ]
+}

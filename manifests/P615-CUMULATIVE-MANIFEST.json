@@ -1,0 +1,41 @@
+{
+  "phase": "P615",
+  "version": "0.615.0-dev",
+  "title": "Reconciliation comparison evidence and identity fixtures",
+  "baseline": "P614",
+  "database_migrations": [
+    "apps/api/src/db/288_p615_comparison_evidence_fingerprint.sql"
+  ],
+  "api": [
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/compare",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/comparison-evidence",
+      "permission": "finance:view"
+    }
+  ],
+  "features": [
+    "durable append-only comparison evidence",
+    "source and recheck findings snapshot SHA-256 fingerprints",
+    "canonical comparison payload fingerprint",
+    "tenant-scoped evidence history",
+    "duplicate source and candidate stable identities return AMBIGUOUS",
+    "comparison does not resolve findings or mutate financial records"
+  ],
+  "verification": {
+    "p615Static": "11/11 PASS",
+    "p614Regression": "10/10 PASS",
+    "p613Regression": "13/13 PASS",
+    "typescriptSyntax": "314 files, 0 diagnostics (syntax transpilation only)",
+    "migrationStatic": "288 ordered SQL files PASS",
+    "postgresRuntime": "NOT_RUN",
+    "productionBuild": "NOT_RUN",
+    "browserUAT": "NOT_RUN",
+    "financeUAT": "NOT_RUN"
+  },
+  "productionDecision": "NO_GO"
+}

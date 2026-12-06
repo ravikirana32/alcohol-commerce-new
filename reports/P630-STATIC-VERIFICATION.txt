@@ -1,0 +1,15 @@
+PASS migration creates tenant-scoped promotion rules and audit events
+PASS promotion code uniqueness is case-insensitive per tenant
+PASS promotion schedule and discount constraints are enforced
+PASS API routes require authentication, organisation scope and permissions
+PASS preview validates outlet and tenant-owned active products
+PASS preview is explicitly non-redeeming and non-posting
+PASS promotion engine enforces time, weekday, channel, eligibility and limits
+PASS promotion engine calculates in integer minor units and caps discounts
+PASS weekday evaluation uses a validated IANA timezone rather than server-local time
+PASS promotion route is mounted in Express application
+PASS promotions UI is connected to navigation and permission map
+PASS price endpoint and catalogue UI support future effective dates with overlap protection
+PASS promotion service tests cover core eligibility and failure paths
+PASS API authentication boundary and browser promotion workflow test sources exist
+P630 verifier: 14/14 passed

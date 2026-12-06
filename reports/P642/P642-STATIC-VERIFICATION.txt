@@ -1,0 +1,14 @@
+PASS root and workspace versions are 0.642.0-dev
+PASS 18 integrated acceptance scenarios are defined
+PASS all scenarios remain honestly NOT_RUN
+PASS P585 remains authoritative NO_GO
+PASS P642 release candidate evidence is fail-closed
+PASS payment, dispatch, offline posting and AI remain disabled
+PASS master gap register root/docs mirrors match
+PASS P642 gaps added to master register
+PASS integrated test plan and evidence runbook exist
+PASS API and browser scenario sources exist
+PASS latest migration remains 302; no unreviewed schema migration added
+PASS historical phase verifier sources remain available
+PASS no scenario claims runtime completion
+P642 integrated release verification: 13/13

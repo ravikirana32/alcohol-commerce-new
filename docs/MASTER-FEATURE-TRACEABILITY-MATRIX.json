@@ -1,0 +1,575 @@
+{
+  "phase": "P643",
+  "version": "0.643.0-dev",
+  "baseline": "P513-P642 cumulative v0.642.0-dev",
+  "status_vocabulary": [
+    "NOT_STARTED",
+    "DESIGNED",
+    "BACKEND_ONLY",
+    "UI_ONLY",
+    "PARTIAL_FLOW",
+    "AUTOMATED_TESTED_MOCKED",
+    "DATABASE_TESTED",
+    "BROWSER_API_DB_E2E_VERIFIED",
+    "BUSINESS_APPROVED",
+    "PRODUCTION_APPROVED"
+  ],
+  "rows": [
+    {
+      "id": "PLT-001",
+      "feature_area": "Platform Super Admin",
+      "requirement": "Tenant provisioning, suspension, reactivation and support controls",
+      "source_evidence": "apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/App.tsx; apps/api/src/routes/platform.ts; apps/api/src/routes/tenant.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P627 adds tenant directory, pending provisioning, reasoned activation/suspension/closure, lifecycle audit events, dedicated Super Admin UI and authentication denial for non-ACTIVE tenants. Full authenticated PostgreSQL/browser E2E, independent security review and operational support workflows remain open.",
+      "target_phase": "P627/P642"
+    },
+    {
+      "id": "PLT-002",
+      "feature_area": "SaaS subscriptions",
+      "requirement": "Plans, trials, renewals, limits, entitlements and billing lifecycle",
+      "source_evidence": "apps/web/src/components/PlatformAdminWorkspace.tsx; apps/api/src/routes/platform.ts; apps/api/src/db/040_p40_enterprise_multi_tenant.sql; apps/api/src/db/290_p627_saas_tenant_lifecycle.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P627 adds plan catalogue CRUD, plan limits/entitlements, trial subscription assignment and tenant subscription display. Renewals, metered billing, invoice/payment collection, dunning, proration and authenticated DB/browser acceptance remain open; collection is disabled.",
+      "target_phase": "P627/P633/P642"
+    },
+    {
+      "id": "PLT-003",
+      "feature_area": "White-label configuration",
+      "requirement": "Tenant branding, theme, domains and configuration",
+      "source_evidence": "apps/api/src/routes/tenant.ts; apps/web/src/App.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Tenant configuration foundation exists; complete self-service white-label workflow not evidenced.",
+      "target_phase": "P627"
+    },
+    {
+      "id": "IAM-001",
+      "feature_area": "Authentication",
+      "requirement": "Login, session validation, logout and session revocation",
+      "source_evidence": "apps/api/src/routes/auth.ts; apps/web/src/App.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Login and /auth/me/logout plus P626 JWT-session subject binding and membership-validated organisation switching; password recovery/MFA, full outlet matrix and runtime E2E remain open.",
+      "target_phase": "P626"
+    },
+    {
+      "id": "IAM-002",
+      "feature_area": "Organisation and outlet hierarchy",
+      "requirement": "Multi-outlet organisation profile and operating profiles",
+      "source_evidence": "apps/api/src/routes/organisationAccess.ts; apps/api/src/routes/capabilities.ts; apps/web/src/components/OrganisationWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Organisation workspace and API foundations exist; complete outlet lifecycle and role/outlet acceptance not proven.",
+      "target_phase": "P626"
+    },
+    {
+      "id": "IAM-003",
+      "feature_area": "Roles and permissions",
+      "requirement": "Role/action/tenant/outlet authorization matrix",
+      "source_evidence": "apps/api/src/authz; apps/api/src/middleware; apps/web/src/accessControl.ts; apps/web/src/ActionGuard.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Permission middleware and navigation guards exist; P626 binds JWT subject to session and rechecks current platform privilege/membership; authenticated full IDOR/tenant/outlet matrix not run.",
+      "target_phase": "P626"
+    },
+    {
+      "id": "IAM-004",
+      "feature_area": "Audit and security",
+      "requirement": "Sensitive action audit, access review and resource ownership",
+      "source_evidence": "apps/api/src/routes/securityAudit.ts; apps/api/src/security; apps/api/src/db",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Security and audit foundations exist; complete audit coverage and independent security acceptance remain open.",
+      "target_phase": "P626"
+    },
+    {
+      "id": "RET-001",
+      "feature_area": "Retail POS checkout",
+      "requirement": "Product selection, cart, price/tax validation, tender and receipt",
+      "source_evidence": "apps/web/src/components/POSWorkspace.tsx; apps/api/src/routes/operations.ts; apps/api/src/routes/catalogue.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P628 requires a locked open cashier shift for new retail checkout, binds each new sale to cashier_shift_id and preserves committed idempotent replay after shift close. Browser/API/PostgreSQL E2E and discount/promotion workflow remain open.",
+      "target_phase": "P628"
+    },
+    {
+      "id": "RET-002",
+      "feature_area": "Retail sales history",
+      "requirement": "Search, details, reprint and sales exports",
+      "source_evidence": "apps/web/src/components/RetailSalesWorkspace.tsx; apps/api/src/routes/operations.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Sales workspace and API source exist; complete workflow and export acceptance open.",
+      "target_phase": "P628"
+    },
+    {
+      "id": "RET-003",
+      "feature_area": "Retail returns/refunds/voids",
+      "requirement": "Full/partial returns, approval, stock/tax/tender/accounting reversal",
+      "source_evidence": "apps/web/src/components/RetailSalesWorkspace.tsx; apps/api/src/routes/operations.ts; apps/api/src/routes/paymentLifecycle.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Refund foundations and tests exist; complete provider/stock/tax/GL journey not proven.",
+      "target_phase": "P628"
+    },
+    {
+      "id": "RET-004",
+      "feature_area": "Retail shift/cash",
+      "requirement": "Cashier shift open, cash movements, close and reconciliation",
+      "source_evidence": "apps/web/src/components/ShiftWorkspace.tsx; apps/api/src/routes/operations.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P628 binds new retail sales to their originating cashier shift; shift preview/close prefer explicit linkage and use a legacy time-window fallback for historical sales. Live DB/browser acceptance remains open.",
+      "target_phase": "P628"
+    },
+    {
+      "id": "BAR-001",
+      "feature_area": "Bar tables and sessions",
+      "requirement": "Floor/table map, open/close, transfer, merge and split",
+      "source_evidence": "apps/web/src/components/BarServiceWorkspace.tsx; apps/api/src/routes/barCheckout.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Table/session service foundation exists; full concurrent E2E not evidenced.",
+      "target_phase": "P629"
+    },
+    {
+      "id": "BAR-002",
+      "feature_area": "Bar tabs and rounds",
+      "requirement": "Open tabs, rounds, add items and partial settlement",
+      "source_evidence": "apps/web/src/components/POSWorkspace.tsx; apps/api/src/routes/barCheckout.ts; apps/api/test/barTabSettlement.test.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Bar tab API and tests exist; integrated browser-to-DB flow not evidenced.",
+      "target_phase": "P629"
+    },
+    {
+      "id": "BAR-003",
+      "feature_area": "KOT and preparation",
+      "requirement": "Create/update/cancel/re-fire and preparation status",
+      "source_evidence": "apps/api/src/services/barKotLifecycle.ts; apps/api/src/services/barKotLifecycle.test.ts; apps/api/src/routes/barCheckout.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P629 centralises KOT state transitions, makes same-state retries idempotent, preserves approved cancellation workflow and checks outlet operational access. Runtime PostgreSQL/API/browser acceptance remains open.",
+      "target_phase": "P629"
+    },
+    {
+      "id": "BAR-004",
+      "feature_area": "Peg and open-bottle sales",
+      "requirement": "Measures, bottle ml, peg depletion and concurrency control",
+      "source_evidence": "apps/web/src/components/BarMenuWorkspace.tsx; apps/api/src/routes/barCheckout.ts; apps/api/src/domain",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Peg rules and open-bottle foundations exist; full costing and concurrent depletion acceptance open.",
+      "target_phase": "P629/P631"
+    },
+    {
+      "id": "BAR-005",
+      "feature_area": "Bar split bills and refunds",
+      "requirement": "Split tender, partial payment, void/refund and approvals",
+      "source_evidence": "apps/web/src/components/BarTicketsWorkspace.tsx; apps/api/src/routes/paymentLifecycle.ts; apps/api/test/barTabSettlement.test.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Settlement/refund foundations exist; provider and GL integration acceptance open.",
+      "target_phase": "P629/P633"
+    },
+    {
+      "id": "CAT-001",
+      "feature_area": "Shared catalogue",
+      "requirement": "Products, categories, brands, variants, SKU and barcode lifecycle",
+      "source_evidence": "apps/web/src/components/CatalogueWorkspace.tsx; apps/api/src/routes/catalogue.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Catalogue API/UI and bulk functions are present; full lifecycle E2E and edge cases open.",
+      "target_phase": "P630"
+    },
+    {
+      "id": "CAT-002",
+      "feature_area": "Retail/bar price and tax config",
+      "requirement": "Outlet price lists, tax profiles, effective dates and approvals",
+      "source_evidence": "apps/web/src/components/TaxPricingWorkspace.tsx; apps/api/src/routes/taxPricing.ts; apps/api/src/routes/operations.ts; apps/api/src/db/203_p203_outlet_product_prices.sql; apps/web/src/components/CatalogueWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P630 hardens future-effective outlet/channel price scheduling with row locking and overlap rejection. Jurisdiction-specific tax approval, historical snapshot reconciliation and PostgreSQL concurrency acceptance remain open.",
+      "target_phase": "P630/P635"
+    },
+    {
+      "id": "CAT-003",
+      "feature_area": "Recipes and modifiers",
+      "requirement": "Recipe/BOM, combos, substitutions and ingredient depletion",
+      "source_evidence": "apps/web/src/components/BarMenuWorkspace.tsx; apps/api/src/routes/barMenu.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Bar menu/recipe foundation exists; full ingredient consumption and cost integration open.",
+      "target_phase": "P630/P631"
+    },
+    {
+      "id": "CAT-004",
+      "feature_area": "Promotions and discounts",
+      "requirement": "Eligibility, stacking, caps, approvals and audit",
+      "source_evidence": "apps/api/src/routes/promotions.ts; apps/api/src/services/promotionEngine.ts; apps/api/src/db/292_p630_catalogue_promotions.sql; apps/web/src/components/PromotionsWorkspace.tsx; apps/api/test/p630PromotionsRouteBoundary.test.ts; tests/frontend/p630-promotions.spec.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P630 adds tenant/outlet-scoped promotion rule CRUD, case-insensitive code uniqueness, audited status transitions, scheduled/channel/minimum-spend/eligibility constraints, integer-minor-unit preview calculation and a dedicated Promotions workspace. Preview does not redeem or alter checkout; checkout integration, per-customer eligibility, usage reservation/concurrency, tax/GL treatment and browser/API/PostgreSQL runtime acceptance remain open.",
+      "target_phase": "P630"
+    },
+    {
+      "id": "INV-001",
+      "feature_area": "Stock movement ledger",
+      "requirement": "Immutable receipt, sale, transfer, return, waste and adjustment movements",
+      "source_evidence": "apps/web/src/components/InventoryWorkspace.tsx; apps/api/src/routes/operations.ts; apps/api/src/services/stockMovementIdempotency.ts; apps/api/src/services/inventoryLedger.ts; apps/api/src/db/293_p631_inventory_ledger_costing.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P631 adds milli-unit quantity primitives, deterministic signed balance deltas, idempotent movement evidence carry-forward and FEFO allocation tests. Full PostgreSQL ledger-to-balance invariant/reconciliation execution remains open.",
+      "target_phase": "P631/P642"
+    },
+    {
+      "id": "INV-002",
+      "feature_area": "Batch, expiry and FEFO",
+      "requirement": "Lot tracking, expiry, quarantine, recall and traceability",
+      "source_evidence": "apps/api/src/services/inventoryBatchFefo.ts; apps/api/src/services/inventoryLedger.ts; apps/api/src/db/269_p595_menu_recipes_and_batch_fefo.sql; apps/api/src/db/293_p631_inventory_ledger_costing.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P631 enforces three-decimal batch quantities and deterministic expiry/received/id FEFO ordering primitives; runtime PostgreSQL contention, recall propagation and UI acceptance remain open.",
+      "target_phase": "P631/P635/P642"
+    },
+    {
+      "id": "INV-003",
+      "feature_area": "Open-bottle inventory",
+      "requirement": "Bottle opening, ml balance, peg consumption and reconciliation",
+      "source_evidence": "apps/api/src/routes/operations.ts; apps/api/src/routes/barCheckout.ts; apps/api/src/db/007_peg_inventory.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Open-bottle/peg controls and reservation-aware depletion exist; bottle-volume valuation, all waste/compensation paths and concurrent physical pour acceptance remain open.",
+      "target_phase": "P631/P642"
+    },
+    {
+      "id": "INV-004",
+      "feature_area": "FIFO valuation and COGS",
+      "requirement": "Cost layers, transfers, refunds, landed cost and COGS journals",
+      "source_evidence": "apps/api/src/services/inventoryCosting.ts; apps/api/src/routes/finance.ts; apps/api/src/db/251_p575_inventory_cost_layers.sql; apps/api/src/db/293_p631_inventory_ledger_costing.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P631 rounds aggregate FIFO cost once and allocates cents deterministically across cost-layer detail, records movement identity for idempotent event replay, and adds a finance COGS evidence endpoint. This is operational COGS evidence, not a posted GL journal; uncosted stock, reversals and runtime database acceptance remain open.",
+      "target_phase": "P631/P634/P642"
+    },
+    {
+      "id": "PRC-001",
+      "feature_area": "Supplier and purchase orders",
+      "requirement": "Supplier lifecycle, requisitions, PO approval and dispatch",
+      "source_evidence": "apps/web/src/components/ProcurementWorkspace.tsx; apps/api/src/routes/procurement.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Procurement workspace and API foundations exist; full supplier lifecycle E2E open.",
+      "target_phase": "P632"
+    },
+    {
+      "id": "PRC-002",
+      "feature_area": "GRN and invoice matching",
+      "requirement": "Partial receiving, discrepancies and PO/GRN/invoice matching",
+      "source_evidence": "apps/web/src/components/ProcurementWorkspace.tsx; apps/api/src/routes/procurement.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "GRN/matching foundations exist; discrepancy and concurrency acceptance open.",
+      "target_phase": "P632"
+    },
+    {
+      "id": "PRC-003",
+      "feature_area": "Accounts payable",
+      "requirement": "Partial payment, advances, credits, withholding and ageing",
+      "source_evidence": "apps/api/src/routes/procurement.ts; apps/api/src/services/supplierPayables.ts; apps/api/src/db/294_p632_supplier_payments_ap.sql; apps/web/src/components/ProcurementWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "AP foundations exist; audit/gap register identifies partial-paid, credit-note and advance gaps.",
+      "target_phase": "P632/P634/P642",
+      "assessment_open_gap": "P632 adds maker-checker supplier payment drafts, idempotent posting to the supplier subledger, invoice allocations, later application of unallocated advances and supplier-level AP ageing. Credit/debit notes, GL journals, live bank dispatch and PostgreSQL/browser runtime acceptance remain open."
+    },
+    {
+      "id": "PAY-001",
+      "feature_area": "Payment lifecycle",
+      "requirement": "Intent, attempt, capture, failure, void, refund and idempotency",
+      "source_evidence": "apps/api/src/routes/paymentLifecycle.ts; apps/api/src/routes/razorpayTabPayments.ts; apps/api/src/routes/paymentProviderWebhooks.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Provider and lifecycle foundations exist; live provider certification intentionally not run.",
+      "target_phase": "P633",
+      "assessment_open_gap": "P633 adds source-locked tender allocations with idempotency fingerprints, source-total caps, provider reference validation, and exact settlement-import replay protection. Provider capture/refund dispatch, complete sale-to-tender reconciliation, GL journals and runtime provider certification remain open."
+    },
+    {
+      "id": "PAY-002",
+      "feature_area": "Webhooks and provider security",
+      "requirement": "Signature, replay, ordering, retry and dead-letter",
+      "source_evidence": "apps/api/src/routes/paymentProviderWebhooks.ts; apps/api/test/p599PaymentWebhookRoute.test.ts",
+      "status": "AUTOMATED_TESTED_MOCKED",
+      "assessment": "Webhook route tests and static checks exist; real sandbox + PostgreSQL replay acceptance open.",
+      "target_phase": "P633",
+      "assessment_open_gap": "Signed raw-body Razorpay webhook intake, event-ID replay protection and payload-conflict detection exist. P633 preserves the evidence-only inbox boundary; provider ordering/retry worker, sandbox/PostgreSQL runtime and dead-letter operations remain open."
+    },
+    {
+      "id": "PAY-003",
+      "feature_area": "Settlement and bank matching",
+      "requirement": "Gross/fee/net, settlement batches, bank statement and clearing",
+      "source_evidence": "apps/api/src/routes/settlements.ts; apps/api/src/routes/paymentReconciliation.ts; apps/api/src/routes/financeAutomation.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Settlement/reconciliation APIs exist; complete bank/GL matching and fee journals open.",
+      "target_phase": "P633/P634",
+      "assessment_open_gap": "P633 validates settlement header gross/fees/net against imported transaction items and makes exact settlement imports idempotent while rejecting changed payload replays. Full payout/fee GL posting and authenticated PostgreSQL/browser acceptance remain open."
+    },
+    {
+      "id": "PAY-004",
+      "feature_area": "Chargebacks and disputes",
+      "requirement": "Dispute evidence, outcome and accounting",
+      "source_evidence": "apps/api/src/routes/paymentLifecycle.ts; apps/api/src/routes/finance.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Case foundations exist; complete chargeback accounting and provider lifecycle open.",
+      "target_phase": "P633/P634"
+    },
+    {
+      "id": "FIN-001",
+      "feature_area": "General ledger",
+      "requirement": "Balanced journals, source posting registry, reversals and corrections",
+      "source_evidence": "apps/api/src/routes/finance.ts; apps/api/src/routes/financeAutomation.ts; apps/api/src/services/p634AccountingPolicy.ts; apps/api/src/db/296_p634_gl_period_close_governance.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P634 adds exact minor-unit/idempotent manual journal posting, tenant-scoped journal register/detail/account activity APIs, database posting-time balance and postable-account checks, and period overlap prevention. Existing source-posting mappings are not yet fully wired to every sale, refund, provider fee, chargeback, AP, tax and inventory event; runtime DB/browser proof remains open.",
+      "target_phase": "P634/P635/P642"
+    },
+    {
+      "id": "FIN-002",
+      "feature_area": "Financial statements",
+      "requirement": "Trial balance, P&L, balance sheet, cash flow and consolidation",
+      "source_evidence": "apps/api/src/routes/finance.ts; apps/api/src/services/ledgerBalance.ts; apps/api/src/services/supplierLedger.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Trial balance, P&L, balance sheet, cash/bank movement, inventory valuation and operational subledger foundations exist. P634 adds journal detail/account activity reads; independent PostgreSQL statement reconciliation, cash-flow classification, consolidation and complete source-to-GL posting remain open.",
+      "target_phase": "P634"
+    },
+    {
+      "id": "FIN-003",
+      "feature_area": "Reconciliation evidence",
+      "requirement": "P603\u2013P623 runs, comparison, integrity replay and review",
+      "source_evidence": "apps/api/src/routes/financeAutomation.ts; apps/web/src/components/FinanceAutomationWorkspace.tsx; apps/web/src/components/PeriodCloseWorkspace.tsx",
+      "status": "AUTOMATED_TESTED_MOCKED",
+      "assessment": "P620\u2013P623 source and static verifiers exist; live DB/authenticated browser/Finance UAT remain unrun.",
+      "target_phase": "P625/P634"
+    },
+    {
+      "id": "FIN-004",
+      "feature_area": "Period close",
+      "requirement": "Blockers, maker-checker, snapshot, reopen/reclose",
+      "source_evidence": "apps/api/src/routes/financeAutomation.ts; apps/api/src/db/296_p634_gl_period_close_governance.sql; apps/web/src/components/PeriodCloseWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P634 adds check \u2192 pending request \u2192 independent reviewer approval; checks never close a period. Approval rechecks latest close-check identity, journal totals/count, required reconciliation runs, waiver/disposition state, evidence hash and unresolved payment/cost exceptions. CLOSED/LOCKED periods cannot be reopened by direct update. PostgreSQL concurrency/migration and Finance UAT remain open.",
+      "target_phase": "P634"
+    },
+    {
+      "id": "TAX-001",
+      "feature_area": "Tax calculations",
+      "requirement": "Jurisdiction rules, inclusive/exclusive, refunds and credit notes",
+      "source_evidence": "apps/api/src/routes/taxPricing.ts; apps/api/src/routes/exciseCompliance.ts; apps/web/src/components/TaxPricingWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Tax/excise engines and UI exist; jurisdiction-specific signed packs and full scenario acceptance open.",
+      "target_phase": "P635"
+    },
+    {
+      "id": "TAX-002",
+      "feature_area": "Licensing and dry-day controls",
+      "requirement": "Licence evidence, outlet capability and restricted dates/hours",
+      "source_evidence": "apps/api/src/routes/capabilities.ts; apps/api/src/routes/exciseCompliance.ts; apps/web/src/components/ExciseComplianceWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Policy and compliance foundations exist; legal owner approval is not recorded.",
+      "target_phase": "P635"
+    },
+    {
+      "id": "TAX-003",
+      "feature_area": "Regulatory reports and traceability",
+      "requirement": "Statutory exports, batch traceability and audit evidence",
+      "source_evidence": "apps/api/src/routes/regulatoryReports.ts; apps/api/src/routes/exciseCompliance.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Report/traceability API foundations exist; full statutory format and legal acceptance open.",
+      "target_phase": "P635"
+    },
+    {
+      "id": "RPT-001",
+      "feature_area": "Operational dashboards",
+      "requirement": "Sales, stock, wastage, procurement, staff and shift analytics",
+      "source_evidence": "apps/web/src/components/ReportsWorkspace.tsx; apps/api/src/routes/analytics.ts; apps/api/src/services/governedReportExecution.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P636 adds inventory movement and posted-journal P&L panels plus server-authored report execution; KPI-to-source/GL reconciliation and runtime E2E remain open.",
+      "target_phase": "P636"
+    },
+    {
+      "id": "RPT-002",
+      "feature_area": "Report governance and exports",
+      "requirement": "Saved reports, CSV/XLSX/PDF, schedules and delivery",
+      "source_evidence": "apps/api/src/routes/reportGovernance.ts; apps/api/src/services/governedReportExecution.ts; apps/api/src/db/257_p581_analytics_governance.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P636 adds tenant/outlet-scoped server-side execution for five report codes, saved report execution and SHA-256 evidence; scheduler, XLSX/PDF, delivery and runtime DB/browser proof remain open.",
+      "target_phase": "P636"
+    },
+    {
+      "id": "BRD-001",
+      "feature_area": "Brand Portal",
+      "requirement": "Brand-specific login, campaigns, partner eligibility, benefits and settlement",
+      "source_evidence": "apps/api/src/routes/brandPortal.ts; apps/api/src/db/298_p637_brand_portal_governance.sql; apps/web/src/components/BrandPortalWorkspace.tsx; apps/web/src/App.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P637 adds dedicated brand profile, asset reference, relationship-based outlet targeting, campaign lifecycle/platform legal approval and outlet evidence claims. PostgreSQL/API/browser runtime, secure binary upload, brand verification, settlement and business/legal acceptance remain open.",
+      "target_phase": "P637/P642"
+    },
+    {
+      "id": "DST-001",
+      "feature_area": "Distributor Portal",
+      "requirement": "Territories, outlet assignment, orders, fulfilment and settlement",
+      "source_evidence": "apps/api/src/routes/ecosystem.ts; apps/web/src/App.tsx; apps/web/src/components/TradePortalWorkspace.tsx; apps/web/src/components/DistributorPortalWorkspace.tsx; apps/api/src/routes/distributorPortal.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P638 now provides a dedicated distributor workspace rather than sharing the general Trade Partners screen, with profile self-service, verification reset and separate platform review, assigned outlet visibility, distributor-scoped dashboard/order history and platform-only assignment audit. Runtime PostgreSQL/API/browser acceptance, KYC, territory hierarchy, full fulfilment, returns and finance integration remain open.",
+      "target_phase": "P638/P642"
+    },
+    {
+      "id": "TRD-001",
+      "feature_area": "Trade Partner App",
+      "requirement": "Relationships, catalogue, visits, schemes and claims",
+      "source_evidence": "apps/api/src/routes/tradePortal.ts; apps/web/src/components/TradePortalWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Trade workspace and APIs exist; complete partner workflow/settlement acceptance open.",
+      "target_phase": "P638"
+    },
+    {
+      "id": "CRM-001",
+      "feature_area": "CRM and customer consent",
+      "requirement": "Customer profiles, consent, privacy lifecycle and segmentation",
+      "source_evidence": "apps/web/src/components/CustomerExperienceWorkspace.tsx; apps/api/src/routes/customerExperience.ts; apps/api/src/db/300_p639_crm_loyalty_consumer.sql; apps/api/src/services/p639CustomerExperiencePolicy.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P639 adds customer directory/create/update, purpose-specific append-only consent capture/withdrawal, consent-aware segment eligibility and privacy request intake. Full preference centre, consent enforcement at all dispatch routes, identity verification, export/erasure execution, authenticated PostgreSQL/browser E2E and DPO acceptance remain open.",
+      "target_phase": "P639/P642"
+    },
+    {
+      "id": "LOY-001",
+      "feature_area": "Loyalty",
+      "requirement": "Points ledger, earning, redemption, expiry and refund reversal",
+      "source_evidence": "apps/api/src/routes/customerExperience.ts; apps/api/src/db/300_p639_crm_loyalty_consumer.sql; apps/web/src/components/CustomerExperienceWorkspace.tsx; apps/api/src/services/p639CustomerExperiencePolicy.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P639 adds immutable loyalty point events, completed-retail-sale-linked earning and redemption requiring current LOYALTY-purpose consent, idempotency and refund/void reward reversal. Points expiry allocation, tiers, checkout discount/tax integration, bar/offline sale/refund coverage and points-liability reconciliation remain open.",
+      "target_phase": "P639/P642"
+    },
+    {
+      "id": "CON-001",
+      "feature_area": "Consumer experience",
+      "requirement": "Legally approved discovery/ordering/engagement",
+      "source_evidence": "apps/api/src/routes/customerExperience.ts; apps/api/src/routes/ecosystem.ts; apps/api/src/db/300_p639_crm_loyalty_consumer.sql",
+      "status": "BACKEND_ONLY",
+      "assessment": "P639 adds a read-only jurisdiction-filtered discovery endpoint behind a global feature flag default-off and platform/legal publication approval. No consumer frontend, inventory, price, order, booking or alcohol purchase capability is exposed; legal/product approval and browser/API/DB E2E remain open.",
+      "target_phase": "P639/P642"
+    },
+    {
+      "id": "OFF-001",
+      "feature_area": "Offline queue and sync",
+      "requirement": "Durable outbox, ordering, idempotency, gap repair and recovery",
+      "source_evidence": "apps/api/src/routes/offlineSync.ts; apps/api/src/routes/offlineRecovery.ts; apps/web/src/components/OfflineReconciliationWorkspace.tsx; apps/web/src/offline",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Sync/recovery foundations exist; not a completed offline POS and financial posting remains disabled.",
+      "target_phase": "P640"
+    },
+    {
+      "id": "DEV-001",
+      "feature_area": "POS device fleet security",
+      "requirement": "Trusted device inventory, outlet binding, health visibility, remote operational command queue and immutable audit",
+      "source_evidence": "apps/api/src/routes/devices.ts; apps/api/src/routes/deviceOperations.ts; apps/api/src/routes/deviceFleet.ts; apps/api/src/db/302_p641_device_fleet_security.sql; apps/web/src/components/OfflineDeviceWorkspace.tsx; apps/web/src/components/DeviceFleetWorkspace.tsx; apps/api/test/p641DeviceFleetRouteBoundary.test.ts; tests/frontend/p641-device-fleet.spec.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P641 adds organisation-scoped fleet inventory, trusted-device outlet binding, bounded allow-listed operational command queue, expiry and audit evidence. Device-native authenticated polling/acknowledgement, secure local storage/key lifecycle, remote session invalidation, platform MDM and PostgreSQL/browser runtime acceptance remain open.",
+      "target_phase": "P641/P642",
+      "assessment_open_gap": "DEV-641-01..DEV-641-13"
+    },
+    {
+      "id": "MOB-001",
+      "feature_area": "Native mobile application",
+      "requirement": "Expo/React Native app for supported role workflows",
+      "source_evidence": "apps/web; apps/api",
+      "status": "NOT_STARTED",
+      "assessment": "No separate mobile application directory or native app source in P623 archive.",
+      "target_phase": "P641"
+    },
+    {
+      "id": "OPS-001",
+      "feature_area": "Build, migrations and CI",
+      "requirement": "Reproducible install, semantic typecheck, production build and DB migrations",
+      "source_evidence": "package.json; package-lock.json; apps/api/package.json; apps/web/package.json; scripts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Scripts and static migration checks exist; semantic typecheck/build and clean PostgreSQL migration runtime not evidenced.",
+      "target_phase": "P625/P642"
+    },
+    {
+      "id": "OPS-002",
+      "feature_area": "Automated browser E2E",
+      "requirement": "Browser journeys against real API and disposable PostgreSQL",
+      "source_evidence": "apps/web; playwright.frontend.config.ts; apps/api/test",
+      "status": "PARTIAL_FLOW",
+      "assessment": "API tests exist; current P623 status says browser E2E NOT RUN; no app-specific browser spec inventory confirmed in web workspace.",
+      "target_phase": "P625/P642"
+    },
+    {
+      "id": "OPS-003",
+      "feature_area": "Backup, restore and DR",
+      "requirement": "Backup integrity, restore, RPO/RTO, rollback and failover",
+      "source_evidence": "reports/P585-PRODUCTION-RELEASE-GATES.json",
+      "status": "NOT_STARTED",
+      "assessment": "Mandatory release gate is NOT_RUN; implementation/evidence not established by source inventory.",
+      "target_phase": "P642"
+    },
+    {
+      "id": "OPS-004",
+      "feature_area": "Performance and observability",
+      "requirement": "Load, concurrency, SLOs, metrics, alerts and capacity",
+      "source_evidence": "apps/api/routes/health.ts; reports/P585-PRODUCTION-RELEASE-GATES.json",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Health endpoints exist; load/concurrency/SLO evidence is NOT_RUN.",
+      "target_phase": "P642"
+    },
+    {
+      "id": "AI-001",
+      "feature_area": "AI features",
+      "requirement": "AI-assisted functions controlled by feature flag",
+      "source_evidence": "docs/PRODUCT-SCOPE.md",
+      "status": "DESIGNED",
+      "assessment": "AI is explicitly feature-flagged off in initial release; keep disabled unless separately approved.",
+      "target_phase": "Deferred"
+    },
+    {
+      "id": "CAT-005",
+      "feature_area": "Promotion eligibility and discount preview",
+      "requirement": "Scheduled promotion rules, channel/product/category eligibility, minimum spend, caps and audited preview",
+      "source_evidence": "apps/api/src/routes/promotions.ts; apps/api/src/services/promotionEngine.ts; apps/api/src/db/292_p630_catalogue_promotions.sql; apps/web/src/components/PromotionsWorkspace.tsx; apps/api/test/p630PromotionsRouteBoundary.test.ts; tests/frontend/p630-promotions.spec.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P630 delivers governed promotion configuration and preview-only calculations. Redemption counters are not mutated, checkout totals are not changed, and customer-specific eligibility/stacking/checkout integration remain open.",
+      "target_phase": "P630/P633/P642"
+    },
+    {
+      "id": "DST-638",
+      "feature_area": "Distributor portal and trade fulfilment",
+      "requirement": "Distributor profile, verification, territory/outlet assignments, B2B orders, dispatch evidence and performance workspace",
+      "source_evidence": "apps/web/src/components/DistributorPortalWorkspace.tsx; apps/api/src/routes/distributorPortal.ts; apps/api/src/routes/tradePortal.ts; apps/api/src/routes/ecosystem.ts; apps/api/src/db/299_p638_distributor_portal_governance.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P638 adds a dedicated distributor workspace, distributor-only profile self-service with verification reset, separate platform review with immutable review/audit evidence, distributor-scoped outlet/order/dashboard reads, and hardened platform-only outlet assignment with actor audit. Existing trade order acceptance/processing/dispatch/delivery lifecycle is surfaced in the portal; dispatch records evidence only. Runtime PostgreSQL/API/browser E2E, concurrency/IDOR, KYC, territory hierarchy, claims/returns, inventory receiving and financial settlement remain open.",
+      "target_phase": "P638/P642"
+    },
+    {
+      "id": "CRM-002",
+      "feature_area": "Customer privacy and support",
+      "requirement": "Privacy request intake, access/export, rectification, erasure, restriction and support case lifecycle",
+      "source_evidence": "apps/api/src/routes/customerExperience.ts; apps/api/src/db/300_p639_crm_loyalty_consumer.sql",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P639 adds tenant-scoped privacy request intake and queue. Data export/erasure/anonymisation execution, legal hold/retention, customer support cases and SLA workflow remain open.",
+      "target_phase": "P639/P642"
+    },
+    {
+      "id": "OFF-002",
+      "feature_area": "Offline sync recovery",
+      "requirement": "Idempotent batch replay, conflict evidence and contiguous sequence recovery",
+      "source_evidence": "apps/api/src/routes/offlineSync.ts; apps/api/src/db/301_p640_offline_recovery_sync.sql; apps/api/src/services/p640OfflineSyncPolicy.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Replay identity now includes tenant/outlet/device/payload; conflicts are persisted; contiguous and observed cursors expose gaps. PostgreSQL concurrency and authenticated API E2E remain open.",
+      "target_phase": "P640"
+    },
+    {
+      "id": "OFF-003",
+      "feature_area": "Offline sync operations",
+      "requirement": "Operational dashboard for device cursors, gaps, conflicts and batch review state",
+      "source_evidence": "apps/web/src/components/OfflineSyncHealthWorkspace.tsx; apps/web/src/components/OfflineReconciliationWorkspace.tsx",
+      "status": "PARTIAL_FLOW",
+      "assessment": "Read-only sync health dashboard displays batches, cursors, gaps and unresolved conflicts. Conflict investigation workflow and runtime browser acceptance remain open.",
+      "target_phase": "P640"
+    },
+    {
+      "id": "REL-642",
+      "feature_area": "Integrated acceptance and release evidence",
+      "requirement": "Cross-domain end-to-end acceptance matrix and fail-closed release-candidate evidence",
+      "source_evidence": "reports/P642-INTEGRATED-ACCEPTANCE-MATRIX.json; reports/P642-RELEASE-CANDIDATE-EVIDENCE.json; scripts/verify-p642-integrated-release.mjs; tests/e2e/p642-integrated-journeys.spec.ts; apps/api/test/p642IntegratedAcceptanceContract.test.ts",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P642 consolidates 18 cross-domain acceptance scenarios and a fail-closed HOLD evidence record. Test sources and static checks are delivered, but all 18 runtime scenarios remain NOT_RUN; P585 production gates remain 13/13 NOT_RUN. This is not production approval.",
+      "target_phase": "P642/remediation",
+      "assessment_open_gap": "E2E-642-01..E2E-642-12"
+    },
+    {
+      "id": "DEM-643-01",
+      "feature_area": "Local demo dataset and role test pack",
+      "requirement": "Opt-in seeded tenant/outlet/catalogue/POS/CRM/trade/device fixtures with scoped reset and 13 role test guides",
+      "source_evidence": "apps/api/src/db/seed-demo-users.ts; apps/api/src/db/reset-demo-data.ts; apps/api/src/db/303_p643_demo_seed_registry.sql; scripts/start.sh; scripts/demo-data.sh; docs/demo-testing",
+      "status": "PARTIAL_FLOW",
+      "assessment": "P643 adds optional local demo seeding, generated local credentials, registry-scoped reset and role-specific guides. Runtime PostgreSQL seeding/reset, 13-role login/API/browser matrix and remaining domain fixture coverage are NOT_RUN/open.",
+      "target_phase": "P643/remediation",
+      "assessment_open_gap": "DEMO-643-01..DEMO-643-12"
+    }
+  ]
+}

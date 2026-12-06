@@ -1,0 +1,25 @@
+PASS Seeder requires explicit opt-in
+PASS Seeder blocks production
+PASS Seeder enforces password length
+PASS Seeder includes retail, brand and distributor tenants
+PASS Seeder includes POS, inventory, CRM, trade and offline fixtures
+PASS Seeder does not pre-grant immutable consent
+PASS Seeder includes batch, stocktake, transfer and costing examples
+PASS Seeder includes return, promotion, reporting and privacy examples
+PASS Seeder includes draft finance/AP setup without posting journals
+PASS Seeder never prints the shared password to command logs
+PASS Seeder keeps partner/device/legal approvals pending
+PASS Reset uses registered rows and FK dependency ordering
+PASS Seed rerun preserves existing fixture rows
+PASS Reset blocks production and requires opt-in
+PASS Reset disables demo users and revokes sessions
+PASS Startup seeding is optional and off by default
+PASS Manual seed/reset/status commands exist
+PASS Credentials file is generated and git-ignored
+PASS Runbook documents seed/reset commands
+PASS Reset path does not remove the Docker PostgreSQL volume
+PASS 13 role guides exist
+PASS All role guides include login and test cases
+PASS Registry migration is present
+PASS API package has reset command
+P643 demo seeder verification: 24/24 passed

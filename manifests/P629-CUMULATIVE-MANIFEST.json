@@ -1,0 +1,57 @@
+{
+  "phase": "P629",
+  "version": "0.629.0-dev",
+  "baseline": "P513-P628 cumulative 0.628.0-dev",
+  "phase_name": "Bar Admin and Bar POS lifecycle hardening",
+  "migration": null,
+  "added": [
+    "apps/api/src/services/barKotLifecycle.ts",
+    "apps/api/src/services/barKotLifecycle.test.ts",
+    "scripts/verify-p629-bar-pos.mjs",
+    "docs/P629-IMPLEMENTATION.md",
+    "docs/P629-TEST-PLAN.md",
+    "docs/P629-STATUS.md",
+    "docs/P629-DELIVERY-REPORT.md",
+    "P629-STATUS.md",
+    "P629-DELIVERY-REPORT.md",
+    "reports/P629-VITEST-ATTEMPT.txt",
+    "reports/P629-STATIC-VERIFICATION.txt",
+    "reports/P629-REGRESSION-VERIFICATION.txt",
+    "reports/P629-MIGRATION-STATIC-VERIFICATION.txt",
+    "reports/P629-TYPESCRIPT-SYNTAX.txt",
+    "reports/P629-FILE-DIFF.txt"
+  ],
+  "modified": [
+    "apps/api/src/routes/barCheckout.ts",
+    "package.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "package-lock.json",
+    "VERSION",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "CURRENT-PHASE.md",
+    "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json"
+  ],
+  "safety": {
+    "live_payment_capture_enabled": false,
+    "offline_financial_posting_enabled": false,
+    "consumer_experience_legal_gate_unchanged": true,
+    "production_approved": false,
+    "p585_release_gates": "NOT_RUN"
+  },
+  "verification": {
+    "p629_static": "12/12 passed",
+    "p600_p629_verifier_scripts": "33/33 passed",
+    "typescript_syntax": "323 files, 0 diagnostics",
+    "sql_migration_static": "291 ordered SQL files passed; static only",
+    "vitest_runtime": "NOT_RUN - vitest executable unavailable (not installed)",
+    "postgresql_runtime": "NOT_RUN",
+    "playwright_browser": "NOT_RUN",
+    "semantic_typecheck": "NOT_RUN",
+    "production_build": "NOT_RUN"
+  }
+}

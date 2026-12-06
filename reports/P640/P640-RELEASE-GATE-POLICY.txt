@@ -1,0 +1,5 @@
+P640 release gate policy: 2/2 passed
+- Offline sync intake and queue do not perform financial posting.
+- Conflict resolution is manual; no automatic conflict closure.
+- Alcohol payment settlement, inventory ledger posting and GL posting remain disabled offline.
+Production remains NO-GO; P585 gates remain 13/13 NOT_RUN.

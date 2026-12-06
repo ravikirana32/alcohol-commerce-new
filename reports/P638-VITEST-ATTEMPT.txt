@@ -1,0 +1,16 @@
+
+> alcohol-commerce-platform@0.638.0-dev test:api:p638
+> npm run test --workspace @acp/api -- --run test/p638DistributorPortalRouteBoundary.test.ts test/p638DistributorPortalHttpIntegration.test.ts
+
+
+> @acp/api@0.638.0-dev test
+> vitest run --run test/p638DistributorPortalRouteBoundary.test.ts test/p638DistributorPortalHttpIntegration.test.ts
+
+sh: 1: vitest: not found
+npm error Lifecycle script `test` failed with error:
+npm error code 127
+npm error path /mnt/data/P638-work/P637-work/apps/api
+npm error workspace @acp/api@0.638.0-dev
+npm error location /mnt/data/P638-work/P637-work/apps/api
+npm error command failed
+npm error command sh -c vitest run --run test/p638DistributorPortalRouteBoundary.test.ts test/p638DistributorPortalHttpIntegration.test.ts

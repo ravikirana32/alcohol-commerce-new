@@ -1,0 +1,60 @@
+{
+  "phase": "P610",
+  "version": "0.610.0-dev",
+  "title": "Finance period-close reconciliation gates and waivers",
+  "baseline": "P609",
+  "migration": "apps/api/src/db/284_p610_period_close_reconciliation_gates.sql",
+  "gates": [
+    "P603",
+    "P604",
+    "P605",
+    "P606",
+    "P607",
+    "P608",
+    "P609_PENDING_DISPOSITIONS"
+  ],
+  "apis": [
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/period-close/waivers",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/period-close/waivers/:waiverId/review",
+      "permission": "finance:period:close"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/periods/:periodId/close-evidence",
+      "permission": "finance:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/periods/:periodId/close",
+      "permission": "finance:period:close",
+      "change": "P610 gates enforced"
+    }
+  ],
+  "controls": {
+    "makerChecker": true,
+    "makerCannotReviewOwnWaiver": true,
+    "waiverBoundToExactRunAndPeriod": true,
+    "pendingDispositionBlocks": true,
+    "closeEvidenceSha256": true,
+    "sourceRecordsMutated": false
+  },
+  "policy": {
+    "exceptionWithoutApprovedWaiver": "BLOCK",
+    "pendingDisposition": "BLOCK",
+    "missingRun": "WARNING",
+    "approvedWaiver": "ACCEPTED_RISK_NOT_CORRECTION"
+  },
+  "limitations": [
+    "run date selection needs Finance approval",
+    "severity and mandatory-run policy not configured",
+    "UI and notifications pending"
+  ],
+  "productionDecision": "NO_GO",
+  "runtimeAcceptance": "NOT_RUN"
+}

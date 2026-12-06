@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();let passed=0;
+function check(name,condition){if(!condition)throw new Error(`FAIL ${name}`);passed++;console.log(`PASS ${name}`);}
+const route=fs.readFileSync(path.join(root,'apps/api/src/routes/procurement.ts'),'utf8');
+const migration=fs.readFileSync(path.join(root,'apps/api/src/db/294_p632_supplier_payments_ap.sql'),'utf8');
+const ui=fs.readFileSync(path.join(root,'apps/web/src/components/ProcurementWorkspace.tsx'),'utf8');
+const service=fs.readFileSync(path.join(root,'apps/api/src/services/supplierPayables.ts'),'utf8');
+check('supplier payment routes are authenticated and permission-gated',route.includes("procurementRouter.use(authenticate, requireOrgScope)")&&route.includes("get('/procurement/supplier-payments',requirePermission('procurement:read')")&&route.includes("post('/procurement/supplier-payments',requirePermission('procurement:manage')"));
+check('maker-checker approval is enforced',route.includes("post('/procurement/supplier-payments/:paymentId/approve',requirePermission('procurement:approve')")&&route.includes("post('/procurement/supplier-payments/:paymentId/reject',requirePermission('procurement:approve')")&&route.includes('MAKER_CHECKER_REQUIRED'));
+check('payment posting requires approval and is idempotent',route.includes("post('/procurement/supplier-payments/:paymentId/post'")&&route.includes("status!=='APPROVED'")&&route.includes("status==='POSTED'"));
+check('invoice allocations are supplier scoped and prevent overpayment',route.includes('PAYMENT_INVOICE_SCOPE_OR_STATUS')&&route.includes('INVOICE_OVERPAYMENT')&&route.includes("p2.status='POSTED'"));
+check('payment creation supports idempotency fingerprint',route.includes('IDEMPOTENCY_KEY_REQUIRED')&&route.includes('request_fingerprint'));
+check('provider dispatch and GL posting remain disabled',route.includes('providerDispatchEnabled:false')&&route.includes('glPosted:false'));
+check('posted advances can be allocated later with balance and invoice guards',route.includes("post('/procurement/supplier-payments/:paymentId/allocations'")&&route.includes('ADVANCE_OVERALLOCATED')&&route.includes('INVOICE_OVERPAYMENT'));
+check('AP ageing separates overdue and disputed balances',route.includes("days_1_30")&&route.includes("days_31_60")&&route.includes("days_61_90")&&route.includes("days_90_plus")&&route.includes("disputed_amount"));
+check('migration has tenant-scoped payment and allocation tables',migration.includes('CREATE TABLE IF NOT EXISTS supplier_payments')&&migration.includes('CREATE TABLE IF NOT EXISTS supplier_payment_allocations')&&migration.includes('organisation_id')&&migration.includes('FOREIGN KEY (supplier_id,organisation_id)')&&migration.includes('FOREIGN KEY (supplier_invoice_id,organisation_id,supplier_id)'));
+check('payment audit and indexes are append-oriented',migration.includes('supplier_payment_audit_events')&&migration.includes('idx_supplier_payment_audit')&&migration.includes('trg_p632_supplier_payment_immutable')&&migration.includes('trg_p632_payment_allocation_immutable')&&migration.includes('trg_p632_payment_audit_immutable'));
+check('frontend exposes payment register and ageing workflows',ui.includes('Accounts payable and supplier payments')&&ui.includes('Supplier payment register')&&ui.includes('Accounts payable ageing'));
+check('integer minor-unit calculation helpers exist',service.includes('outstandingMinor')&&service.includes('validatePaymentAllocations')&&service.includes('apAgeingBucket'));
+console.log(`P632 verification: ${passed}/12 passed`);

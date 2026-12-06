@@ -1,0 +1,12 @@
+
+> @acp/api@0.640.0-dev test
+> vitest run --run test/p640OfflineSyncPolicy.test.ts test/p640OfflineSyncRouteBoundary.test.ts test/p640OfflineSyncHttpIntegration.test.ts
+
+sh: 1: vitest: not found
+npm error Lifecycle script `test` failed with error:
+npm error code 127
+npm error path /mnt/data/P640-work/P638-work/apps/api
+npm error workspace @acp/api@0.640.0-dev
+npm error location /mnt/data/P640-work/P638-work/apps/api
+npm error command failed
+npm error command sh -c vitest run --run test/p640OfflineSyncPolicy.test.ts test/p640OfflineSyncRouteBoundary.test.ts test/p640OfflineSyncHttpIntegration.test.ts

@@ -1,0 +1,11 @@
+P636 runtime attempts (2026-11-16)
+
+Vitest: NOT RUN — exit 127; `vitest: not found`.
+Semantic TypeScript typecheck: BLOCKED — exit 2; workspace dependencies/type packages missing (including vitest, pg and Node type declarations). Syntax transpilation passed separately.
+Production build: BLOCKED — exit 2 during API TypeScript build for the same missing dependencies/type packages; web production build was not reached.
+Playwright: NOT RUN — exit 1; installed Playwright CLI reports `unknown command 'test'`, indicating runner is unavailable/incomplete.
+PostgreSQL migration/integration: NOT RUN — PostgreSQL server/client not available in this environment. Static migration scan passed.
+Provider/authority integrations: NOT RUN — no provider or statutory authority sandbox certification in this phase.
+Finance/Operations UAT: NOT RUN — requires business owner review.
+
+Do not interpret static verifiers or TypeScript syntax transpilation as runtime, database, browser, financial or legal acceptance.

@@ -1,0 +1,4 @@
+P585 release gate manifest: 13 mandatory gates; 0 passed, 13 unresolved.
+PASS production approval remains false
+PASS live payment/offline alcohol/provider dispatch disabled
+PASS existing final release policy requires every critical evidence field

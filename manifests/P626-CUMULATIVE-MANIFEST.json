@@ -1,0 +1,17 @@
+{
+  "phase": "P626",
+  "version": "0.626.0-dev",
+  "baseline": "P513-P625 cumulative 0.625.0-dev",
+  "databaseMigration": null,
+  "runtimeBehaviourChanged": true,
+  "scope": [
+    "JWT subject/session ownership binding",
+    "JWT claim validation",
+    "database-sourced platform administrator privilege",
+    "active membership revalidation",
+    "organisation context switching"
+  ],
+  "businessFeatureStatusesUpgraded": false,
+  "productionApproval": "NO-GO",
+  "p585ReleaseGates": "NOT_RUN"
+}

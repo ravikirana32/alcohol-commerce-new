@@ -1,0 +1,11 @@
+{
+  "phase": "P636",
+  "version": "0.636.0-dev",
+  "baseline": "0.635.0-dev",
+  "scope": "Governed reporting, dashboards, exports and scheduled analytics",
+  "runtimeAcceptance": "PENDING",
+  "productionDecision": "NO-GO",
+  "schedulerEnabled": false,
+  "statutorySubmissionEnabled": false,
+  "productionGates": {"total": 13, "notRun": 13}
+}

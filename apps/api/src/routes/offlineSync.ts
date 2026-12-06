@@ -14,7 +14,7 @@ const eventSchema = z.object({
   type: z.enum(['RETAIL_SALE','BAR_CHECKOUT','STOCK_ADJUSTMENT','DEVICE_DIAGNOSTIC']),
   payload: z.record(z.unknown())
 });
-const batchSchema = z.object({ batchId: uuid, deviceId: uuid, outletId: uuid,
+const batchSchema = z.object({ batchId: uuid, deviceId: uuid, outletId: uuid, clientSchemaVersion: z.number().int().positive().max(100).default(1),
   events: z.array(eventSchema).min(1).max(500) });
 const org = (req: any) => req.auth.organisationId as string;
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -61,16 +61,20 @@ offlineSyncRouter.post('/offline/sync-batches', requirePermission('offline:sync'
       [batch.deviceId, org(req), batch.outletId]);
     if (!device.rowCount) { await client.query('ROLLBACK'); return fail(res, 'DEVICE_NOT_ACTIVE', 'Device is not active for this outlet', 403); }
     const payloadHash = digest(batch.events);
-    const existing = await client.query('SELECT id,organisation_id,payload_hash,status FROM offline_sync_batches WHERE id=$1', [batch.batchId]);
+    const existing = await client.query('SELECT id,organisation_id,outlet_id,device_id,payload_hash,status FROM offline_sync_batches WHERE id=$1', [batch.batchId]);
     if (existing.rowCount) {
-      if (existing.rows[0].organisation_id !== org(req) || existing.rows[0].payload_hash !== payloadHash) { await client.query('ROLLBACK'); return fail(res, 'BATCH_ID_REUSE', 'Batch ID was already used and cannot be reused', 409); }
+      if (existing.rows[0].organisation_id !== org(req) || existing.rows[0].outlet_id !== batch.outletId || existing.rows[0].device_id !== batch.deviceId || existing.rows[0].payload_hash !== payloadHash) { await client.query('ROLLBACK'); return fail(res, 'BATCH_ID_REUSE', 'Batch ID was already used and cannot be reused', 409); }
       await client.query('COMMIT');
-      return res.json({ data: { batchId: batch.batchId, status: existing.rows[0].status, replay: true, financialPosting: 'DISABLED' } });
+      return res.json({ data: { batchId: batch.batchId, status: existing.rows[0].status, replay: true, financialPosting: 'DISABLED', gapDetected: batchGap, acknowledgedThroughSequence: contiguous, highestObservedSequence: maxObserved } });
     }
-    await client.query(`INSERT INTO offline_sync_batches(id,organisation_id,outlet_id,device_id,payload_hash,event_count,status,submitted_by)
-      VALUES($1,$2,$3,$4,$5,$6,'REVIEW_REQUIRED',$7)`,
-      [batch.batchId, org(req), batch.outletId, batch.deviceId, payloadHash, batch.events.length, req.auth!.userId]);
+    await client.query(`INSERT INTO offline_sync_batches(id,organisation_id,outlet_id,device_id,payload_hash,event_count,status,submitted_by,client_schema_version)
+      VALUES($1,$2,$3,$4,$5,$6,'REVIEW_REQUIRED',$7,$8)`,
+      [batch.batchId, org(req), batch.outletId, batch.deviceId, payloadHash, batch.events.length, req.auth!.userId, batch.clientSchemaVersion]);
     const accepted: string[] = [], duplicates: string[] = [], conflicts: string[] = [];
+    const orderedSequences = batch.events.map(e => e.sequence).sort((a,b)=>a-b);
+    const priorCursor = await client.query('SELECT highest_contiguous_sequence FROM p640_device_sync_cursors WHERE organisation_id=$1 AND device_id=$2 FOR UPDATE',[org(req),batch.deviceId]);
+    let contiguous = Number(priorCursor.rows[0]?.highest_contiguous_sequence ?? 0);
+    let gapDetected = false;
     for (const event of batch.events) {
       const eventHash = digest({ type: event.type, payload: event.payload, sequence: event.sequence });
       const prior = await client.query(`SELECT event_id,sequence_no,payload_hash FROM offline_sync_events
@@ -83,17 +87,28 @@ offlineSyncRouter.post('/offline/sync-batches', requirePermission('offline:sync'
           VALUES($1,$2,$3,$4,$5::jsonb)`, [org(req), batch.batchId, req.auth!.userId,
           same ? 'EVENT_DUPLICATE' : 'EVENT_CONFLICT', JSON.stringify({ eventId: event.eventId, sequence: event.sequence })]);
         (same ? duplicates : conflicts).push(event.eventId);
+        if (!same) await client.query(`INSERT INTO p640_offline_sync_conflicts(organisation_id,outlet_id,device_id,batch_id,incoming_event_id,incoming_sequence,incoming_payload_hash,existing_event_id,existing_sequence,conflict_kind) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [org(req),batch.outletId,batch.deviceId,batch.batchId,event.eventId,event.sequence,eventHash,prior.rows[0].event_id,prior.rows[0].sequence_no,prior.rows[0].event_id===event.eventId?'EVENT_ID_REUSE':'SEQUENCE_REUSE']);
         continue;
       }
       await client.query(`INSERT INTO offline_sync_events(organisation_id,outlet_id,device_id,batch_id,event_id,sequence_no,event_type,payload,payload_hash,status)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,'REVIEW_REQUIRED')`,
         [org(req), batch.outletId, batch.deviceId, batch.batchId, event.eventId, event.sequence, event.type, JSON.stringify(event.payload), eventHash]);
       accepted.push(event.eventId);
+      if (event.sequence > contiguous + 1) gapDetected = true;
+      if (event.sequence === contiguous + 1) contiguous = event.sequence;
       await client.query(`INSERT INTO offline_sync_audit(organisation_id,batch_id,actor_user_id,action,details)
         VALUES($1,$2,$3,'EVENT_ACCEPTED',$4::jsonb)`, [org(req), batch.batchId, req.auth!.userId, JSON.stringify({ eventId: event.eventId, sequence: event.sequence, type: event.type })]);
     }
     await client.query(`UPDATE offline_sync_devices SET last_seen_at=NOW() WHERE id=$1`, [batch.deviceId]);
     const checkpoint = await client.query(`SELECT COALESCE(MAX(sequence_no),0)::bigint AS max_sequence FROM offline_sync_events WHERE organisation_id=$1 AND device_id=$2`, [org(req), batch.deviceId]);
+    const maxObserved = Number(checkpoint.rows[0].max_sequence);
+    const sequenceRows = await client.query('SELECT sequence_no FROM offline_sync_events WHERE organisation_id=$1 AND device_id=$2 ORDER BY sequence_no',[org(req),batch.deviceId]);
+    const allSequences = new Set(sequenceRows.rows.map((r:any)=>Number(r.sequence_no)));
+    contiguous = Number(priorCursor.rows[0]?.highest_contiguous_sequence ?? 0);
+    while (allSequences.has(contiguous + 1)) contiguous += 1;
+    const batchGap = gapDetected || contiguous < maxObserved;
+    await client.query(`INSERT INTO p640_device_sync_cursors(organisation_id,outlet_id,device_id,highest_contiguous_sequence,highest_observed_sequence,last_batch_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(organisation_id,device_id) DO UPDATE SET highest_contiguous_sequence=GREATEST(p640_device_sync_cursors.highest_contiguous_sequence,EXCLUDED.highest_contiguous_sequence),highest_observed_sequence=GREATEST(p640_device_sync_cursors.highest_observed_sequence,EXCLUDED.highest_observed_sequence),last_batch_id=EXCLUDED.last_batch_id,updated_at=NOW()`, [org(req),batch.outletId,batch.deviceId,contiguous,maxObserved,batch.batchId]);
+    await client.query(`UPDATE offline_sync_batches SET acknowledged_through_sequence=$2,gap_detected=$3 WHERE id=$1`,[batch.batchId,contiguous,batchGap]);
     await client.query(`INSERT INTO p580_offline_sync_checkpoints(organisation_id,device_id,outlet_id,max_seen_sequence,last_batch_id,updated_by)
       VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(organisation_id,device_id) DO UPDATE SET
       max_seen_sequence=GREATEST(p580_offline_sync_checkpoints.max_seen_sequence,EXCLUDED.max_seen_sequence),
@@ -103,7 +118,7 @@ offlineSyncRouter.post('/offline/sync-batches', requirePermission('offline:sync'
       VALUES($1,$2,$3,'BATCH_RECEIVED',$4::jsonb)`, [org(req), batch.batchId, req.auth!.userId,
       JSON.stringify({ accepted: accepted.length, duplicates: duplicates.length, conflicts: conflicts.length })]);
     await client.query('COMMIT');
-    res.status(202).json({ data: { batchId: batch.batchId, status: 'REVIEW_REQUIRED', accepted, duplicates, conflicts, financialPosting: 'DISABLED' } });
+    res.status(202).json({ data: { batchId: batch.batchId, status: 'REVIEW_REQUIRED', accepted, duplicates, conflicts, financialPosting: 'DISABLED', gapDetected: batchGap, acknowledgedThroughSequence: contiguous, highestObservedSequence: maxObserved } });
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
 });
@@ -114,5 +129,7 @@ offlineSyncRouter.get('/offline/sync-batches', requirePermission('offline:read')
     COUNT(e.id) FILTER(WHERE e.status='CONFLICT')::int AS conflicts
     FROM offline_sync_batches b LEFT JOIN offline_sync_events e ON e.batch_id=b.id
     WHERE b.organisation_id=$1 GROUP BY b.id ORDER BY b.received_at DESC LIMIT 100`, [org(req)]);
-  res.json({ data: result.rows, financialPosting: 'DISABLED' });
+  const conflicts = await pool.query(`SELECT id,batch_id,device_id,incoming_event_id,incoming_sequence,existing_event_id,existing_sequence,conflict_kind,resolution_status,created_at FROM p640_offline_sync_conflicts WHERE organisation_id=$1 AND resolution_status IN ('OPEN','INVESTIGATING') ORDER BY created_at DESC LIMIT 100`,[org(req)]);
+  const cursors = await pool.query(`SELECT device_id,outlet_id,highest_contiguous_sequence,highest_observed_sequence,last_batch_id,updated_at FROM p640_device_sync_cursors WHERE organisation_id=$1 ORDER BY updated_at DESC`,[org(req)]);
+  res.json({ data: result.rows, conflicts: conflicts.rows, cursors: cursors.rows, financialPosting: 'DISABLED' });
 });

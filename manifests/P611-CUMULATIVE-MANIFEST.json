@@ -1,0 +1,38 @@
+{
+  "phase": "P611",
+  "version": "0.611.0-dev",
+  "title": "Finance period-close workspace and approval dashboard",
+  "baseline": "P610",
+  "frontend": [
+    "apps/web/src/components/PeriodCloseWorkspace.tsx",
+    "apps/web/src/components/FinanceAutomationWorkspace.tsx",
+    "apps/web/src/App.tsx",
+    "apps/web/src/styles.css"
+  ],
+  "api_addition": {
+    "method": "GET",
+    "path": "/api/v1/finance/period-close/waivers",
+    "permission": "finance:view"
+  },
+  "features": [
+    "period selector",
+    "P603-P608 run overview",
+    "waiver request form",
+    "independent waiver review queue",
+    "close evidence history and SHA-256 display",
+    "permission guarded close action"
+  ],
+  "controls": {
+    "apiAuthorizationRemainsAuthoritative": true,
+    "tenantScopedWaiverList": true,
+    "makerCheckerEnforcedByApi": true
+  },
+  "verification": {
+    "p611Static": "12/12",
+    "typescriptSyntax": "314 files, 0 diagnostics",
+    "migrationStatic": "284 ordered SQL files passed",
+    "productionBuild": "NOT_RUN",
+    "browserUAT": "NOT_RUN"
+  },
+  "productionDecision": "NO_GO"
+}

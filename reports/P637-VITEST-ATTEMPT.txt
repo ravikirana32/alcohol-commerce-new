@@ -1,0 +1,12 @@
+
+> @acp/api@0.637.0-dev test
+> vitest run --run src/services/brandPortalPolicy.test.ts test/p637BrandPortalRouteBoundary.test.ts test/p637BrandPortalHttpIntegration.test.ts
+
+sh: 1: vitest: not found
+npm error Lifecycle script `test` failed with error:
+npm error code 127
+npm error path /mnt/data/P637-work/apps/api
+npm error workspace @acp/api@0.637.0-dev
+npm error location /mnt/data/P637-work/apps/api
+npm error command failed
+npm error command sh -c vitest run --run src/services/brandPortalPolicy.test.ts test/p637BrandPortalRouteBoundary.test.ts test/p637BrandPortalHttpIntegration.test.ts

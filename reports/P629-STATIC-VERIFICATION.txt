@@ -1,0 +1,13 @@
+PASS KOT transition policy is centralized
+PASS Forward preparation states are ordered
+PASS Same-state retries are idempotent
+PASS KOT cancellation uses approved ticket void workflow
+PASS Skipped and backward transitions are rejected
+PASS KOT route uses shared lifecycle policy
+PASS KOT route returns unchanged success on replay
+PASS KOT status mutation checks outlet operational access
+PASS KOT status mutation retains organisation-scoped row lock
+PASS KOT transition tests cover success, replay, invalid and cancellation
+PASS P629 verifier is registered
+PASS Runtime test command is registered
+P629 static checks: 12/12 passed

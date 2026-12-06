@@ -1,0 +1,5 @@
+
+> alcohol-commerce-platform@0.641.0-dev test:e2e
+> playwright test --list
+
+error: unknown command 'test'

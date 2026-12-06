@@ -1,0 +1,50 @@
+{
+  "phase": "P623",
+  "version": "0.623.0-dev",
+  "baseline": "P513-P622 cumulative",
+  "summary": "Added opt-in PostgreSQL-backed tests for comparison evidence tenant scoping, pagination ordering, fingerprint uniqueness and append-only triggers.",
+  "databaseMigration": null,
+  "runtimeBehaviourChanged": false,
+  "testFile": "apps/api/test/p623ComparisonEvidencePostgres.database.test.ts",
+  "safety": {
+    "databaseUrl": "loopback only; database name must contain test segment",
+    "fixtures": "explicit transaction rollback",
+    "minimumOrganisations": 2
+  },
+  "filesChanged": [
+    "apps/api/test/p623ComparisonEvidencePostgres.database.test.ts",
+    "scripts/verify-p623-comparison-evidence-postgres.mjs",
+    "docs/P623-IMPLEMENTATION.md",
+    "docs/P623-TEST-PLAN.md",
+    "docs/P623-STATUS.md",
+    "docs/P623-DELIVERY-REPORT.md",
+    "P623-STATUS.md",
+    "P623-DELIVERY-REPORT.md",
+    "CURRENT-PHASE.md",
+    "docs/CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "VERSION"
+  ],
+  "verification": {
+    "p623Static": "10/10 passed",
+    "p622Static": "10/10 passed",
+    "p621": "12/12 passed",
+    "p620": "10/10 passed",
+    "p619ReplayIntegrity": "12/12 passed",
+    "p619Static": "11/11 passed",
+    "typescriptSyntax": "316 files, 0 diagnostics",
+    "migrationStatic": "289 ordered SQL files passed",
+    "vitest": "NOT RUN; node_modules absent",
+    "postgresRuntime": "NOT RUN; no P623 test database URL configured",
+    "authenticatedTenantRuntime": "NOT RUN",
+    "browserE2E": "NOT RUN",
+    "semanticTypecheckAndBuild": "NOT RUN",
+    "financeUAT": "NOT RUN",
+    "productionStatus": "NO-GO"
+  }
+}

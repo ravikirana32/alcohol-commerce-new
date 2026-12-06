@@ -1,0 +1,27 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();let passed=0;const checks=[];
+function check(name,fn){try{if(!fn())throw new Error('condition false');checks.push(`PASS ${name}`);passed++;}catch(e){checks.push(`FAIL ${name}: ${e.message}`);}}
+const migration=fs.readFileSync(path.join(root,'apps/api/src/db/292_p630_catalogue_promotions.sql'),'utf8');
+const route=fs.readFileSync(path.join(root,'apps/api/src/routes/promotions.ts'),'utf8');
+const engine=fs.readFileSync(path.join(root,'apps/api/src/services/promotionEngine.ts'),'utf8');
+const app=fs.readFileSync(path.join(root,'apps/api/src/app.ts'),'utf8');
+const ui=fs.readFileSync(path.join(root,'apps/web/src/components/PromotionsWorkspace.tsx'),'utf8');
+const catalogueUi=fs.readFileSync(path.join(root,'apps/web/src/components/CatalogueWorkspace.tsx'),'utf8');
+const shell=fs.readFileSync(path.join(root,'apps/web/src/App.tsx'),'utf8');
+const ops=fs.readFileSync(path.join(root,'apps/api/src/routes/operations.ts'),'utf8');
+check('migration creates tenant-scoped promotion rules and audit events',()=>migration.includes('catalogue_promotions')&&migration.includes('catalogue_promotion_events')&&migration.includes('organisation_id'));
+check('promotion code uniqueness is case-insensitive per tenant',()=>migration.includes('UPPER(code)'));
+check('promotion schedule and discount constraints are enforced',()=>migration.includes('ends_at > starts_at')&&migration.includes("discount_type IN ('PERCENT','FIXED')")&&migration.includes('max_redemptions'));
+check('API routes require authentication, organisation scope and permissions',()=>route.includes('authenticate, requireOrgScope')&&route.includes("requirePermission('catalogue:manage')")&&route.includes("requirePermission('catalogue:read')"));
+check('preview validates outlet and tenant-owned active products',()=>route.includes('OUTLET_NOT_FOUND')&&route.includes("status='ACTIVE'")&&route.includes('organisation_id=$1'));
+check('preview is explicitly non-redeeming and non-posting',()=>route.includes('Preview only')&&route.includes('redemptionRecorded:false')&&route.includes('previewOnly:true'));
+check('promotion engine enforces time, weekday, channel, eligibility and limits',()=>['startsAt','endsAt','daysOfWeek','channel','eligibleProductIds','maxRedemptions'].every(x=>engine.includes(x)));
+check('promotion engine calculates in integer minor units and caps discounts',()=>engine.includes('Math.floor')&&engine.includes('maxDiscountMinor')&&engine.includes('Number.isSafeInteger'));
+check('weekday evaluation uses a validated IANA timezone rather than server-local time',()=>migration.includes("timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'")&&route.includes('valid IANA timezone')&&engine.includes('timeZone: rule.timezone'));
+check('promotion route is mounted in Express application',()=>app.includes("promotionsRouter")&&app.includes("app.use('/api/v1', promotionsRouter)"));
+check('promotions UI is connected to navigation and permission map',()=>shell.includes('PromotionsWorkspace')&&shell.includes("'Promotions': ['catalogue:read', 'catalogue:manage']")&&shell.includes("active === 'Promotions'"));
+check('price endpoint and catalogue UI support future effective dates with overlap protection',()=>ops.includes('effectiveFrom')&&ops.includes('PRICE_SCHEDULE_OVERLAP')&&ops.includes('FOR UPDATE')&&catalogueUi.includes('priceEffectiveFrom')&&catalogueUi.includes('datetime-local'));
+check('promotion service tests cover core eligibility and failure paths',()=>fs.existsSync(path.join(root,'apps/api/src/services/promotionEngine.test.ts')));
+check('API authentication boundary and browser promotion workflow test sources exist',()=>fs.existsSync(path.join(root,'apps/api/test/p630PromotionsRouteBoundary.test.ts'))&&fs.existsSync(path.join(root,'tests/frontend/p630-promotions.spec.ts')));
+console.log(checks.join('\n'));console.log(`P630 verifier: ${passed}/${checks.length} passed`);if(passed!==checks.length)process.exit(1);

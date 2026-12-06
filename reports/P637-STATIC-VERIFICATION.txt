@@ -1,0 +1,17 @@
+PASS P637 migration is the next ordered migration
+PASS dedicated Brand Portal is routed independently
+PASS brand API requires authentication and organisation scope
+PASS brand profile access is restricted to active BRAND organisations
+PASS campaign targets require active trade relationships and active outlets
+PASS campaign approval requires platform role and legal reference
+PASS claims require active targeted campaign and eligible outlet
+PASS claims explicitly do not create financial postings
+PASS asset registration restricts URI scheme and campaign ownership
+PASS database audit/review records are append-only and claim evidence is immutable
+PASS legacy campaign endpoints cannot bypass P637 review/target governance
+PASS brand UI includes profile, assets, campaigns and claims
+PASS retailer/bar workspace exposes eligible campaign claims
+PASS API and browser test sources exist
+PASS master gap register retained and appended for P637
+PASS version is synchronized
+P637_STATIC_RESULT=16/16

@@ -1,0 +1,14 @@
+{
+  "phase": "P601",
+  "version": "0.601.0-dev",
+  "baseline": "P513-P600 cumulative",
+  "scope": "Maker-checker financial journal reversal workflow",
+  "migration": "apps/api/src/db/275_p601_financial_reversal_workflow.sql",
+  "root_gap_register": "GAP-REGISTER.md",
+  "future_fix_roadmap": "FUTURE-FIX-ROADMAP.md",
+  "status": "IMPLEMENTED_IN_SOURCE_RUNTIME_ACCEPTANCE_PENDING",
+  "production_decision": "NO_GO",
+  "live_payment_capture_enabled": false,
+  "outbound_provider_dispatch_enabled": false,
+  "offline_alcohol_financial_posting_enabled": false
+}

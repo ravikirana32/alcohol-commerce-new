@@ -1,0 +1,7 @@
+P630 promotion engine direct Node smoke: 6/6 passed
+PASS percentage arithmetic
+PASS maximum discount cap
+PASS fixed minor-unit discount
+PASS category eligibility
+PASS Asia/Kolkata weekday evaluation across UTC date boundary
+PASS paused/expired/exhausted/invalid-cap negative cases

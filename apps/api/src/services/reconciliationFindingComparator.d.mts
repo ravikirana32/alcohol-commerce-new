@@ -1,0 +1,1 @@
+export function p614CompareFindings(phaseCode: string, source: unknown[], candidate: unknown[]): Array<Record<string, unknown> & { sourceIndex: number; status: 'NON_COMPARABLE' | 'AMBIGUOUS' | 'NOT_PRESENT_IN_NEW_RUN' | 'PRESENT_IN_NEW_RUN' }>;

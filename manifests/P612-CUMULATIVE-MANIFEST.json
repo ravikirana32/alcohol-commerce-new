@@ -1,0 +1,46 @@
+{
+  "phase": "P612",
+  "version": "0.612.0-dev",
+  "title": "Finance exception drill-down and correction evidence",
+  "baseline": "P611",
+  "database_migration": "apps/api/src/db/285_p612_exception_correction_evidence.sql",
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/:phaseCode/:runId/:findingIndex",
+      "permission": "finance:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/evidence",
+      "permission": "finance:manage"
+    }
+  ],
+  "frontend": [
+    "apps/web/src/components/PeriodCloseWorkspace.tsx"
+  ],
+  "features": [
+    "exact P603-P608 finding drill-down using fixed source allowlist",
+    "tenant-scoped stored finding lookup",
+    "SHA-256 finding fingerprint",
+    "append-only correction evidence with actor and timestamp",
+    "evidence metadata and evidence SHA-256 fingerprint",
+    "finance workspace evidence history and capture form",
+    "source reconciliation findings remain immutable"
+  ],
+  "safety": {
+    "noAutomaticResolution": true,
+    "noJournalOrInventoryMutation": true,
+    "noPaymentOrProviderDispatch": true,
+    "evidenceDoesNotAssertCorrection": true
+  },
+  "verification": {
+    "p612Static": "12/12 PASS",
+    "typescriptSyntax": "314 files, 0 diagnostics",
+    "migrationStatic": "285 ordered SQL files passed",
+    "productionBuild": "NOT_RUN",
+    "postgresRuntime": "NOT_RUN",
+    "browserUAT": "NOT_RUN"
+  },
+  "productionDecision": "NO_GO"
+}

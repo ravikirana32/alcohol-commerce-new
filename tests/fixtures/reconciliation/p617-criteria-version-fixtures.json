@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "purpose": "P617 illustrative criteria-version contract fixtures; not Finance-approved production fixtures",
+  "policy": "Only equal, non-empty criteria versions are comparable. Missing or different versions produce NON_COMPARABLE for every source finding until Finance approves a compatibility matrix.",
+  "cases": [
+    {
+      "name": "equal_versions",
+      "source": "v1",
+      "candidate": "v1",
+      "expected": "PRESENT_IN_NEW_RUN"
+    },
+    {
+      "name": "different_versions",
+      "source": "v1",
+      "candidate": "v2",
+      "expected": "NON_COMPARABLE"
+    },
+    {
+      "name": "missing_source_version",
+      "source": null,
+      "candidate": "v1",
+      "expected": "NON_COMPARABLE"
+    },
+    {
+      "name": "missing_candidate_version",
+      "source": "v1",
+      "candidate": null,
+      "expected": "NON_COMPARABLE"
+    },
+    {
+      "name": "blank_version",
+      "source": " ",
+      "candidate": "v1",
+      "expected": "NON_COMPARABLE"
+    }
+  ]
+}

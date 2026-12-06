@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+const root = process.cwd();
+const failures = [];
+const readJson = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+const rootPkg = readJson('package.json');
+const lock = readJson('package-lock.json');
+const apiPkg = readJson('apps/api/package.json');
+const webPkg = readJson('apps/web/package.json');
+if (lock.packages?.['']?.version !== rootPkg.version) failures.push('root package-lock version mismatch');
+for (const [name, pkg] of [['api', apiPkg], ['web', webPkg]]) if (pkg.version !== rootPkg.version) failures.push(`${name} workspace version mismatch`);
+if (!fs.existsSync(path.join(root, 'playwright.frontend.config.ts'))) failures.push('frontend Playwright config missing');
+if (!fs.existsSync(path.join(root, 'playwright.config.ts'))) failures.push('API/platform Playwright config missing');
+if (!fs.existsSync(path.join(root, 'apps/api/vitest.config.ts'))) failures.push('Vitest config missing');
+for (const key of ['test:api', 'test:web', 'test:all', 'test:api:p625', 'check:test-env']) if (!rootPkg.scripts?.[key]) failures.push(`root script missing: ${key}`);
+if (!fs.existsSync(path.join(root, 'tests/fixtures/factories/identity.ts'))) failures.push('identity fixture factories missing');
+if (!fs.existsSync(path.join(root, 'apps/api/test/p625HttpIntegration.test.ts'))) failures.push('HTTP integration contract test missing');
+if (failures.length) { console.error('P625 TEST ENVIRONMENT CHECK FAILED'); failures.forEach(x => console.error(`- ${x}`)); process.exit(1); }
+console.log(`P625 test environment checks passed (version ${rootPkg.version}; lockfile/workspaces/configs/fixtures/API contract present).`);

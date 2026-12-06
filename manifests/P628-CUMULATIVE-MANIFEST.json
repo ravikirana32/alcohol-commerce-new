@@ -1,0 +1,34 @@
+{
+  "phase": "P628",
+  "version": "0.628.0-dev",
+  "baseline": "P513-P627 cumulative 0.627.0-dev",
+  "phase_name": "Retail Admin and Retail POS",
+  "migration": "apps/api/src/db/291_p628_retail_shift_binding.sql",
+  "added": [
+    "apps/api/src/db/291_p628_retail_shift_binding.sql",
+    "apps/api/test/p628RetailShiftBoundary.test.ts",
+    "scripts/verify-p628-retail-pos.mjs",
+    "docs/P628-IMPLEMENTATION.md",
+    "docs/P628-TEST-PLAN.md",
+    "docs/P628-STATUS.md",
+    "docs/P628-DELIVERY-REPORT.md"
+  ],
+  "safety": {
+    "live_payment_capture_enabled": false,
+    "offline_financial_posting_enabled": false,
+    "consumer_experience_legal_gate_unchanged": true,
+    "production_approved": false,
+    "p585_release_gates": "NOT_RUN"
+  },
+  "verification": {
+    "p628_static": "10/10",
+    "p600_p628_verifier_scripts": "32 scripts passed",
+    "typescript_syntax": "321 files, 0 diagnostics",
+    "sql_migration_static": "291 ordered migrations passed",
+    "vitest_runtime": "NOT_RUN - dependencies unavailable",
+    "postgresql_runtime": "NOT_RUN",
+    "playwright_browser": "NOT_RUN",
+    "semantic_typecheck": "NOT_RUN",
+    "production_build": "NOT_RUN"
+  }
+}

@@ -1,0 +1,12 @@
+PASS manual journal requires organisation-scoped idempotency key and payload fingerprint
+PASS manual journals use exact minor units and reject non-postable accounts
+PASS GL journal register, detail and account activity endpoints are tenant scoped
+PASS database enforces journal line count, balance and postable account state at posting
+PASS accounting periods cannot overlap within an organisation
+PASS period close checks create pending request and never close automatically
+PASS period close approval requires independent reviewer, fresh close evidence and no journal drift
+PASS period close requests and events are auditable and immutable
+PASS period-close UI clearly separates checks from independent approval
+PASS policy tests cover balanced journals, independent reviewer, stale evidence and overlapping periods
+PASS API authentication boundary and browser close-approval tests are authored
+P634 verification: 11/11 passed

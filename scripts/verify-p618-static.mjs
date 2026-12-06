@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const route=fs.readFileSync('apps/api/src/routes/financeAutomation.ts','utf8');
+const service=fs.readFileSync('apps/api/src/services/reconciliationFindingComparator.mjs','utf8');
+const matrix=JSON.parse(fs.readFileSync('docs/P618-CRITERIA-COMPATIBILITY-MATRIX.json','utf8'));
+assert.match(route,/p618CompareFindings\(d\.phaseCode,sf,cf,source\.criteria_version,candidate\.criteria_version\)/);
+assert.ok((route.match(/p618CompareFindings\(d\.phaseCode,sf,cf,source\.criteria_version,candidate\.criteria_version\)/g)||[]).length>=2);
+assert.match(service,/approvedCrossVersionPairs:\[\]/);
+assert.equal(Object.keys(matrix.phases).length,6);
+assert.equal(matrix.approvalStatus,'NOT_FINANCE_APPROVED');
+console.log('P618 static integration checks 5/5 passed');

@@ -1,0 +1,242 @@
+{
+  "phase": "P635",
+  "version": "0.635.0-dev",
+  "baseline": "P513-P634 cumulative v0.634.0-dev",
+  "migration": "apps/api/src/db/297_p635_tax_invoice_regulatory_evidence.sql",
+  "added_files": [
+    {
+      "path": "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+      "size_bytes": 56225,
+      "sha256": "d723bf6bee93603111733a07b987e8f7be7efad1acb053379f89cd22e09d4b88",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "CURRENT-PHASE.md",
+      "size_bytes": 728,
+      "sha256": "61671705ddcb096501188b52e3c94fd5c8bd0d38903279aa9988c922fa7d8b70",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "FUTURE-FIX-ROADMAP.md",
+      "size_bytes": 32949,
+      "sha256": "491a6b63fd4b99a9831bc0b780915fb3150aeec00f4c918ad2a75cbdef94569e",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "GAP-REGISTER.md",
+      "size_bytes": 90078,
+      "sha256": "e6249eca7e32e48aa6424c2ba2e53c6261a63415f2de98700d41abd4648519cc",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "P635-DELIVERY-REPORT.md",
+      "size_bytes": 2683,
+      "sha256": "468a83a6ed4d27bd92145f5cf13179ccbdcc2357dddad67b7e91434f847dddce",
+      "change": "ADDED"
+    },
+    {
+      "path": "P635-STATUS.md",
+      "size_bytes": 2258,
+      "sha256": "8071f152ee40a34505dd7fb992a480ac9b7f688fb267dc9cdbc7b91080b76237",
+      "change": "ADDED"
+    },
+    {
+      "path": "RUNBOOK.md",
+      "size_bytes": 13669,
+      "sha256": "8d1bd269d3cea0b37df1bd712db128e122f994e44dbcf82383e836388e7ecc85",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 12,
+      "sha256": "d4dc914f7baa6eb2df227b8a6e73a5f78d68bb162c82220afadedc191bc22015",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/package.json",
+      "size_bytes": 2899,
+      "sha256": "39c5d63de0d4d2952619bd33707c9e7bacda2f6da7d8d4082df1eadcae40c0dd",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/app.ts",
+      "size_bytes": 7668,
+      "sha256": "e304b8dd5b6a648b795fc9bf73e179cb75d0532f592f2e94641854b391f73410",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/api/src/db/297_p635_tax_invoice_regulatory_evidence.sql",
+      "size_bytes": 4989,
+      "sha256": "29526da247badaf52589907e03aa61d9b7c12e3631a6f333076c7254f87b11e1",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/routes/taxInvoiceEvidence.ts",
+      "size_bytes": 6361,
+      "sha256": "38ce454f670d7da17c023693da71cd657e77ca75f192567eee5fa03c99812ad7",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/taxInvoiceEvidencePolicy.test.ts",
+      "size_bytes": 1135,
+      "sha256": "bc9791147752e6b25d19efc0234b50b26aae5c0210c1ba8d3b24fc165b3efc15",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/src/services/taxInvoiceEvidencePolicy.ts",
+      "size_bytes": 1445,
+      "sha256": "d1b4efe0bbbc8bde16719388508cbee2891d93f8018fd6294342f64965fbb5f8",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/api/test/p635TaxInvoiceEvidenceRouteBoundary.test.ts",
+      "size_bytes": 1346,
+      "sha256": "4339ef1f87be5b1458bca6b9156a866c059a878eb1c2abd54b41ccc013b03864",
+      "change": "ADDED"
+    },
+    {
+      "path": "apps/web/package.json",
+      "size_bytes": 907,
+      "sha256": "3afc80678c21f582d2a4a570ce46a53cc4535ea28dc4a18c999f9746d1e542fc",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/actionPermissions.ts",
+      "size_bytes": 2887,
+      "sha256": "8b766f551a6d1ff282f364b1b458054c1a6e542261a73962245ee28cab4d9915",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/components/TaxPricingWorkspace.tsx",
+      "size_bytes": 20812,
+      "sha256": "c1756c2aa0b5e320bc3f5e6848e11f2ee945742291c0091f911e7a556a4a646d",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "apps/web/src/config/version.ts",
+      "size_bytes": 106,
+      "sha256": "d2f000aa52f81998aefed4a001a93882280ceaf8ecd1e32dde425cfdcd35e6e8",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/CURRENT-PHASE.md",
+      "size_bytes": 728,
+      "sha256": "61671705ddcb096501188b52e3c94fd5c8bd0d38903279aa9988c922fa7d8b70",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/P635-DELIVERY-REPORT.md",
+      "size_bytes": 2258,
+      "sha256": "8071f152ee40a34505dd7fb992a480ac9b7f688fb267dc9cdbc7b91080b76237",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P635-IMPLEMENTATION.md",
+      "size_bytes": 1474,
+      "sha256": "064771501cfdb0bf13516348597b40f109123042a39b6eba1841b810183208e0",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P635-STATUS.md",
+      "size_bytes": 2258,
+      "sha256": "8071f152ee40a34505dd7fb992a480ac9b7f688fb267dc9cdbc7b91080b76237",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/P635-TEST-PLAN.md",
+      "size_bytes": 1236,
+      "sha256": "e67351dd9fcf14b85d85164f188c481a81edaf687e730f0f38e038f946c9be16",
+      "change": "ADDED"
+    },
+    {
+      "path": "manifests/P635-CHANGE-MANIFEST.json",
+      "size_bytes": 7886,
+      "sha256": "718dd216327742365a369db528e66920541643d324500400d89261b6acaa1e4d",
+      "change": "ADDED"
+    },
+    {
+      "path": "manifests/P635-CUMULATIVE-MANIFEST.json",
+      "size_bytes": 407774,
+      "sha256": "0003180ea6e95cbdf589fc03154fef3bd453ec43aad1b2555bb2eabeb8fea04b",
+      "change": "ADDED"
+    },
+    {
+      "path": "package-lock.json",
+      "size_bytes": 190498,
+      "sha256": "999283e06e8993673467edcb02f2ac632ad4b39bd181d397fd019a8e402d6c58",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "package.json",
+      "size_bytes": 18172,
+      "sha256": "47b8d9eeed3b8b7d6430952b35423d213fc82d5f1579dbd791d90fd3408a921f",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "reports/P635-MIGRATION-STATIC.txt",
+      "size_bytes": 191,
+      "sha256": "c25e420b195f3533c3fa4b81ce408b1d86ad2bae768af6d4ef28df99b1fb141c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-REGRESSION-VERIFICATION.txt",
+      "size_bytes": 1876,
+      "sha256": "dfea95eed60ab1a190ce4ab44e4c1e3ef17284acdbf994321a039e360644990d",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-RELEASE-GATE-POLICY.txt",
+      "size_bytes": 39,
+      "sha256": "bb483b83ff77e4352cd89851e1b234d3b3bbf1f25996bbcf762848cfa74bd2a9",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-RUNTIME-ATTEMPTS.txt",
+      "size_bytes": 834,
+      "sha256": "e607f693487e09160ca5716c6505baf878141b7ece2a08801618d77b0b84af01",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-STATIC-VERIFICATION.txt",
+      "size_bytes": 966,
+      "sha256": "bb1a6d6a32a6ba593f91921b8eadf9a3446a90292957a362c3cf0754a37146e0",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-TYPECHECK-ATTEMPT.txt",
+      "size_bytes": 103952,
+      "sha256": "685541577db8457833208c336c011f9d25e6ffd035dbed690a36ed54ed748a5d",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-TYPESCRIPT-SYNTAX.txt",
+      "size_bytes": 58,
+      "sha256": "f63b408299f2393e94595b68a89eda9976bf6d9e913ac8f806aa279ff125f34c",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-VITEST-ATTEMPT.txt",
+      "size_bytes": 535,
+      "sha256": "b45d5d5eff36d4419dec84b9d36c2063900dcabb635ad700077290a8569beaf0",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/P635-WEB-BUILD-ATTEMPT.txt",
+      "size_bytes": 783844,
+      "sha256": "b6aba16fed37c9e15256628880b78db36f14098c6089aa4ef2746463abf85834",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/verify-p635-tax-regulatory.mjs",
+      "size_bytes": 4200,
+      "sha256": "58738afd5b5043da969bc6a65854e9d68233cd85b6c1afd16466bb1d78c70268",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/frontend/p635-tax-invoice-evidence.spec.ts",
+      "size_bytes": 1441,
+      "sha256": "6d87af665c814e48b5e43e4162d878e6a02b2df333196670169d853d315beec8",
+      "change": "ADDED"
+    }
+  ]
+}

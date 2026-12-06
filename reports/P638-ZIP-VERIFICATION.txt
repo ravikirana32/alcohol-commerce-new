@@ -1,0 +1,5 @@
+P638 packaging verification is performed after archive creation.
+The changes-only archive is checked for ZIP integrity, exact entry count and SHA-256 equality for every change-manifest file.
+The cumulative archive is checked for ZIP integrity, exact entry count and SHA-256 equality for every cumulative-manifest file.
+Both archive SHA-256 sidecars are checked against the completed archives.
+The external P638-ZIP-VERIFICATION.txt delivered beside the archives records the computed archive hashes and final results.

@@ -1,0 +1,11 @@
+P634 runtime acceptance attempts
+
+PostgreSQL migration/integration: NOT RUN — `psql` is not installed and no PostgreSQL service/container runtime is available in this execution environment.
+Vitest API tests: attempted with `npm run test:api:p634`; blocked because `vitest` is not installed (exit 127).
+Semantic TypeScript typecheck: attempted with `npm run typecheck`; blocked by missing workspace dependencies/type packages including `@types/node`, `pg`, and `vitest` (exit 2). The reported diagnostics include repository-wide missing dependencies; they are not a clean typecheck result.
+Production build: attempted with `npm run build`; blocked by the same missing TypeScript dependencies/types (exit 2).
+Playwright browser test: attempted with `npm run test:frontend:p634`; blocked because the Node Playwright test runner is not installed (`playwright` CLI reports unknown command `test`, exit 1).
+Provider/bank sandbox certification: NOT RUN; P634 does not activate live provider dispatch.
+Finance/accountant UAT: NOT RUN; requires business-owner review and real data fixtures.
+
+Static TypeScript transpilation and source verifiers are recorded separately and do not replace runtime acceptance.

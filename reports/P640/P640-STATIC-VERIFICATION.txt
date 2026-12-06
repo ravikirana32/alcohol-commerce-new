@@ -1,0 +1,19 @@
+PASS migration 301 adds conflict evidence and device cursors
+PASS conflict evidence retains incoming and existing identity
+PASS sync batch replay binds organisation, outlet, device and payload
+PASS sequence checkpoint calculates contiguous and observed values
+PASS conflicts are persisted rather than only returned in memory
+PASS batch endpoint exposes cursors and open conflicts
+PASS offline queue uses versioned IndexedDB with atomic sequence metadata
+PASS offline queue claims bounded batches and recovers expired leases
+PASS queue acknowledgement states preserve conflicts and review required
+PASS queue health reports oldest pending and no financial posting
+PASS policy detects gaps and refuses automatic conflict resolution
+PASS health workspace shows batches, gaps and conflicts
+PASS health workspace is mounted in reconciliation workspace
+PASS API route boundary test source exists
+PASS Express HTTP integration source covers unauthenticated intake/list/enrolment
+PASS sequence/replay policy tests cover gaps and tenant binding
+PASS browser E2E source covers sync gap and conflict visibility
+PASS P640 gaps retained
+P640 static verification: 18/18 passed

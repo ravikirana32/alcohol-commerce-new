@@ -9,6 +9,7 @@ import { validatePegQuarantineDecision } from '../services/pegQuarantineDisposit
 import { appendStockMovementOnce } from '../services/stockMovementIdempotency.js';
 import { restoreInventoryBatchFefo } from '../services/inventoryBatchFefo.js';
 import { addInventoryCostLayer } from '../services/inventoryCosting.js';
+import { canTransitionChargeback, evaluateBankSettlementMatch, requiresChargebackEvidence } from '../services/p600ReconciliationPolicy.js';
 
 export const settlementsRouter = Router();
 settlementsRouter.use(authenticate, requireOrgScope);
@@ -47,23 +48,56 @@ settlementsRouter.get('/finance/bank-statement-lines',requirePermission('finance
  res.json({data:r.rows});
 });
 settlementsRouter.post('/finance/bank-statement-lines/:lineId/match',requirePermission('payments:operate'),async(req,res)=>{
+ const parsed=z.object({settlementBatchId:uuid,reason:z.string().trim().min(3).max(500).optional()}).safeParse(req.body);
+ if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:parsed.error.flatten()}});
  const c=await pool.connect();try{await c.query('BEGIN');
   const line=await c.query('SELECT * FROM p577_bank_statement_lines WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.lineId,req.auth!.organisationId]);
   if(!line.rowCount){await c.query('ROLLBACK');return res.status(404).json({error:{code:'BANK_LINE_NOT_FOUND'}});}
-  if(line.rows[0].status!=='UNMATCHED'){await c.query('ROLLBACK');return res.status(409).json({error:{code:'BANK_LINE_ALREADY_MATCHED'}});}
+  if(!['UNMATCHED','VARIANCE'].includes(line.rows[0].status)){await c.query('ROLLBACK');return res.status(409).json({error:{code:'BANK_LINE_NOT_MATCHABLE',currentStatus:line.rows[0].status}});}
   const batch=await c.query(`SELECT * FROM p535_settlement_batches WHERE id=$1 AND organisation_id=$2 AND outlet_id=$3 FOR UPDATE`,
-   [req.body.settlementBatchId,req.auth!.organisationId,line.rows[0].outlet_id]);
+   [parsed.data.settlementBatchId,req.auth!.organisationId,line.rows[0].outlet_id]);
   if(!batch.rowCount){await c.query('ROLLBACK');return res.status(404).json({error:{code:'SETTLEMENT_BATCH_NOT_FOUND'}});}
-  const diff=Math.abs(Number(line.rows[0].amount)-Number(batch.rows[0].net_amount));
-  const currencyMatch=line.rows[0].currency===batch.rows[0].currency;
-  const status=diff<0.02&&currencyMatch?'MATCHED':'VARIANCE';
-  const updated=await c.query(`UPDATE p577_bank_statement_lines SET matched_settlement_batch_id=$1,status=$2 WHERE id=$3 AND organisation_id=$4 RETURNING *`,
-   [batch.rows[0].id,status,line.rows[0].id,req.auth!.organisationId]);
-  if(status==='MATCHED') await c.query(`UPDATE p535_settlement_batches SET status='BANK_CONFIRMED' WHERE id=$1 AND organisation_id=$2 AND status IN ('IMPORTED','MATCHED','PARTIAL','EXCEPTION')`,
-   [batch.rows[0].id,req.auth!.organisationId]);
-  await c.query('COMMIT');return res.json({data:updated.rows[0],amountVariance:diff,currencyMatch});
+  if(batch.rows[0].status!=='MATCHED'){await c.query('ROLLBACK');return res.status(409).json({error:{code:'SETTLEMENT_NOT_READY_FOR_BANK_MATCH',currentStatus:batch.rows[0].status}});}
+  const linked=await c.query(`SELECT id FROM p577_bank_statement_lines WHERE matched_settlement_batch_id=$1 AND id<>$2 FOR UPDATE`,
+   [batch.rows[0].id,line.rows[0].id]);
+  if(linked.rowCount){await c.query('ROLLBACK');return res.status(409).json({error:{code:'SETTLEMENT_ALREADY_BANK_MATCHED'}});}
+  const decision=evaluateBankSettlementMatch({
+   bankAmount:Number(line.rows[0].amount),settlementNetAmount:Number(batch.rows[0].net_amount),
+   bankCurrency:String(line.rows[0].currency),settlementCurrency:String(batch.rows[0].currency)
+  });
+  const result=decision.matched?'MATCHED':'VARIANCE';
+  const reason=decision.matched?null:(parsed.data.reason??(!decision.currencyMatch?'Bank and settlement currencies differ':'Bank amount does not exactly equal settlement net amount'));
+  await c.query(`INSERT INTO p600_bank_reconciliation_attempts
+   (organisation_id,outlet_id,bank_statement_line_id,settlement_batch_id,bank_amount,settlement_net_amount,bank_currency,settlement_currency,variance_amount,result,reason,attempted_by)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+   [req.auth!.organisationId,line.rows[0].outlet_id,line.rows[0].id,batch.rows[0].id,line.rows[0].amount,batch.rows[0].net_amount,
+    line.rows[0].currency,batch.rows[0].currency,decision.varianceAmount,result,reason,req.auth!.userId]);
+  const updated=await c.query(`UPDATE p577_bank_statement_lines
+    SET matched_settlement_batch_id=$1,status=$2,variance_amount=$3,variance_reason=$4,
+        matched_by=$5,matched_at=CASE WHEN $2='MATCHED' THEN NOW() ELSE NULL END
+    WHERE id=$6 AND organisation_id=$7 RETURNING *`,
+   [decision.matched?batch.rows[0].id:null,result,decision.varianceAmount||null,reason,decision.matched?req.auth!.userId:null,line.rows[0].id,req.auth!.organisationId]);
+  if(decision.matched){
+   await c.query(`UPDATE p535_settlement_batches SET status='BANK_CONFIRMED' WHERE id=$1 AND organisation_id=$2 AND status='MATCHED'`,
+    [batch.rows[0].id,req.auth!.organisationId]);
+  }
+  await c.query(`INSERT INTO audit_events(organisation_id,outlet_id,actor_user_id,event_type,entity_type,entity_id,reason,metadata)
+   VALUES($1,$2,$3,'BANK_SETTLEMENT_MATCH_ATTEMPT','BANK_STATEMENT_LINE',$4,$5,$6)`,
+   [req.auth!.organisationId,line.rows[0].outlet_id,req.auth!.userId,line.rows[0].id,reason??'Exact bank settlement match',
+    {settlementBatchId:batch.rows[0].id,result,varianceAmount:decision.varianceAmount,currencyMatch:decision.currencyMatch}]);
+  await c.query('COMMIT');
+  return res.status(decision.matched?200:409).json({data:updated.rows[0],result,varianceAmount:decision.varianceAmount,currencyMatch:decision.currencyMatch});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
+
+settlementsRouter.get('/finance/bank-statement-lines/:lineId/match-attempts',requirePermission('finance:view'),async(req,res)=>{
+ const line=await pool.query(`SELECT id FROM p577_bank_statement_lines WHERE id=$1 AND organisation_id=$2`,[req.params.lineId,req.auth!.organisationId]);
+ if(!line.rowCount)return res.status(404).json({error:{code:'BANK_LINE_NOT_FOUND'}});
+ const attempts=await pool.query(`SELECT * FROM p600_bank_reconciliation_attempts WHERE bank_statement_line_id=$1 AND organisation_id=$2 ORDER BY attempted_at DESC`,
+  [req.params.lineId,req.auth!.organisationId]);
+ return res.json({data:attempts.rows});
+});
+
 settlementsRouter.post('/finance/chargebacks',requirePermission('payments:operate'),async(req,res)=>{
  const parsed=z.object({outletId:uuid,tenderAllocationId:uuid.optional(),providerCaseId:z.string().trim().min(2).max(160),amount:z.number().positive(),reason:z.string().trim().min(3).max(1000),evidenceReference:z.string().max(500).optional(),dueAt:z.string().datetime().optional()}).safeParse(req.body);
  if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:parsed.error.flatten()}});
@@ -73,22 +107,47 @@ settlementsRouter.post('/finance/chargebacks',requirePermission('payments:operat
   const tender=await pool.query('SELECT id FROM p535_tender_allocations WHERE id=$1 AND organisation_id=$2 AND outlet_id=$3',[parsed.data.tenderAllocationId,req.auth!.organisationId,parsed.data.outletId]);
   if(!tender.rowCount)return res.status(404).json({error:{code:'TENDER_ALLOCATION_NOT_FOUND'}});
  }
- const r=await pool.query(`INSERT INTO p577_chargeback_cases(organisation_id,outlet_id,tender_allocation_id,provider_case_id,amount,reason,evidence_reference,due_at)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,[req.auth!.organisationId,parsed.data.outletId,parsed.data.tenderAllocationId??null,parsed.data.providerCaseId,parsed.data.amount,parsed.data.reason,parsed.data.evidenceReference??null,parsed.data.dueAt??null]);
- res.status(201).json({data:r.rows[0]});
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const r=await c.query(`INSERT INTO p577_chargeback_cases(organisation_id,outlet_id,tender_allocation_id,provider_case_id,amount,reason,evidence_reference,due_at)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+   [req.auth!.organisationId,parsed.data.outletId,parsed.data.tenderAllocationId??null,parsed.data.providerCaseId,parsed.data.amount,parsed.data.reason,parsed.data.evidenceReference??null,parsed.data.dueAt??null]);
+  await c.query(`INSERT INTO p600_chargeback_events(organisation_id,chargeback_case_id,from_status,to_status,evidence_reference,actor_id,reason)
+   VALUES($1,$2,NULL,'OPEN',$3,$4,$5)`,
+   [req.auth!.organisationId,r.rows[0].id,parsed.data.evidenceReference??null,req.auth!.userId,parsed.data.reason]);
+  await c.query('COMMIT');return res.status(201).json({data:r.rows[0]});
+ }catch(e:any){await c.query('ROLLBACK');if(e.code==='23505')return res.status(409).json({error:{code:'CHARGEBACK_ALREADY_IMPORTED'}});throw e;}finally{c.release();}
 });
 settlementsRouter.get('/finance/chargebacks',requirePermission('finance:view'),async(req,res)=>{
  const r=await pool.query('SELECT * FROM p577_chargeback_cases WHERE organisation_id=$1 ORDER BY created_at DESC LIMIT 500',[req.auth!.organisationId]);
  res.json({data:r.rows});
 });
+settlementsRouter.get('/finance/chargebacks/:caseId/events',requirePermission('finance:view'),async(req,res)=>{
+ const found=await pool.query('SELECT id FROM p577_chargeback_cases WHERE id=$1 AND organisation_id=$2',[req.params.caseId,req.auth!.organisationId]);
+ if(!found.rowCount)return res.status(404).json({error:{code:'CHARGEBACK_NOT_FOUND'}});
+ const events=await pool.query(`SELECT * FROM p600_chargeback_events WHERE chargeback_case_id=$1 AND organisation_id=$2 ORDER BY created_at,id`,
+  [req.params.caseId,req.auth!.organisationId]);
+ return res.json({data:events.rows});
+});
 settlementsRouter.post('/finance/chargebacks/:caseId/status',requirePermission('payments:operate'),async(req,res)=>{
- const parsed=z.object({status:z.enum(['EVIDENCE_SUBMITTED','WON','LOST','CLOSED']),evidenceReference:z.string().max(500).optional()}).safeParse(req.body);
+ const parsed=z.object({status:z.enum(['EVIDENCE_SUBMITTED','WON','LOST','CLOSED']),evidenceReference:z.string().trim().min(3).max(500).optional(),reason:z.string().trim().min(3).max(1000)}).safeParse(req.body);
  if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:parsed.error.flatten()}});
- const r=await pool.query(`UPDATE p577_chargeback_cases SET status=$1,evidence_reference=COALESCE($2,evidence_reference),resolved_at=CASE WHEN $1 IN ('WON','LOST','CLOSED') THEN NOW() ELSE NULL END
- WHERE id=$3 AND organisation_id=$4 AND status IN ('OPEN','EVIDENCE_SUBMITTED') RETURNING *`,
- [parsed.data.status,parsed.data.evidenceReference??null,req.params.caseId,req.auth!.organisationId]);
- if(!r.rowCount)return res.status(409).json({error:{code:'CHARGEBACK_NOT_TRANSITIONABLE'}});
- res.json({data:r.rows[0]});
+ if(requiresChargebackEvidence(parsed.data.status)&&!parsed.data.evidenceReference)return res.status(400).json({error:{code:'CHARGEBACK_EVIDENCE_REQUIRED'}});
+ const c=await pool.connect();try{await c.query('BEGIN');
+  const current=await c.query(`SELECT * FROM p577_chargeback_cases WHERE id=$1 AND organisation_id=$2 FOR UPDATE`,[req.params.caseId,req.auth!.organisationId]);
+  if(!current.rowCount){await c.query('ROLLBACK');return res.status(404).json({error:{code:'CHARGEBACK_NOT_FOUND'}});}
+  if(!canTransitionChargeback(current.rows[0].status,parsed.data.status)){
+   await c.query('ROLLBACK');return res.status(409).json({error:{code:'CHARGEBACK_INVALID_TRANSITION',from:current.rows[0].status,to:parsed.data.status}});
+  }
+  const updated=await c.query(`UPDATE p577_chargeback_cases SET status=$1,
+    evidence_reference=COALESCE($2,evidence_reference),
+    resolved_at=CASE WHEN $1 IN ('WON','LOST','CLOSED') THEN NOW() ELSE NULL END
+    WHERE id=$3 AND organisation_id=$4 RETURNING *`,
+   [parsed.data.status,parsed.data.evidenceReference??null,req.params.caseId,req.auth!.organisationId]);
+  await c.query(`INSERT INTO p600_chargeback_events(organisation_id,chargeback_case_id,from_status,to_status,evidence_reference,actor_id,reason)
+   VALUES($1,$2,$3,$4,$5,$6,$7)`,
+   [req.auth!.organisationId,req.params.caseId,current.rows[0].status,parsed.data.status,parsed.data.evidenceReference??null,req.auth!.userId,parsed.data.reason]);
+  await c.query('COMMIT');return res.json({data:updated.rows[0]});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
 
 settlementsRouter.post('/retail/sales/:saleId/refunds', requirePermission('retail:refund'), async (req,res) => {

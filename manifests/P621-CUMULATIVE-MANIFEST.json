@@ -1,0 +1,50 @@
+{
+  "phase": "P621",
+  "version": "0.621.0-dev",
+  "baseline": "P513-P620 cumulative",
+  "summary": "Added bounded tenant-scoped pagination and Finance workspace page controls for reconciliation comparison evidence.",
+  "databaseMigration": null,
+  "apiEndpointsChanged": [
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/comparison-evidence",
+      "permission": "finance:view",
+      "query": {
+        "limit": "1..100; default 25",
+        "offset": "0..1000000; default 0"
+      },
+      "response": "Existing data array plus meta {limit, offset, total, hasMore}"
+    }
+  ],
+  "security": "Page and count queries use authenticated organisation ID; validated pagination values are parameterized. No write endpoint added.",
+  "filesChanged": [
+    "apps/api/src/routes/financeAutomation.ts",
+    "apps/web/src/components/PeriodCloseWorkspace.tsx",
+    "scripts/verify-p620-evidence-review-workspace.mjs",
+    "scripts/verify-p621-evidence-pagination.mjs",
+    "docs/P621-IMPLEMENTATION.md",
+    "docs/P621-TEST-PLAN.md",
+    "docs/P621-STATUS.md",
+    "CURRENT-PHASE.md",
+    "docs/CURRENT-PHASE.md",
+    "GAP-REGISTER.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "package.json",
+    "package-lock.json",
+    "VERSION"
+  ],
+  "verification": {
+    "verifyP621": "12/12 passed",
+    "verifyP620Regression": "10/10 passed",
+    "verifyP619ReplayIntegrity": "12/12 passed",
+    "verifyP619Static": "11/11 passed",
+    "typescriptSyntax": "314 files, 0 diagnostics",
+    "migrationStatic": "289 ordered SQL files passed",
+    "postgresRuntime": "NOT RUN",
+    "apiTenantTests": "NOT RUN",
+    "browserE2E": "NOT RUN",
+    "semanticTypecheckAndBuild": "NOT RUN; dependencies not installed",
+    "financeUAT": "NOT RUN"
+  },
+  "productionStatus": "NO-GO"
+}

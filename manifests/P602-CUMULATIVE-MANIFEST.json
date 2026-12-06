@@ -1,0 +1,10 @@
+{
+  "phase": "P602",
+  "version": "0.602.0-dev",
+  "title": "Source-to-Journal Reconciliation Evidence",
+  "migration": "apps/api/src/db/276_p602_source_journal_reconciliation.sql",
+  "status": "IMPLEMENTED_SOURCE_RUNTIME_PENDING",
+  "root_documents": ["GAP-REGISTER.md", "FUTURE-FIX-ROADMAP.md"],
+  "safety": {"live_payment_capture": false, "outbound_provider_dispatch": false, "offline_alcohol_financial_posting": false},
+  "validation": {"static_verifier": "npm run verify:p602", "postgresql_runtime": "NOT_RUN", "vitest": "NOT_RUN", "playwright": "NOT_RUN"}
+}

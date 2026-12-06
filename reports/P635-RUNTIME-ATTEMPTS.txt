@@ -1,0 +1,9 @@
+P635 runtime acceptance status
+
+- Vitest API/policy tests attempted; unavailable: `vitest: not found` (exit 127).
+- API semantic typecheck attempted; blocked by missing dependencies/type packages including @types/node, pg, and vitest.
+- Web build attempted; blocked by missing React/React DOM/Vite/JSX type dependencies.
+- Playwright command was attempted through npx but did not complete before the environment timeout; no browser test result is claimed.
+- PostgreSQL migration/integration tests not run: PostgreSQL runtime/client not available in this environment.
+- Tax/excise legal and accountant acceptance not run; must be completed by qualified local reviewers for each jurisdiction.
+- Static TypeScript syntax transpilation, migration static checks and source verifiers are recorded separately and are not runtime acceptance.

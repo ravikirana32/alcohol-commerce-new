@@ -41,6 +41,22 @@ for attempt in $(seq 1 60); do
     echo "API: http://localhost:${API_PORT_VALUE}"
     echo "API readiness: http://localhost:${API_PORT_VALUE}/api/health/ready"
     echo "\nNext: review docs/DOCKER-QUICKSTART.md for first-time bootstrap and manual setup."
+    DEMO_SEED_ON_START_VALUE="$(sed -n 's/^DEMO_SEED_ON_START=//p' .env | tail -1 | tr -d '\"\047 ')"; DEMO_SEED_ON_START_VALUE="${DEMO_SEED_ON_START_VALUE:-false}"
+    if [[ "$DEMO_SEED_ON_START_VALUE" == "true" ]]; then
+      DEMO_PASSWORD_VALUE="$(sed -n 's/^DEMO_SEED_PASSWORD=//p' .env | tail -1 | sed -e 's/^\"//' -e 's/\"$//' -e "s/^'//" -e "s/'$//")"
+      if [[ -z "$DEMO_PASSWORD_VALUE" ]]; then
+        command -v openssl >/dev/null 2>&1 || { echo "openssl is required to generate the local demo password." >&2; exit 1; }
+        DEMO_PASSWORD_VALUE="$(openssl rand -hex 24)"
+        printf '\nDEMO_SEED_PASSWORD=%s\n' "$DEMO_PASSWORD_VALUE" >> .env
+        chmod 600 .env 2>/dev/null || true
+      fi
+      echo "\nDEMO_SEED_ON_START=true: creating/resetting the local demo dataset..."
+      docker compose exec -T -e DEMO_SEED_ENABLED=true -e DEMO_SEED_PASSWORD="$DEMO_PASSWORD_VALUE" api npm run db:seed:demo --workspace @acp/api
+      "$ROOT/scripts/write-demo-credentials.sh" "$DEMO_PASSWORD_VALUE"
+      unset DEMO_PASSWORD_VALUE
+    else
+      echo "\nDemo dataset seeding is OFF. Run ./scripts/demo-data.sh seed when you want demo data."
+    fi
     exit 0
   fi
   sleep 3

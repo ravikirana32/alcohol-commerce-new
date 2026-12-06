@@ -1,0 +1,1 @@
+PASS bash -n scripts/start.sh scripts/demo-data.sh scripts/write-demo-credentials.sh

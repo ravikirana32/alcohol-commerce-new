@@ -22,6 +22,7 @@ export const actionPermissions = {
   'compliance.read': ['excise:read', 'licence:read'],
   'compliance.manage': ['excise:manage-rules', 'licence:manage'],
   'tax.read': ['tax:read'],
+  'tax.invoice-evidence': ['tax:invoice-evidence:create'],
   'tax.manage': ['tax:manage-rules', 'tax:manage-prices', 'tax:manage-products'],
   'devices.manage': ['device:manage'],
   'offline.review': ['offline:review', 'offline:manage'],
@@ -43,6 +44,7 @@ export const actionPermissions = {
   'offline.recovery.manage': ['offline:recovery-manage'],
   'offline.recovery.compensate': ['offline:recovery-compensate'],
   'trade.manage': ['trade:manage'],
+  'crm.manage': ['crm:manage'],
   'reports.export': ['reports:read', 'analytics:read'],
   'integrations.manage': ['integration:manage'],
 } as const;

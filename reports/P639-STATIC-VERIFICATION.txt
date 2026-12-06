@@ -1,0 +1,23 @@
+PASS migration 300 adds CRM, loyalty, privacy and customer-sale links
+PASS consent and loyalty evidence are append-only
+PASS customer router mounted before legacy ecosystem routes
+PASS CRM APIs require auth, org scope and fine-grained permissions
+PASS customer reads and updates are organisation scoped
+PASS consent history is append-only and purpose-specific
+PASS sale reward requires completed sale and attached customer
+PASS loyalty earn and redeem use transaction and idempotency
+PASS refund reversal requires confirmed refunded or voided sale
+PASS loyalty event mutation blocked by trigger
+PASS privacy requests are captured without automatic erasure
+PASS segments are organisation scoped and marketing consent filtered
+PASS consumer discovery is feature-flagged off by default
+PASS consumer discovery requires jurisdiction approvals and exposes no transaction capability
+PASS consumer listings require platform legal review
+PASS dedicated CRM UI is mounted in navigation
+PASS UI exposes customer, consent and privacy request workflows
+PASS policy tests cover latest consent, discovery gate and redemption bounds
+PASS HTTP boundary test source covers unauthenticated CRM and privacy operations
+PASS browser E2E source covers customer creation, consent withdrawal and privacy request
+PASS P639 gaps retained
+PASS feature matrix includes P639 CRM/loyalty/consumer rows
+P639 static verification: 22/22 passed

@@ -1,0 +1,35 @@
+{
+  "phase": "P614",
+  "version": "0.614.0-dev",
+  "title": "Reconciliation finding identity and conservative cross-run comparison",
+  "baseline": "P613",
+  "database_migration": "apps/api/src/db/287_p614_reconciliation_comparison_evidence.sql",
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/compare",
+      "permission": "finance:view"
+    }
+  ],
+  "features": [
+    "source-specific stable identity profiles for P603-P608",
+    "explicit PRESENT_IN_NEW_RUN / NOT_PRESENT_IN_NEW_RUN / AMBIGUOUS / NON_COMPARABLE outcomes",
+    "newer candidate run and organisation-scoped lookup",
+    "no array-index or fuzzy identity fallback",
+    "append-only comparison evidence schema",
+    "comparison is informational and does not resolve findings or mutate financial records"
+  ],
+  "verification": {
+    "p614Static": "10/10 PASS",
+    "typescriptSyntax": "314 files, 0 diagnostics (syntax transpilation only)",
+    "migrationStatic": "287 ordered SQL files PASS",
+    "p613Regression": "13/13 PASS",
+    "postgresRuntime": "NOT_RUN",
+    "productionBuild": "NOT_RUN",
+    "browserUAT": "NOT_RUN",
+    "p612Regression": "12/12 PASS",
+    "p611Regression": "12/12 PASS",
+    "p610Regression": "12/12 PASS"
+  },
+  "productionDecision": "NO_GO"
+}

@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest';
+import { assertNonOverlappingPeriods, evaluatePeriodCloseApproval, validateP634Journal } from './p634AccountingPolicy.js';
+describe('P634 accounting policy', () => {
+ it('accepts exactly balanced minor-unit journals', () => expect(validateP634Journal([{accountId:'a',debitMinor:1250,creditMinor:0},{accountId:'b',debitMinor:0,creditMinor:1250}]).balanced).toBe(true));
+ it('rejects fractional minor units and unbalanced journals', () => { expect(() => validateP634Journal([{accountId:'a',debitMinor:1.2,creditMinor:0},{accountId:'b',debitMinor:0,creditMinor:1}])).toThrow(); expect(() => validateP634Journal([{accountId:'a',debitMinor:101,creditMinor:0},{accountId:'b',debitMinor:0,creditMinor:100}])).toThrow(); });
+ it('requires an independent reviewer and fresh evidence', () => { const base={requestorId:'u1',reviewerId:'u2',periodStatus:'OPEN',latestCheckStatus:'PASS',currentEvidenceHash:'abc',requestedEvidenceHash:'abc',pendingExceptions:0}; expect(evaluatePeriodCloseApproval(base).approved).toBe(true); expect(evaluatePeriodCloseApproval({...base,reviewerId:'u1'}).blockers).toContain('INDEPENDENT_REVIEWER_REQUIRED'); expect(evaluatePeriodCloseApproval({...base,currentEvidenceHash:'new'}).blockers).toContain('CLOSE_EVIDENCE_STALE'); });
+ it('rejects overlapping accounting periods', () => { expect(() => assertNonOverlappingPeriods([{startsOn:'2026-01-01',endsOn:'2026-01-31'}],{startsOn:'2026-01-31',endsOn:'2026-02-28'})).toThrow(); expect(assertNonOverlappingPeriods([{startsOn:'2026-01-01',endsOn:'2026-01-31'}],{startsOn:'2026-02-01',endsOn:'2026-02-28'})).toBe(true); });
+});

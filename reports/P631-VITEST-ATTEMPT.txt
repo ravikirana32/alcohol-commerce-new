@@ -1,0 +1,12 @@
+
+> @acp/api@0.631.0-dev test:p631:inventory
+> vitest run src/services/inventoryLedger.test.ts src/services/inventoryCosting.test.ts
+
+sh: 1: vitest: not found
+npm error Lifecycle script `test:p631:inventory` failed with error:
+npm error code 127
+npm error path /mnt/data/P631-work/apps/api
+npm error workspace @acp/api@0.631.0-dev
+npm error location /mnt/data/P631-work/apps/api
+npm error command failed
+npm error command sh -c vitest run src/services/inventoryLedger.test.ts src/services/inventoryCosting.test.ts

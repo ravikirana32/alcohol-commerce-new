@@ -787,7 +787,8 @@ operationsRouter.post('/outlets/:outletId/prices',requirePermission('catalogue:m
   channel:z.enum(['RETAIL','BAR_BOTTLE','BAR_PACKAGED','BAR_PEG']),
   volumeMl:z.number().int().positive().optional(),
   unitPrice:z.number().nonnegative(),
-  taxRate:z.number().min(0).max(100).default(0)
+  taxRate:z.number().min(0).max(100).default(0),
+  effectiveFrom:z.string().datetime({offset:true}).optional()
  }).superRefine((v,ctx)=>{
   if(v.channel==='BAR_PEG'&&!v.volumeMl)ctx.addIssue({code:'custom',message:'Peg price requires volumeMl',path:['volumeMl']});
   if(v.channel!=='BAR_PEG'&&v.volumeMl)ctx.addIssue({code:'custom',message:'volumeMl is only valid for BAR_PEG',path:['volumeMl']});
@@ -799,14 +800,21 @@ operationsRouter.post('/outlets/:outletId/prices',requirePermission('catalogue:m
   const outlet=await client.query('SELECT id FROM outlets WHERE id=$1 AND organisation_id=$2 FOR UPDATE',[req.params.outletId,orgId(req)]);
   const product=await client.query("SELECT id FROM products WHERE id=$1 AND organisation_id=$2 AND status='ACTIVE'",[d.productId,orgId(req)]);
   if(!outlet.rowCount||!product.rowCount){await client.query('ROLLBACK');return fail(res,'PRICE_TARGET_NOT_FOUND','Outlet or active product not found',404);}
-  await client.query(`UPDATE outlet_product_prices SET effective_until=NOW()
-   WHERE outlet_id=$1 AND product_id=$2 AND channel=$3 AND COALESCE(volume_ml,0)=COALESCE($4,0) AND effective_until IS NULL`,
-   [req.params.outletId,d.productId,d.channel,d.volumeMl??null]);
-  const inserted=await client.query(`INSERT INTO outlet_product_prices(organisation_id,outlet_id,product_id,channel,volume_ml,unit_price,tax_rate,created_by)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-   [orgId(req),req.params.outletId,d.productId,d.channel,d.volumeMl??null,d.unitPrice,d.taxRate,req.auth!.userId]);
+  const effectiveFrom=d.effectiveFrom?new Date(d.effectiveFrom):new Date();
+  if(!Number.isFinite(effectiveFrom.getTime())||effectiveFrom.getTime()<Date.now()-60_000){await client.query('ROLLBACK');return fail(res,'INVALID_EFFECTIVE_DATE','Price effectiveFrom cannot be in the past',400);}
+  const current=await client.query(`SELECT id,effective_from FROM outlet_product_prices
+   WHERE organisation_id=$1 AND outlet_id=$2 AND product_id=$3 AND channel=$4
+     AND COALESCE(volume_ml,0)=COALESCE($5,0) AND effective_until IS NULL FOR UPDATE`,
+   [orgId(req),req.params.outletId,d.productId,d.channel,d.volumeMl??null]);
+  if(current.rowCount&&new Date(current.rows[0].effective_from).getTime()>=effectiveFrom.getTime()){
+   await client.query('ROLLBACK');return fail(res,'PRICE_SCHEDULE_OVERLAP','A price already exists at or after this effective date',409);
+  }
+  if(current.rowCount)await client.query(`UPDATE outlet_product_prices SET effective_until=$1 WHERE id=$2 AND organisation_id=$3`,[effectiveFrom,current.rows[0].id,orgId(req)]);
+  const inserted=await client.query(`INSERT INTO outlet_product_prices(organisation_id,outlet_id,product_id,channel,volume_ml,unit_price,tax_rate,effective_from,created_by)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+   [orgId(req),req.params.outletId,d.productId,d.channel,d.volumeMl??null,d.unitPrice,d.taxRate,effectiveFrom,req.auth!.userId]);
   await client.query('COMMIT');return res.status(201).json({data:inserted.rows[0]});
- }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
+ }catch(e:any){await client.query('ROLLBACK');if(e.code==='23505')return fail(res,'PRICE_SCHEDULE_OVERLAP','Another price schedule was created concurrently',409);throw e;}finally{client.release();}
 });
 operationsRouter.get('/outlets/:outletId/prices',requirePermission('catalogue:read'),async(req,res)=>{
  const channel=String(req.query.channel??'');
@@ -873,6 +881,14 @@ operationsRouter.post('/retail/sales',requirePermission('retail:sell'),async(req
    return res.json({data:existing.rows[0],lines:lines.rows,payments:payments.rows,idempotentReplay:true});
   }
 
+  // A retry of a committed checkout is returned above even if its shift has
+  // since closed. New sales, however, must lock and bind to the active shift.
+  const activeShift=await client.query(
+   "SELECT id FROM outlet_shifts WHERE organisation_id=$1 AND outlet_id=$2 AND status='OPEN' FOR UPDATE",
+   [organisationId,d.outletId]
+  );
+  if(!activeShift.rowCount){await client.query('ROLLBACK');return fail(res,'OPEN_SHIFT_REQUIRED','Open a cashier shift for this outlet before completing retail checkout',409);}
+
   const outlet=await client.query(
    "SELECT id FROM outlets WHERE id=$1 AND organisation_id=$2 AND status='ACTIVE' FOR UPDATE",
    [d.outletId,organisationId]
@@ -922,9 +938,9 @@ operationsRouter.post('/retail/sales',requirePermission('retail:sell'),async(req
 
   const subtotal=subtotalMinor/100,tax=taxMinor/100,grand=grandMinor/100;
   const sale=await client.query(
-   `INSERT INTO retail_sales(organisation_id,outlet_id,receipt_number,subtotal,tax_total,grand_total,idempotency_key,request_fingerprint,cashier_id)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-   [organisationId,d.outletId,d.receiptNumber,subtotal,tax,grand,d.idempotencyKey,fingerprint,req.auth!.userId]
+   `INSERT INTO retail_sales(organisation_id,outlet_id,receipt_number,subtotal,tax_total,grand_total,idempotency_key,request_fingerprint,cashier_id,cashier_shift_id)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+   [organisationId,d.outletId,d.receiptNumber,subtotal,tax,grand,d.idempotencyKey,fingerprint,req.auth!.userId,activeShift.rows[0].id]
   );
   await client.query('UPDATE retail_sales SET excise_decision_id=$1 WHERE id=$2', [compliance.decisionId, sale.rows[0].id]);
   for(let lineIndex=0;lineIndex<checked.length;lineIndex++){ const line=checked[lineIndex];
@@ -1156,7 +1172,7 @@ operationsRouter.get('/shifts/:shiftId/preview',requirePermission('shift:read'),
  const sh=await pool.query('SELECT * FROM outlet_shifts WHERE id=$1 AND organisation_id=$2',[req.params.shiftId,orgId(req)]);
  if(!sh.rowCount)return fail(res,'SHIFT_NOT_FOUND','Shift not found',404);
  const sales=await pool.query(`SELECT COALESCE(SUM(sp.amount),0) paid,sp.method FROM sale_payments sp JOIN retail_sales s ON s.id=sp.sale_id
- WHERE sp.organisation_id=$3 AND s.organisation_id=$3 AND s.outlet_id=$1 AND s.sold_at >= $2 AND s.sold_at <= NOW() GROUP BY sp.method`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req)]);
+ WHERE sp.organisation_id=$3 AND s.organisation_id=$3 AND s.outlet_id=$1 AND (s.cashier_shift_id=$4 OR (s.cashier_shift_id IS NULL AND s.sold_at >= $2 AND s.sold_at <= NOW())) GROUP BY sp.method`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req),req.params.shiftId]);
  const bar=await pool.query(`SELECT COALESCE(SUM(bp.amount),0) paid,bp.method FROM bar_payments bp JOIN bar_tickets t ON t.id=bp.ticket_id
  WHERE bp.organisation_id=$3 AND t.organisation_id=$3 AND t.outlet_id=$1 AND t.opened_at >= $2 AND t.opened_at <= NOW() GROUP BY bp.method`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req)]);
  const movements=await pool.query(`SELECT COALESCE(SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END),0) total FROM shift_cash_movements WHERE organisation_id=$1 AND outlet_id=$2 AND shift_id=$3`,[orgId(req),sh.rows[0].outlet_id,req.params.shiftId]);
@@ -1175,7 +1191,7 @@ operationsRouter.post('/shifts/:shiftId/close',requirePermission('shift:manage')
  if(!sh.rowCount){await client.query('ROLLBACK');return fail(res,'SHIFT_NOT_FOUND','Shift not found',404);}
  if(sh.rows[0].status!=='OPEN'){await client.query('ROLLBACK');return fail(res,'SHIFT_NOT_OPEN','Only open shifts can be closed',409);}
  const cashRetail=await client.query(`SELECT COALESCE(SUM(sp.amount),0) total FROM sale_payments sp JOIN retail_sales s ON s.id=sp.sale_id
- WHERE sp.organisation_id=$3 AND s.organisation_id=$3 AND s.outlet_id=$1 AND sp.method='CASH' AND s.sold_at >= $2`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req)]);
+ WHERE sp.organisation_id=$3 AND s.organisation_id=$3 AND s.outlet_id=$1 AND sp.method='CASH' AND (s.cashier_shift_id=$4 OR (s.cashier_shift_id IS NULL AND s.sold_at >= $2 AND s.sold_at <= NOW()))`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req),req.params.shiftId]);
  const cashBar=await client.query(`SELECT COALESCE(SUM(bp.amount),0) total FROM bar_payments bp JOIN bar_tickets t ON t.id=bp.ticket_id
  WHERE bp.organisation_id=$3 AND t.organisation_id=$3 AND t.outlet_id=$1 AND bp.method='CASH' AND t.opened_at >= $2`,[sh.rows[0].outlet_id,sh.rows[0].opened_at,orgId(req)]);
  const cashMovements=await client.query(`SELECT COALESCE(SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END),0) total FROM shift_cash_movements WHERE organisation_id=$1 AND outlet_id=$2 AND shift_id=$3`,[orgId(req),sh.rows[0].outlet_id,req.params.shiftId]);

@@ -1,0 +1,44 @@
+{
+  "phase": "P607",
+  "version": "0.607.0-dev",
+  "title": "Supplier payable and GRN-to-AP reconciliation",
+  "baseline": "P606",
+  "migration": "apps/api/src/db/281_p607_ap_reconciliation.sql",
+  "apis": [
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/payables/run",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/payables/runs",
+      "permission": "finance:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/payables/runs/:runId",
+      "permission": "finance:view"
+    }
+  ],
+  "safety": {
+    "readOnly": true,
+    "appendOnlyEvidence": true,
+    "automatedJournalPosting": false,
+    "supplierPayment": false
+  },
+  "scope": [
+    "OPEN and DISPUTED supplier invoices",
+    "PURCHASE source posting and posted journal checks",
+    "PURCHASE credit account AP balance",
+    "posted GRN and MATCHED three-way-match evidence"
+  ],
+  "limitations": [
+    "PART_PAID invoices reported unsupported",
+    "supplier returns not netted without credit-note/AP linkage",
+    "supplier payment allocation not reconciled",
+    "tax withholding, advances, debit notes, FX and landed costs excluded"
+  ],
+  "productionDecision": "NO_GO",
+  "runtimeAcceptance": "NOT_RUN"
+}

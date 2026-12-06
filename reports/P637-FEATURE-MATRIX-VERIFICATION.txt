@@ -1,0 +1,26 @@
+PASS matrix retains at least the original 54 requirement rows
+PASS requirement IDs are unique
+PASS requirement IDs are non-empty
+PASS all statuses use approved vocabulary
+PASS every requirement has a source evidence reference
+PASS every requirement has an assessment
+PASS every requirement has a target phase or deferral
+PASS Markdown matrix exists and has table rows
+PASS CSV matrix row count matches the authoritative JSON matrix
+PASS product scope names all seven applications
+PASS matrix covers every named product application
+PASS dedicated Brand Portal and retained Distributor shared-workspace scope are recorded
+PASS native mobile app absence is recorded
+PASS consumer legal gate is recorded
+PASS P585 has 13 mandatory gates
+PASS P585 gates are not falsely marked passed
+PASS root and docs current phase agree
+PASS package versions align
+PASS gap register P624 section and current title exist
+PASS future roadmap links to matrix and programme
+PASS assessment points to latest traceability baseline
+PASS complete delivery programme is retained in docs
+PASS P624 implementation/test/status/report docs exist
+PASS no migration or runtime route change is declared
+
+P624 static checks: 24/24 passed

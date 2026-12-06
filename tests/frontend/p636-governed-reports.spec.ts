@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test';
+const profile={userId:'00000000-0000-4000-8000-000000000101',email:'reports.owner@demo.acp.local',displayName:'Reports Owner',isPlatformAdmin:false,organisationId:'00000000-0000-4000-8000-000000000201',roleCode:'RETAIL_OWNER',sessionId:'00000000-0000-4000-8000-000000000301',permissions:['reports:read','analytics:read','reports:governance:read']};
+test('reports workspace displays operational, inventory, P&L and governed export controls',async({page})=>{
+ await page.addInitScript(()=>sessionStorage.setItem('acp_access_token','p636-governed-reports-token'));
+ await page.route('**/api/health/live',r=>r.fulfill({json:{status:'live',service:'api'}}));
+ await page.route('**/api/v1/auth/me',r=>r.fulfill({json:{data:profile}}));
+ await page.route('**/api/v1/reports/overview**',r=>r.fulfill({json:{data:{sales:{combinedGross:200,combinedTransactions:3,retail:{gross:120,transactions:2},bar:{gross:80,transactions:1}}}}}));
+ await page.route('**/api/v1/reports/sales-trend**',r=>r.fulfill({json:{data:[{date:'2026-11-01',retailGross:120,barGross:80,totalGross:200,retailTransactions:2,barTransactions:1}]}}));
+ await page.route('**/api/v1/reports/top-products**',r=>r.fulfill({json:{data:[{product_id:'p1',name:'Demo Product',sku:'D-1',units_sold:2,gross_sales:120}]}}));
+ await page.route('**/api/v1/reports/inventory-movements**',r=>r.fulfill({json:{data:[{movement_type:'RECEIPT',product_id:'p1',product_name:'Demo Product',outlet_name:'Outlet 1',quantity_units:10}]}}));
+ await page.route('**/api/v1/reports/finance/profit-and-loss**',r=>r.fulfill({json:{data:{totalIncome:100,totalExpenses:60,netProfit:40,caveat:'Posted journals only.'}}}));
+ let evidenceCreated=false;
+ await page.route('**/api/v1/reports/governance/export-evidence',async r=>{evidenceCreated=true;expect(r.request().postDataJSON()).toMatchObject({reportCode:'SALES_TREND'});await r.fulfill({status:201,json:{data:{run:{id:'evidence-1'},rows:[{date:'2026-11-01',gross:200}]}}});});
+ await page.goto('/');await expect(page.getByText('Authenticated')).toBeVisible();
+ await page.getByRole('button',{name:'Reports'}).click();
+ await expect(page.getByRole('heading',{name:'Business intelligence'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Inventory movement summary'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Posted-journal P&L'})).toBeVisible();
+ await page.getByRole('button',{name:'Generate evidence-backed CSV'}).click();
+ await expect.poll(()=>evidenceCreated).toBeTruthy();
+ await expect(page.getByRole('status')).toContainText('evidence-1');
+});

@@ -1,0 +1,46 @@
+{
+  "phase": "P629",
+  "version": "0.629.0-dev",
+  "baseline": "P513-P628 cumulative 0.628.0-dev",
+  "added": [
+    "P629-DELIVERY-REPORT.md",
+    "P629-STATUS.md",
+    "apps/api/src/services/barKotLifecycle.test.ts",
+    "apps/api/src/services/barKotLifecycle.ts",
+    "docs/P629-DELIVERY-REPORT.md",
+    "docs/P629-IMPLEMENTATION.md",
+    "docs/P629-STATUS.md",
+    "docs/P629-TEST-PLAN.md",
+    "manifests/P629-CUMULATIVE-MANIFEST.json",
+    "reports/P629-FILE-DIFF.txt",
+    "reports/P629-MIGRATION-STATIC-VERIFICATION.txt",
+    "reports/P629-REGRESSION-VERIFICATION.txt",
+    "reports/P629-STATIC-VERIFICATION.txt",
+    "reports/P629-TYPESCRIPT-SYNTAX.txt",
+    "reports/P629-VITEST-ATTEMPT.txt",
+    "scripts/verify-p629-bar-pos.mjs"
+  ],
+  "modified": [
+    "APPLICATION-ASSESSMENT-AND-PRODUCTION-ROADMAP.md",
+    "CURRENT-PHASE.md",
+    "FUTURE-FIX-ROADMAP.md",
+    "GAP-REGISTER.md",
+    "VERSION",
+    "apps/api/package.json",
+    "apps/api/src/routes/barCheckout.ts",
+    "apps/web/package.json",
+    "docs/CURRENT-PHASE.md",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.csv",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.json",
+    "docs/MASTER-FEATURE-TRACEABILITY-MATRIX.md",
+    "package-lock.json",
+    "package.json"
+  ],
+  "deleted": [],
+  "safety": {
+    "live_payment_capture_enabled": false,
+    "offline_financial_posting_enabled": false,
+    "production_approved": false,
+    "p585_release_gates": "NOT_RUN"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@acp/api",
-  "version": "0.585.0-dev",
+  "version": "0.643.0-dev",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,17 @@
     "verify:p579:static": "node ../../scripts/verify-p579-regulatory-traceability.mjs",
     "verify:p580:static": "node ../../scripts/verify-p580-device-offline-operations.mjs",
     "verify:p580": "npm run verify:p580:static && npm run verify:p579:static && npm run verify:p578:financial-statements",
-    "verify:p579-p580:migrations": "node ../../scripts/verify-p579-p580-migrations.mjs"
+    "verify:p579-p580:migrations": "node ../../scripts/verify-p579-p580-migrations.mjs",
+    "test:p599:webhooks": "vitest run src/services/razorpayWebhook.test.ts test/p599PaymentWebhookRoute.test.ts",
+    "test:p600:reconciliation": "vitest run src/services/p600ReconciliationPolicy.test.ts test/p600Reconciliation.database.test.ts",
+    "test:p622:comparison-evidence": "vitest run test/p622ComparisonEvidencePaginationRoute.test.ts",
+    "test:p623:comparison-evidence:db": "vitest run test/p623ComparisonEvidencePostgres.database.test.ts",
+    "test:p630:promotions": "vitest run src/services/promotionEngine.test.ts test/p630PromotionsRouteBoundary.test.ts",
+    "test:p631:inventory": "vitest run src/services/inventoryLedger.test.ts src/services/inventoryCosting.test.ts",
+    "test:p632:payables": "vitest run src/services/supplierPayables.test.ts test/p632SupplierPayablesRouteBoundary.test.ts",
+    "test:p635:invoice-evidence": "vitest run src/services/taxInvoiceEvidencePolicy.test.ts test/p635TaxInvoiceEvidenceRouteBoundary.test.ts",
+    "test:p640:offline-sync": "vitest run src/services/p640OfflineSyncPolicy.test.ts test/p640OfflineSyncPolicy.test.ts test/p640OfflineSyncRouteBoundary.test.ts test/p640OfflineSyncHttpIntegration.test.ts",
+    "db:seed:demo:reset": "tsx src/db/reset-demo-data.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",

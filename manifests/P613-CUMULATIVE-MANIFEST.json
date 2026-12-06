@@ -1,0 +1,49 @@
+{
+  "phase": "P613",
+  "version": "0.613.0-dev",
+  "title": "Controlled reconciliation recheck and independent review",
+  "baseline": "P612",
+  "database_migration": "apps/api/src/db/286_p613_reconciliation_recheck.sql",
+  "api": [
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/recheck-requests",
+      "permission": "finance:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/recheck-requests",
+      "permission": "finance:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/finance/reconciliation/exceptions/recheck-requests/:requestId/events",
+      "permission": "finance:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/reconciliation/exceptions/recheck-requests/:requestId/review",
+      "permission": "finance:period:close"
+    }
+  ],
+  "features": [
+    "source exception linked to a distinct newer run from the same P603-P608 phase",
+    "fixed phase-to-table allowlist and organisation-scoped run lookup",
+    "SHA-256 source finding and candidate findings snapshot fingerprints",
+    "independent maker-checker review with one-way state transition",
+    "append-only review event history and retained request records",
+    "RECHECKED_CLEAR is an attestation only; no automatic resolution or financial mutation"
+  ],
+  "verification": {
+    "p613Static": "13/13 PASS",
+    "p612Regression": "12/12 PASS",
+    "p611Regression": "12/12 PASS",
+    "p610Regression": "12/12 PASS",
+    "typescriptSyntax": "314 files, 0 diagnostics (syntax transpilation only)",
+    "migrationStatic": "286 ordered SQL files PASS",
+    "postgresRuntime": "NOT_RUN",
+    "productionBuild": "NOT_RUN",
+    "browserUAT": "NOT_RUN"
+  },
+  "productionDecision": "NO_GO"
+}
