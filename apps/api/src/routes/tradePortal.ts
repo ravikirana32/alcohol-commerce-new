@@ -12,6 +12,23 @@ const org = (req: any) => req.auth.organisationId as string;
 const fail = (res: any, code: string, message: string, status = 400) =>
   res.status(status).json({ error: { code, message } });
 
+tradePortalRouter.get('/platform/trade/overview', requirePermission('platform:manage'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  const [partners, relationships] = await Promise.all([
+    pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.organisation_type,o.status organisation_status,
+        p.partner_type,p.public_name,p.status profile_status,p.contact_email,p.gstin,p.updated_at
+      FROM organisations o LEFT JOIN trade_partner_profiles p ON p.organisation_id=o.id
+      WHERE o.organisation_type IN ('BRAND','DISTRIBUTOR') ORDER BY o.display_name`),
+    pool.query(`SELECT r.id,r.status,r.requested_at,r.decided_at,
+        s.display_name supplier_name,b.display_name buyer_name
+      FROM trade_relationships r
+      JOIN organisations s ON s.id=r.supplier_organisation_id
+      JOIN organisations b ON b.id=r.buyer_organisation_id
+      ORDER BY r.requested_at DESC LIMIT 200`)
+  ]);
+  res.json({ data: { partners: partners.rows, relationships: relationships.rows } });
+});
+
 // Partner organisation submits a brand/distributor profile. Platform review is separate.
 tradePortalRouter.post('/trade/profile', requirePermission('trade:manage'), async (req: any, res: any) => {
   const parsed = z.object({
@@ -39,6 +56,7 @@ tradePortalRouter.post('/trade/profile', requirePermission('trade:manage'), asyn
 
 // Explicit platform approval is required before an organisation can be listed as a trade supplier.
 tradePortalRouter.post('/platform/trade/profiles/:organisationId/approve', requirePermission('platform:manage'), async(req: any,res: any)=>{
+  if(!req.auth?.isPlatformAdmin)return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
   const parsed=z.object({}).safeParse(req.body??{});
   if(!uuid.safeParse(req.params.organisationId).success)return fail(res,'INVALID_ORGANISATION_ID','Invalid organisation id');
   const r=await pool.query(`UPDATE trade_partner_profiles SET status='APPROVED',updated_at=NOW()

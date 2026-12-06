@@ -42,7 +42,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       return res.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Authentication token is invalid or expired' } });
     }
     const session = await pool.query(
-      `SELECT s.id, s.user_id, s.revoked_at, s.expires_at, u.status,
+      `SELECT s.id, s.token_id, s.user_id, s.revoked_at, s.expires_at, u.status,
               u.email, u.display_name, u.is_platform_admin
          FROM auth_sessions s
          JOIN users u ON u.id = s.user_id

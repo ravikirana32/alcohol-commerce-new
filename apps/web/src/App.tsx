@@ -20,6 +20,10 @@ import FinanceAutomationWorkspace from './components/FinanceAutomationWorkspace'
 import TradePortalWorkspace from './components/TradePortalWorkspace';
 import BrandPortalWorkspace from './components/BrandPortalWorkspace';
 import DistributorPortalWorkspace from './components/DistributorPortalWorkspace';
+import PlatformBrandWorkspace from './components/PlatformBrandWorkspace';
+import PlatformDistributorWorkspace from './components/PlatformDistributorWorkspace';
+import PlatformOrganisationWorkspace from './components/PlatformOrganisationWorkspace';
+import PlatformTradeWorkspace from './components/PlatformTradeWorkspace';
 import CustomerExperienceWorkspace from './components/CustomerExperienceWorkspace';
 import ReportsWorkspace from './components/ReportsWorkspace';
 import PlatformAdminWorkspace from './components/PlatformAdminWorkspace';
@@ -199,8 +203,12 @@ function App() {
               <InventoryWorkspace token={token!}/>
               <InventoryReconciliationWorkspace token={token!}/>
             </>
+          ) : active === 'Inventory' ? (
+            <InventoryWorkspace token={token!}/>
           ) : active === 'Organisation & Team' ? (
-            <OrganisationWorkspace token={token!}/>
+            user.isPlatformAdmin
+              ? <PlatformOrganisationWorkspace token={token!}/>
+              : <OrganisationWorkspace token={token!}/>
           ) : active === 'Procurement' ? (
             <ProcurementWorkspace token={token!}/>
           ) : active === 'Offline & Devices' ? (
@@ -213,14 +221,24 @@ function App() {
             <TaxPricingWorkspace token={token!}/>
           ) : active === 'Finance & Accounting' ? (
             <FinanceAutomationWorkspace token={token!}/>
+          ) : active === 'Settings' ? (
+            user.isPlatformAdmin
+              ? <PlatformAdminWorkspace token={token!}/>
+              : <OrganisationWorkspace token={token!}/>
           ) : active === 'Reports' ? (
             <ReportsWorkspace token={token!}/>
           ) : active === 'Brands' ? (
-            <BrandPortalWorkspace token={token!}/>
+            user.isPlatformAdmin
+              ? <PlatformBrandWorkspace token={token!}/>
+              : <BrandPortalWorkspace token={token!}/>
           ) : active === 'Distributors' ? (
-            <DistributorPortalWorkspace token={token!}/>
+            user.isPlatformAdmin
+              ? <PlatformDistributorWorkspace token={token!}/>
+              : <DistributorPortalWorkspace token={token!}/>
           ) : active === 'Trade Partners' ? (
-            <TradePortalWorkspace token={token!}/>
+            user.isPlatformAdmin
+              ? <PlatformTradeWorkspace token={token!}/>
+              : <TradePortalWorkspace token={token!}/>
           ) : active === 'CRM & Loyalty' ? (
             <CustomerExperienceWorkspace token={token!}/>
           ) : active === 'Products' ? (
@@ -229,30 +247,26 @@ function App() {
             <PromotionsWorkspace token={token!}/>
           ) : active === 'Bar Menu & Recipes' ? (
             <BarMenuWorkspace token={token!}/>
-          ) : (
+          ) : active === 'Overview' ? (
             <>
-          <div className="notice"><Activity size={17}/><div><strong>Foundation build — development workspace</strong><span>Authentication is enabled. Business transactions and stock operations are not yet active.</span></div></div>
-          <section className="stats">
-            <Stat icon={<Store/>} label="Retail outlets" value="Not configured" note="Organisation setup pending"/>
-            <Stat icon={<Wine/>} label="Bar outlets" value="Not configured" note="Licence verification pending"/>
-            <Stat icon={<Building2/>} label="Brands connected" value="Not configured" note="Brand portal planned"/>
-            <Stat icon={<Truck/>} label="Distributors" value="Not configured" note="Distributor portal planned"/>
-          </section>
-          <section className="two-col">
-            <div className="panel"><div className="panel-head"><div><h2>Operating models</h2><p>Outlet capability profiles — subject to licence validation</p></div><ClipboardCheck size={19}/></div><div className="mode-list">
-              <Mode icon={<Store/>} title="Retail-only" desc="Packaged bottle sales, barcode billing and retail inventory."/>
-              <Mode icon={<Wine/>} title="Bar-only" desc="Peg and bottle sales, open-bottle stock and shift reconciliation."/>
-              <Mode icon={<Boxes/>} title="Hybrid" desc="Separate retail and on-premise workflows under approved outlet permissions."/>
-            </div></div>
-            <div className="panel"><div className="panel-head"><div><h2>Implementation progress</h2><p>Authentication and access foundation</p></div><span className="tag">P03</span></div><div className="progress-wrap"><div className="progress-copy"><strong>Identity foundation</strong><span>Initial auth flow</span></div><div className="progress-track"><div className="progress-fill auth-progress"/></div><div className="progress-foot"><span>Login, session and permission foundation</span><strong>Implemented scaffold</strong></div></div><div className="todo"><div><ReceiptText size={16}/> Retail and bar transaction engines <span>Planned</span></div><div><Boxes size={16}/> Inventory movement ledger <span>Planned</span></div><div><ShieldCheck size={16}/> Tenant membership enforcement <span>Foundation added</span></div></div></div>
-          </section>
-          <section className="panel modules"><div className="panel-head"><div><h2>Product modules</h2><p>Navigation shell for the planned platform</p></div></div><div className="module-grid">
-            <Module icon={<Store/>} title="Retail operations" text="Packaged POS, purchases, stock and cash closing" status="Planned"/>
-            <Module icon={<Wine/>} title="Bar operations" text="Peg measures, bottle tracking and shift controls" status="Planned"/>
-            <Module icon={<Building2/>} title="Brand portal" text="Products, trade programmes and performance" status="Planned"/>
-            <Module icon={<Truck/>} title="Distributor portal" text="Territories, sales execution and outlet network" status="Planned"/>
-          </div></section>
+              <div className="notice"><Activity size={17}/><div><strong>Development workspace</strong><span>Open the available operational and administration workspaces below. Regulated actions remain subject to their own approval and licence checks.</span></div></div>
+              <section className="panel modules"><div className="panel-head"><div><h2>Available workspaces</h2><p>Select a workspace to open its current workflows.</p></div></div><div className="module-grid">
+                {[
+                  { target: 'Platform Admin', icon: <ShieldCheck/>, title: 'Platform administration', text: 'Tenant lifecycle and subscription plans' },
+                  { target: 'Retail POS', icon: <Store/>, title: 'Retail operations', text: 'Sales, receipts and shift workflows' },
+                  { target: 'Bar POS', icon: <Wine/>, title: 'Bar operations', text: 'Tabs, service and bar sales' },
+                  { target: 'Inventory', icon: <Boxes/>, title: 'Inventory', text: 'Stock balances and movement workflows' },
+                  { target: 'Brands', icon: <Building2/>, title: 'Brand portal', text: 'Brand profiles and campaign oversight' },
+                  { target: 'Distributors', icon: <Truck/>, title: 'Distributor portal', text: 'Distributor profiles and verification' },
+                  { target: 'Trade Partners', icon: <Users/>, title: 'Trade partners', text: 'Trade relationships and orders' },
+                  { target: 'Reports', icon: <BarChart3/>, title: 'Reports', text: 'Operational and governance reporting' }
+                ].filter(item => canAccess(item.target, user)).map(item => (
+                  <WorkspaceCard key={item.target} icon={item.icon} title={item.title} text={item.text} onClick={() => setActiveAllowed(item.target)}/>
+                ))}
+              </div></section>
             </>
+          ) : (
+            <div className="notice" role="alert"><AlertCircle size={17}/><div><strong>Workspace unavailable</strong><span>This navigation item does not have a workspace configured for this account.</span></div></div>
           )}
           <footer>AlcoSphere Foundation · v{APP_VERSION} · Local development only</footer>
         </div>
@@ -301,13 +315,7 @@ function Login({ apiStatus, onLogin }: { apiStatus: string; onLogin: (token: str
   </div>;
 }
 
-function Stat({icon,label,value,note}:{icon:React.ReactNode;label:string;value:string;note:string}) {
-  return <div className="stat-card"><div className="stat-top"><span className="stat-icon">{icon}</span><span className="stat-label">{label}</span></div><strong>{value}</strong><small>{note}</small></div>;
-}
-function Mode({icon,title,desc}:{icon:React.ReactNode;title:string;desc:string}) {
-  return <div className="mode-row"><span className="mode-icon">{icon}</span><div><strong>{title}</strong><p>{desc}</p></div><span className="mode-status">Profile</span></div>;
-}
-function Module({icon,title,text,status}:{icon:React.ReactNode;title:string;text:string;status:string}) {
-  return <div className="module-card"><span className="module-icon">{icon}</span><strong>{title}</strong><p>{text}</p><span className="tag">{status}</span></div>;
+function WorkspaceCard({icon,title,text,onClick}:{icon:React.ReactNode;title:string;text:string;onClick:()=>void}) {
+  return <button type="button" className="module-card" style={{appearance:'none',background:'white',color:'inherit',font:'inherit',textAlign:'left',width:'100%',cursor:'pointer'}} onClick={onClick}><span className="module-icon">{icon}</span><strong>{title}</strong><p>{text}</p><span className="tag">Open workspace</span></button>;
 }
 export default App;

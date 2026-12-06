@@ -15,6 +15,15 @@ async function requireDistributor(organisationId: string) {
   return pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR' AND status='ACTIVE'", [organisationId]);
 }
 
+distributorPortalRouter.get('/platform/distributor-portal', requirePermission('distributor:review'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  const result = await pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.status organisation_status,
+      p.id profile_id,p.public_name,p.gstin,p.contact_email,p.contact_phone,p.verification_status,p.updated_at
+    FROM organisations o LEFT JOIN distributor_profiles p ON p.organisation_id=o.id
+    WHERE o.organisation_type='DISTRIBUTOR' ORDER BY o.display_name`);
+  res.json({ data: result.rows });
+});
+
 // A distributor can edit its own profile; every material edit returns verification to PENDING.
 distributorPortalRouter.get('/distributor-portal/profile', requirePermission('distributor:read'), async (req: any, res: any) => {
   const valid = await requireDistributor(org(req));

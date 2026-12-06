@@ -6,7 +6,6 @@ import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
 
 export const analyticsRouter = Router();
-analyticsRouter.use(authenticate, requireOrgScope, requirePermission('finance:view'));
 
 const dateRange = z.object({
   from: z.string().date(),
@@ -25,7 +24,7 @@ const num = (v: unknown) => Number(v ?? 0);
 
 // Cross-domain operational overview. Amounts are gross recorded POS totals;
 // they are not a substitute for posted accounting revenue or statutory reports.
-analyticsRouter.get('/reports/overview', async (req, res) => {
+analyticsRouter.get('/reports/overview', authenticate, requireOrgScope, requirePermission('finance:view'), async (req, res) => {
   const parsed = parseRange(req.query);
   if (!parsed.success) return res.status(400).json({ error: { code: 'INVALID_REPORT_RANGE', details: parsed.error.flatten() } });
   const org = req.auth!.organisationId!;
@@ -72,7 +71,7 @@ analyticsRouter.get('/reports/overview', async (req, res) => {
   }, meta: { salesBasis: 'completed retail sales plus paid bar tickets; gross POS totals, not accounting revenue' } });
 });
 
-analyticsRouter.get('/reports/sales-trend', async (req, res) => {
+analyticsRouter.get('/reports/sales-trend', authenticate, requireOrgScope, requirePermission('finance:view'), async (req, res) => {
   const parsed = parseRange(req.query);
   if (!parsed.success) return res.status(400).json({ error: { code: 'INVALID_REPORT_RANGE', details: parsed.error.flatten() } });
   const { from, to, outletId } = parsed.data;
@@ -102,7 +101,7 @@ analyticsRouter.get('/reports/sales-trend', async (req, res) => {
   })) });
 });
 
-analyticsRouter.get('/reports/top-products', async (req, res) => {
+analyticsRouter.get('/reports/top-products', authenticate, requireOrgScope, requirePermission('finance:view'), async (req, res) => {
   const parsed = parseRange(req.query);
   if (!parsed.success) return res.status(400).json({ error: { code: 'INVALID_REPORT_RANGE', details: parsed.error.flatten() } });
   const { from, to, outletId } = parsed.data;
@@ -127,7 +126,7 @@ analyticsRouter.get('/reports/top-products', async (req, res) => {
   return res.json({ data: r.rows.map((x: any) => ({ ...x, units_sold: num(x.units_sold), gross_sales: num(x.gross_sales) })) });
 });
 
-analyticsRouter.get('/reports/inventory-movements', async (req, res) => {
+analyticsRouter.get('/reports/inventory-movements', authenticate, requireOrgScope, requirePermission('finance:view'), async (req, res) => {
   const parsed = parseRange(req.query);
   if (!parsed.success) return res.status(400).json({ error: { code: 'INVALID_REPORT_RANGE', details: parsed.error.flatten() } });
   const { from, to, outletId } = parsed.data;
@@ -144,7 +143,7 @@ analyticsRouter.get('/reports/inventory-movements', async (req, res) => {
   return res.json({ data: r.rows.map((x: any) => ({ ...x, quantity_units: num(x.quantity_units) })) });
 });
 
-analyticsRouter.get('/reports/finance/profit-and-loss', async (req, res) => {
+analyticsRouter.get('/reports/finance/profit-and-loss', authenticate, requireOrgScope, requirePermission('finance:view'), async (req, res) => {
   const parsed = parseRange(req.query);
   if (!parsed.success) return res.status(400).json({ error: { code: 'INVALID_REPORT_RANGE', details: parsed.error.flatten() } });
   const { from, to, outletId } = parsed.data;

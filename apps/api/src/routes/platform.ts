@@ -41,6 +41,20 @@ platformRouter.get('/tenants', async (req, res) => {
   return res.json({ data: result.rows, pagination: { limit, offset, returned: result.rowCount } });
 });
 
+platformRouter.get('/tenants/:organisationId/members', async (req, res) => {
+  if (!uuid.safeParse(req.params.organisationId).success) return fail(res, 'INVALID_TENANT_ID', 'Tenant ID must be a UUID');
+  const tenant = await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type<>'PLATFORM'", [req.params.organisationId]);
+  if (!tenant.rowCount) return fail(res, 'TENANT_NOT_FOUND', 'Tenant not found', 404);
+  const members = await pool.query(`SELECT u.id,u.email,u.display_name,u.status account_status,
+      m.role_code,m.status membership_status,m.created_at,
+      COALESCE((SELECT json_agg(ua.outlet_id ORDER BY ua.outlet_id)
+        FROM user_outlet_access ua JOIN outlets o ON o.id=ua.outlet_id
+        WHERE ua.user_id=u.id AND o.organisation_id=m.organisation_id),'[]'::json) outlet_ids
+    FROM organisation_memberships m JOIN users u ON u.id=m.user_id
+    WHERE m.organisation_id=$1 ORDER BY m.created_at DESC`, [req.params.organisationId]);
+  return res.json({ data: members.rows });
+});
+
 platformRouter.post('/tenants', async (req: any, res) => {
   const parsed = z.object({ legalName:z.string().trim().min(2).max(200), displayName:z.string().trim().min(2).max(160), organisationType:z.enum(['RETAILER','BAR_OPERATOR','BRAND','DISTRIBUTOR']), countryCode:z.string().length(2).default('IN'), reason:reasonSchema, planCode:z.string().trim().min(2).max(40).optional() }).strict().safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:{code:'VALIDATION_ERROR',details:parsed.error.flatten()} });

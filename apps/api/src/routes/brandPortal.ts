@@ -18,6 +18,27 @@ const ensureBrand = async (organisationId: string) => {
 const audit = (client: any, organisationId: string, userId: string, event: string, type: string, id: string, metadata: object = {}) =>
   client.query('INSERT INTO brand_portal_audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,$3,$4,$5,$6)', [organisationId,userId,event,type,id,JSON.stringify(metadata)]);
 
+brandPortalRouter.get('/platform/brand-portal/profiles', requirePermission('brand:read'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
+  const profiles = await pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.status organisation_status,
+      p.id profile_id,p.brand_name,p.verification_status,p.website,p.contact_email,p.contact_phone,p.updated_at
+    FROM organisations o LEFT JOIN brand_profiles p ON p.organisation_id=o.id
+    WHERE o.organisation_type='BRAND' ORDER BY o.display_name`);
+  res.json({data:profiles.rows});
+});
+
+brandPortalRouter.get('/platform/brand-portal/campaigns', requirePermission('brand:review'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
+  const campaigns = await pool.query(`SELECT c.id,c.organisation_id,o.display_name brand_name,c.name,c.objective,c.status,
+      c.starts_at,c.ends_at,c.created_at,COUNT(DISTINCT co.outlet_id)::int target_outlets,
+      COUNT(DISTINCT cl.id)::int claims
+    FROM brand_campaigns c JOIN organisations o ON o.id=c.organisation_id
+    LEFT JOIN brand_campaign_outlets co ON co.campaign_id=c.id
+    LEFT JOIN brand_campaign_claims cl ON cl.campaign_id=c.id
+    GROUP BY c.id,o.display_name ORDER BY c.created_at DESC`);
+  res.json({data:campaigns.rows});
+});
+
 brandPortalRouter.get('/brand-portal/overview', requirePermission('brand:read'), async (req: any, res: any) => {
   if (!(await ensureBrand(org(req)))) return fail(res,'BRAND_ORGANISATION_REQUIRED','Brand organisation required',403);
   const [profile,campaigns,claims,assets] = await Promise.all([
