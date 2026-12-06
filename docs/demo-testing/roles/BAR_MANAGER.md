@@ -10,7 +10,7 @@ Bar floor manager for tabs, KOT, shift control and inventory oversight.
 |---|---|
 | Username / email | `bar.manager@demo.acp.local` |
 | Password | Shared local demo password in the root `.demo-credentials.txt` file generated after seeding |
-| Web URL | `http://localhost:5174` (or the `WEB_PORT` printed by `start.sh`) |
+| Web URL | Use the URL printed by `./scripts/start.sh`; the port can vary if another app is using the default. |
 | Environment | Disposable local development database only |
 
 Do not use these accounts with real customer, payment, licence or alcohol transaction data. The credential file is local-only and must not be committed or shared.
