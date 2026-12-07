@@ -36,6 +36,7 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | PLATFORM_ADMIN-TC-15 | Adjust a disposable subscription's status, trial end and renewal/end date with a reason; test expiry/cancellation and a manual renewal. | Valid changes are audited; dates are validated; no payment is charged and tenant access is not automatically suspended. |
 | PLATFORM_ADMIN-TC-16 | Create a draft invoice, issue or void it, record evidence of a transfer completed outside the app, review it, and test partial/over-total evidence. | Only issued invoices accept evidence; accepted evidence cannot exceed invoice amount; invoice becomes paid only when accepted total equals amount; no payment/settlement/GL is initiated. |
 | PLATFORM_ADMIN-TC-17 | Create and triage an internal support case, add notes, resolve it with a resolution, and attempt tenant impersonation. | Case actions and internal notes are audited; resolution is required to close/resolve; no impersonation or tenant-facing delivery exists. |
+| PLATFORM_ADMIN-TC-18 | Open **Organisation & Team**, search/filter the tenant directory, move through pages, inspect a tenant's team, outlets, invitations and audit activity, then use a disposable tenant to update a member, outlet access and tenant status. Create and revoke a tenant-admin invitation. | Directory results are server-paginated; details stay scoped to the selected tenant; mutations require audit reasons and respect role/last-admin/status guards; invitation token is shown once; no email is sent. |
 
 ## Cross-role security checks
 

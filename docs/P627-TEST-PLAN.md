@@ -12,7 +12,7 @@ Run:
 npm run verify:p627
 ```
 
-Checks: platform permission and database-backed administrator guard; pending tenant provisioning/audit; constrained lifecycle transitions; active-plan subscription assignment and billing-disabled metadata; plan limits/entitlements migration; actor/tenant foreign keys; API route mount; permission-gated web navigation; modal and paginated tenant/plan UI; tenant administrator invitation/acceptance/revocation; existing-membership protection; anonymous-denial test coverage.
+Checks: platform permission and database-backed administrator guard; pending tenant provisioning/audit; constrained lifecycle transitions; active-plan subscription assignment and billing-disabled metadata; plan limits/entitlements migration; actor/tenant foreign keys; API route mount; permission-gated web navigation; modal and paginated tenant/plan UI; tenant administrator invitation/acceptance/revocation; existing-membership protection; paginated Organisation & Team directory, team/outlet/invitation/audit views and audited management dialogs; anonymous-denial test coverage.
 
 ## Regression checks
 
@@ -36,7 +36,7 @@ Run every available `verify-p6*.mjs` verifier as regression.
 5. Cross-tenant identifiers cannot be used to mutate or inspect another tenant outside platform-admin scope.
 6. Transaction rollback on invalid plan, duplicate plan code, audit insert failure and concurrent lifecycle updates.
 7. Verify CLOSED is terminal and repeated status requests are handled predictably.
-8. Playwright browser flow for Platform Admin, responsive layout, keyboard access, validation/error/empty/loading states.
+8. Playwright browser flows for Platform Admin and Organisation & Team, including responsive layout, keyboard access, validation/error/empty/loading states, tenant filtering/pagination, member/outlet management and invitation workflows.
 9. Verify tenant-admin invitation role mapping, one-time token handling, expiry, revocation, existing-account password proof, active/pending membership denial, explicitly invited suspended/revoked membership reactivation, and pending/suspended tenant sign-in behavior.
 10. Verify limits/entitlements are enforced in each relevant API and UI before describing them as operational entitlements.
 11. Independent security review and SaaS commercial owner acceptance.
@@ -45,11 +45,12 @@ P644 implements the bounded limit and entitlement keys and manual workflows; use
 
 ## Execution result in this environment
 
-- P627/P643 static verifier: 15/15 passed.
+- P627 static verifier: 18/18 passed, including Organisation & Team directory and workflow checks.
+- P644 static verifier: 6/6 passed.
 - P626 identity/RBAC verifier: 10/10 passed.
-- Focused Platform Admin API route tests: 7/7 passed, including anonymous denial for administration and tenant detail/invitation endpoints.
+- Focused Platform Admin API route and entitlement tests: 11/11 passed, including anonymous denial for administration and tenant detail/invitation endpoints.
 - Web production build passed (existing Vite large-chunk warning).
-- TypeScript syntax transpilation: 380 files, zero diagnostics.
+- TypeScript syntax transpilation: 383 files, zero diagnostics.
 - Migration static verifier: 303 ordered SQL files passed.
 - Docker API/web containers healthy; live API readiness and anonymous access boundary checks passed (protected routes 401; public operating-mode reference 200).
 - Authenticated read-only Platform Admin Docker smoke passed: tenant directory, plans, tenant members, invitations and audit events returned successfully; the temporary admin session was logged out. No tenant, plan, subscription or invitation was changed.
