@@ -1,5 +1,5 @@
 {
-  "phase": "P643",
+  "phase": "P644",
   "version": "0.643.0-dev",
   "baseline": "P513-P642 cumulative v0.642.0-dev",
   "status_vocabulary": [
@@ -19,10 +19,10 @@
       "id": "PLT-001",
       "feature_area": "Platform Super Admin",
       "requirement": "Tenant provisioning, suspension, reactivation and support controls",
-      "source_evidence": "apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/App.tsx; apps/api/src/routes/platform.ts; apps/api/src/routes/tenant.ts",
+      "source_evidence": "apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/components/InvitationAcceptancePage.tsx; apps/web/src/App.tsx; apps/api/src/routes/platform.ts; apps/api/src/routes/organisationAccess.ts; apps/api/src/routes/tenant.ts",
       "status": "PARTIAL_FLOW",
-      "assessment": "P627 adds tenant directory, pending provisioning, reasoned activation/suspension/closure, lifecycle audit events, dedicated Super Admin UI and authentication denial for non-ACTIVE tenants. Full authenticated PostgreSQL/browser E2E, independent security review and operational support workflows remain open.",
-      "target_phase": "P627/P642"
+      "assessment": "P627 tenant lifecycle; P643 modal/invitation flows; P644 audited member/outlet-access administration and internal-only support cases. Authenticated PostgreSQL/browser E2E and independent security review remain open; impersonation is intentionally unavailable.",
+      "target_phase": "P627/P643/P644"
     },
     {
       "id": "PLT-002",
@@ -30,8 +30,8 @@
       "requirement": "Plans, trials, renewals, limits, entitlements and billing lifecycle",
       "source_evidence": "apps/web/src/components/PlatformAdminWorkspace.tsx; apps/api/src/routes/platform.ts; apps/api/src/db/040_p40_enterprise_multi_tenant.sql; apps/api/src/db/290_p627_saas_tenant_lifecycle.sql",
       "status": "PARTIAL_FLOW",
-      "assessment": "P627 adds plan catalogue CRUD, plan limits/entitlements, trial subscription assignment and tenant subscription display. Renewals, metered billing, invoice/payment collection, dunning, proration and authenticated DB/browser acceptance remain open; collection is disabled.",
-      "target_phase": "P627/P633/P642"
+      "assessment": "P644 adds server-enforced outlet/member/product/variant limits, portal entitlement gates, subscription lifecycle controls and manual invoice/external-transfer evidence review. Provider payments, metering, tax, proration, dunning and authenticated DB/browser acceptance remain open; no payment is initiated.",
+      "target_phase": "P627/P633/P644"
     },
     {
       "id": "PLT-003",

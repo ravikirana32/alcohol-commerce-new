@@ -25,10 +25,34 @@
 - Provisioning creates a pending tenant. No user credentials or owner membership are created by this phase.
 - No consumer discovery or AI feature flag is enabled.
 
-## Known gaps
+## Remaining boundaries after P644
 
-- Subscription renewal, metered usage, proration, invoice generation, tax handling, dunning, cancellation policy and payment provider integration remain incomplete.
-- Tenant owner invitation/provisioning handoff and tenant support/impersonation workflow remain incomplete; no impersonation endpoint is introduced.
-- Tenant limits and entitlements are stored and displayed but are not yet enforced consistently at every API/UI capability boundary.
-- No full platform-admin PostgreSQL/browser E2E run was possible in this execution environment.
-- Review migration compatibility against a clean database and the full upgrade path before applying outside a disposable environment.
+- Provider-based billing, tax calculation, payment capture, proration, metering, dunning, and automated non-payment suspension remain disabled and require separate integrations/policy approval.
+- Invitation delivery remains manual. Authenticated runtime acceptance and all mutation workflows still require disposable-database/browser acceptance.
+- Platform support is internal case tracking only; no tenant impersonation or external delivery exists.
+- Plan-limit enforcement covers outlets, tenant members/invitations, products and product variants. It does not claim metering or quota enforcement for other tables/resources.
+- Entitlement enforcement covers the Brand Portal, Distributor Portal and Trade Portal tenant APIs. Missing entitlement keys preserve access; legal/licence gates remain independent.
+- Clean-install and upgrade-path PostgreSQL migration execution remains required before deployment.
+
+## P643 Platform Admin usability and onboarding follow-up
+
+The Platform Admin workspace was revised after the P627 acceptance guide exposed that the provision and plan forms occupied the main page and tenant actions were compressed into table cells.
+
+- Provisioning and plan create/edit now open accessible dialog forms; directory and plan catalogues use dedicated responsive tables with explicit row actions rather than inline editing.
+- Tenant details now show members, invitation status, and recent audited platform events. Lifecycle changes and subscription assignment are grouped in a tenant management dialog with reason validation and confirmation for consequential actions.
+- Platform admins can create and revoke one-time tenant-administrator invitations. Role mapping is derived from the tenant type (retailer → retail owner, bar operator → bar owner, brand → brand administrator, distributor → distributor administrator). Invitation creation returns its secret token once; delivery remains manual through an approved channel.
+- `/accept-invitation` provides the password setup/confirmation experience. Existing active accounts must prove their current password; active or pending memberships cannot be overwritten, while a valid explicit invite can reactivate a suspended/revoked membership. Acceptance does not activate a pending/suspended tenant.
+- No email provider, impersonation, billing collection, licence approval, or enforcement of plan limits/entitlements was added.
+- Authenticated PostgreSQL/browser end-to-end acceptance remains required; static/API boundary checks are not a substitute.
+
+## P644 standalone Platform Admin controls
+
+- Added platform-scoped, audited tenant-member role/status updates and outlet assignment. Tenant ownership is checked server-side, role options are tenant-type-specific, and the final active tenant administrator is protected.
+- Supported plan-limit keys are `outlets`, `members`, `products`, and `product_variants`. PostgreSQL triggers enforce these limits across API insert/update paths, using transaction-scoped advisory locks to avoid concurrent over-allocation. Missing keys or tenants without an eligible subscription remain unlimited for compatibility.
+- Supported entitlement keys are `brand_portal`, `distributor_portal`, and `trade_portal`. An explicit `false` denies the matching tenant API; missing keys preserve existing access. Platform administrators bypass tenant plan gates.
+- Added subscription status and end-date/trial-end management with required reasons and lifecycle/audit records. No automatic expiry job or tenant suspension is performed.
+- Added manual draft/issued/void invoices and review of externally completed transfer evidence. Accepted evidence changes an invoice to paid only when the reviewed evidence total exactly matches the invoice. The application never initiates a payment, settlement or GL posting; tax calculation is not included.
+- Added internal support cases, status/resolution updates and internal-only notes. No impersonation or tenant-facing message delivery is provided.
+- `304_p644_platform_admin_completion.sql` adds the tables, fields, indexes and limit triggers. Apply through the normal migration startup against a disposable database before acceptance.
+- Updated the Platform Admin UI with tenant member/access controls, subscription lifecycle, manual billing/evidence review, and internal support workflows.
+- Focused API boundary/entitlement tests and web build pass. Database-trigger execution and authenticated browser mutations remain NOT RUN pending a disposable PostgreSQL environment.

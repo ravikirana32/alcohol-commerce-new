@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import POSWorkspace from './components/POSWorkspace';
 import ShiftWorkspace from './components/ShiftWorkspace';
 import RetailSalesWorkspace from './components/RetailSalesWorkspace';
@@ -24,14 +24,16 @@ import PlatformBrandWorkspace from './components/PlatformBrandWorkspace';
 import PlatformDistributorWorkspace from './components/PlatformDistributorWorkspace';
 import PlatformOrganisationWorkspace from './components/PlatformOrganisationWorkspace';
 import PlatformTradeWorkspace from './components/PlatformTradeWorkspace';
+import PlatformOverviewWorkspace from './components/PlatformOverviewWorkspace';
 import CustomerExperienceWorkspace from './components/CustomerExperienceWorkspace';
 import ReportsWorkspace from './components/ReportsWorkspace';
 import PlatformAdminWorkspace from './components/PlatformAdminWorkspace';
+import InvitationAcceptancePage from './components/InvitationAcceptancePage';
 import { APP_VERSION } from './config/version';
 import { PermissionProvider } from './ActionGuard';
 import {
   LayoutDashboard, Store, Wine, Package, Building2, Truck, Users,
-  BarChart3, ShieldCheck, Settings, CircleHelp, Menu, Bell, Search,
+  BarChart3, ShieldCheck, Settings, CircleHelp, Menu, Search,
   ArrowUpRight, Activity, Boxes, ReceiptText, ClipboardCheck, LogOut,
   LockKeyhole, Mail, AlertCircle
 } from 'lucide-react';
@@ -110,6 +112,9 @@ function App() {
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('acp_access_token'));
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch(`${API}/api/health/live`)
@@ -119,6 +124,10 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (window.location.pathname === '/accept-invitation') {
+      setAuthChecked(true);
+      return;
+    }
     if (!token) { setAuthChecked(true); return; }
     setAuthChecked(false);
     fetch(`${API}/api/v1/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
@@ -134,6 +143,18 @@ function App() {
       .finally(() => setAuthChecked(true));
   }, [token]);
 
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
+
   const logout = async () => {
     if (token) {
       try { await fetch(`${API}/api/v1/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch { /* local logout still proceeds */ }
@@ -143,6 +164,9 @@ function App() {
     setUser(null);
   };
 
+  if (window.location.pathname === '/accept-invitation') {
+    return <InvitationAcceptancePage initialToken={window.location.hash.slice(1)} />;
+  }
   if (!authChecked) return <div className="auth-loading">Loading secure workspace…</div>;
   if (!token || !user) return <Login apiStatus={apiStatus} onLogin={(newToken, profile) => {
     setAuthChecked(false);
@@ -155,6 +179,8 @@ function App() {
   const groups = [...new Set(allowedNavigation.map((item) => item.group))];
   const activeAllowed = allowedNavigation.some((item) => item.label === active);
   const setActiveAllowed = (label: string) => { if (canAccess(label, user)) setActive(label); };
+  const searchResults = allowedNavigation.filter((item) => item.label !== 'Overview'
+    && item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6);
 
   return (
     <PermissionProvider permissions={user.permissions ?? []}>
@@ -180,10 +206,30 @@ function App() {
       <main className="main">
         <header className="topbar">
           <div className="crumb">Platform <span>/</span> {active}</div>
-          <div className="top-actions"><div className="search"><Search size={15}/><span>Search modules...</span><kbd>⌘ K</kbd></div><button className="icon-button"><Bell size={18}/></button><div className="api-pill online"><span/> API {apiStatus}</div></div>
+          <div className="top-actions"><div className="search" onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
+          }}>
+            <Search size={15}/>
+            <input ref={searchInputRef} aria-label="Search workspaces" placeholder="Search modules..." value={searchQuery}
+              role="combobox" aria-autocomplete="list" aria-expanded={searchOpen && Boolean(searchQuery.trim())}
+              onFocus={() => setSearchOpen(true)} onChange={(event) => { setSearchQuery(event.target.value); setSearchOpen(true); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && searchResults[0]) {
+                  setActiveAllowed(searchResults[0].label);
+                  setSearchQuery('');
+                  setSearchOpen(false);
+                }
+              }}/>
+            <kbd>⌘ K</kbd>
+            {searchOpen && searchQuery.trim() && <div className="search-results" role="listbox">
+              {searchResults.length ? searchResults.map((item) => <button key={item.label} type="button" role="option" onClick={() => {
+                setActiveAllowed(item.label); setSearchQuery(''); setSearchOpen(false);
+              }}>{item.label}</button>) : <span>No accessible workspaces found</span>}
+            </div>}
+          </div><div className="api-pill online"><span/> API {apiStatus}</div></div>
         </header>
         <div className="content">
-          <div className="page-heading"><div><div className="eyebrow">PLATFORM WORKSPACE</div><h1>{active === 'Overview' ? 'Business overview' : active}</h1><p>Retail operations, peg-based bar management and brand connectivity.</p></div><div className="heading-actions"><span className="api-pill online"><span/> Authenticated</span><button className="primary-button" onClick={() => setActive('Products')}>Explore product setup <ArrowUpRight size={16}/></button></div></div>
+          <div className="page-heading"><div><div className="eyebrow">PLATFORM WORKSPACE</div><h1>{active === 'Overview' ? 'Business overview' : active}</h1><p>Retail operations, peg-based bar management and brand connectivity.</p></div><div className="heading-actions"><span className="api-pill online"><span/> Authenticated</span>{canAccess('Products', user) && <button className="primary-button" onClick={() => setActiveAllowed('Products')}>Explore product setup <ArrowUpRight size={16}/></button>}</div></div>
           {!activeAllowed ? (
             <div className="notice" role="alert"><LockKeyhole size={17}/><div><strong>Access restricted</strong><span>Your account does not have permission to open this workspace. Contact your organisation administrator if access is required.</span></div></div>
           ) : active === 'Retail POS' || active === 'Bar POS' ? (
@@ -248,7 +294,9 @@ function App() {
           ) : active === 'Bar Menu & Recipes' ? (
             <BarMenuWorkspace token={token!}/>
           ) : active === 'Overview' ? (
-            <>
+            user.isPlatformAdmin
+              ? <PlatformOverviewWorkspace token={token!} onNavigate={setActiveAllowed}/>
+              : <>
               <div className="notice"><Activity size={17}/><div><strong>Development workspace</strong><span>Open the available operational and administration workspaces below. Regulated actions remain subject to their own approval and licence checks.</span></div></div>
               <section className="panel modules"><div className="panel-head"><div><h2>Available workspaces</h2><p>Select a workspace to open its current workflows.</p></div></div><div className="module-grid">
                 {[

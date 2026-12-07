@@ -93,7 +93,19 @@ invitationAcceptanceRouter.post('/organisation/invitations/accept', async (req,r
       const created=await client.query(`INSERT INTO users(email,display_name,password_hash,status) VALUES($1,$2,$3,'ACTIVE') RETURNING id`,[invite.email,invite.display_name,hash]);
       userId=created.rows[0].id;
     }
-    await client.query(`INSERT INTO organisation_memberships(user_id,organisation_id,role_code,status) VALUES($1,$2,$3,'ACTIVE') ON CONFLICT(user_id,organisation_id) DO UPDATE SET role_code=EXCLUDED.role_code,status='ACTIVE'`,[userId,invite.organisation_id,invite.role_code]);
+    const membership = await client.query(
+      `INSERT INTO organisation_memberships(user_id,organisation_id,role_code,status)
+       VALUES($1,$2,$3,'ACTIVE')
+       ON CONFLICT(user_id,organisation_id) DO UPDATE
+         SET role_code=EXCLUDED.role_code,status='ACTIVE'
+         WHERE organisation_memberships.status IN ('SUSPENDED','REVOKED')
+       RETURNING user_id`,
+      [userId,invite.organisation_id,invite.role_code]
+    );
+    if (!membership.rowCount) {
+      await client.query('ROLLBACK');
+      return fail(res, 'MEMBERSHIP_EXISTS', 'This account already has an active or pending membership in the invited organisation', 409);
+    }
     await client.query("UPDATE organisation_invitations SET status='ACCEPTED',accepted_by=$1,accepted_at=NOW() WHERE id=$2",[userId,invite.id]);
     await client.query(`INSERT INTO audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,'USER_INVITATION_ACCEPTED','USER',$2,$3)`,[invite.organisation_id,userId,{invitationId:invite.id,roleCode:invite.role_code}]);
     await client.query('COMMIT');

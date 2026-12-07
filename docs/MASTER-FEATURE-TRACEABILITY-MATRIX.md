@@ -1,6 +1,6 @@
 # Master Product Feature Traceability Matrix
 
-**Latest phase:** P643
+**Latest phase:** P644 (Platform Admin follow-up)
 **Version:** `0.643.0-dev`
 **Baseline:** P513-P642 cumulative v0.642.0-dev
 
@@ -8,8 +8,8 @@ Status reflects source evidence only; it is not runtime, business or production 
 
 | ID | Feature area | Status | Source evidence / assessment | Target phase |
 |---|---|---|---|---|
-| PLT-001 | Platform Super Admin | `PARTIAL_FLOW` | apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/App.tsx; apps/api/src/routes/platform.ts; apps/api/src/routes/tenant.ts — P627 adds tenant directory, pending provisioning, reasoned activation/suspension/closure, lifecycle audit events, dedicated Super Admin UI and authentication denial for non-ACTIVE tenants. Full authenticated PostgreSQL/browser E2E, independent security review and operational support workflows remain open. | P627/P642 |
-| PLT-002 | SaaS subscriptions | `PARTIAL_FLOW` | apps/web/src/components/PlatformAdminWorkspace.tsx; apps/api/src/routes/platform.ts; apps/api/src/db/040_p40_enterprise_multi_tenant.sql; apps/api/src/db/290_p627_saas_tenant_lifecycle.sql — P627 adds plan catalogue CRUD, plan limits/entitlements, trial subscription assignment and tenant subscription display. Renewals, metered billing, invoice/payment collection, dunning, proration and authenticated DB/browser acceptance remain open; collection is disabled. | P627/P633/P642 |
+| PLT-001 | Platform Super Admin | `PARTIAL_FLOW` | apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/components/PlatformAdminAdvancedControls.tsx; apps/web/src/components/InvitationAcceptancePage.tsx; apps/api/src/routes/platform.ts; apps/api/src/routes/organisationAccess.ts — P627 tenant lifecycle, P643 modal/invitation flows and P644 member/outlet-access administration plus internal-only support cases. Authenticated PostgreSQL/browser E2E, independent security review and impersonation (intentionally unavailable) remain open. | P627/P643/P644 |
+| PLT-002 | SaaS subscriptions | `PARTIAL_FLOW` | apps/web/src/components/PlatformAdminWorkspace.tsx; apps/web/src/components/PlatformAdminAdvancedControls.tsx; apps/api/src/routes/platform.ts; apps/api/src/middleware/requireEntitlement.ts; apps/api/src/db/304_p644_platform_admin_completion.sql — P644 adds server-enforced outlet/member/product/variant limits, portal entitlement gates, subscription lifecycle controls and manual invoice/external-transfer evidence review. Provider payments, metering, tax, proration, dunning and authenticated DB/browser acceptance remain open; no payment is initiated. | P627/P633/P644 |
 | PLT-003 | White-label configuration | `PARTIAL_FLOW` | apps/api/src/routes/tenant.ts; apps/web/src/App.tsx — Tenant configuration foundation exists; complete self-service white-label workflow not evidenced. | P627 |
 | IAM-001 | Authentication | `PARTIAL_FLOW` | apps/api/src/routes/auth.ts; apps/web/src/App.tsx — Login and /auth/me/logout plus P626 JWT-session subject binding and membership-validated organisation switching; password recovery/MFA, full outlet matrix and runtime E2E remain open. | P626 |
 | IAM-002 | Organisation and outlet hierarchy | `PARTIAL_FLOW` | apps/api/src/routes/organisationAccess.ts; apps/api/src/routes/capabilities.ts; apps/web/src/components/OrganisationWorkspace.tsx — Organisation workspace and API foundations exist; complete outlet lifecycle and role/outlet acceptance not proven. | P626 |

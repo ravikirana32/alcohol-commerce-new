@@ -209,6 +209,7 @@
     "test:ci": "npm run check:syntax && npm run verify:migrations && npm run verify:p624 && npm run test:api:p625 && npm run typecheck && npm run build",
     "verify:p626": "node scripts/verify-p626-identity-rbac.mjs",
     "verify:p627": "node scripts/verify-p627-platform-admin.mjs",
+    "verify:p644": "node scripts/verify-p644-platform-admin.mjs",
     "verify:p628": "node scripts/verify-p628-retail-pos.mjs",
     "verify:p629": "node scripts/verify-p629-bar-pos.mjs",
     "test:api:p629": "npm run test --workspace @acp/api -- --run src/services/barKotLifecycle.test.ts",

@@ -1,4 +1,4 @@
-# Cumulative Gap Register — P513–P643
+# Cumulative Gap Register — P513–P644
 
 This register extends the P513–P559 cumulative register. All prior unresolved gaps remain open unless a phase report explicitly closes them.
 
@@ -767,18 +767,18 @@ The detailed P513–P600 gap record is retained above. Earlier P534–P559 work 
 
 ## P627 — Platform Super Admin and SaaS tenant lifecycle
 
-**Delivered:** Added a dedicated permission-gated Platform Admin workspace; tenant directory and pending tenant provisioning; reason-required, audited tenant status transitions with terminal CLOSED state; subscription plan catalogue with limits and boolean entitlements; trial subscription assignment; lifecycle event history; and server-side platform-admin/null-organisation guard. P627 adds migration 290.
+**Delivered:** Added a dedicated permission-gated Platform Admin workspace; tenant directory and pending tenant provisioning; reason-required, audited tenant status transitions with terminal CLOSED state; subscription plan catalogue and trial assignment; lifecycle event history; and server-side platform-admin/null-organisation guard. P643 adds modal workflows, paginated tables, tenant member/invitation/audit details, and one-time/revocable tenant-administrator invitation plus acceptance. P644 adds audited tenant member/outlet-access controls, server-enforced supported limits and portal entitlements, manual subscription/invoice/external-transfer-evidence workflows, and internal support cases without impersonation.
 
 **Still open / carry forward:**
 1. Execute clean PostgreSQL install and P626→P627 upgrade, migration rerun, transaction rollback and concurrent lifecycle tests.
 2. Execute authenticated platform-admin API-to-PostgreSQL tests; prove normal tenant users, suspended/demoted admins, expired/revoked sessions and stale tokens are denied.
-3. Add owner provisioning/invitation handoff and tenant support workflow; no impersonation capability is implemented.
-4. Enforce configured plan limits and entitlements at every relevant API and UI boundary; stored JSON configuration alone is not enforcement.
-5. Implement renewal, usage metering, proration, invoicing, tax, payment collection, dunning and cancellation policy in dedicated later phases. Live payment capture remains disabled.
+3. Execute end-to-end acceptance of tenant administrator invitation role mapping, one-time token/expiry/revocation, existing-account password proof, active-membership denial, suspended/revoked membership reactivation and pending-tenant sign-in behavior; execute P644 member/access and internal support flows on disposable tenants.
+4. Execute disposable-PostgreSQL acceptance for P644's enforced limit keys and tenant portal entitlement keys, including concurrency and all create/import paths.
+5. Implement provider-based renewal billing, usage metering, proration, tax, payment collection, settlement and dunning in dedicated later phases. P644 invoice/evidence records do not initiate payment; tenant impersonation is intentionally unavailable.
 6. Complete browser E2E, responsive/accessibility acceptance, semantic typecheck/build, independent security review and SaaS commercial owner acceptance.
 7. Verify tenant suspension/closure effects across active sessions, outlets, devices, offline queues and pending financial operations before any production use.
 
-**Evidence boundary:** P627 static verifier and source-level checks do not prove runtime database or browser behavior. PLT-001 and PLT-002 remain `PARTIAL_FLOW`; P585 release gates remain `NOT_RUN`; production remains NO-GO.
+**Evidence boundary:** P627/P643/P644 source checks do not prove P644 PostgreSQL trigger execution or authenticated browser mutation behavior. PLT-001 and PLT-002 remain `PARTIAL_FLOW` until disposable database/browser acceptance and independent review; P585 release gates remain `NOT_RUN`; production remains NO-GO.
 
 
 ## P628 — Retail Admin and Retail POS

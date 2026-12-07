@@ -102,11 +102,11 @@ app.get('/api/meta', (_req, res) => {
 app.use('/api/health', healthRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/tenant', tenantRouter);
+app.use('/api/v1/platform', platformRouter);
 app.use('/api/v1', invitationAcceptanceRouter);
 app.use('/api/v1', organisationAccessRouter);
 app.use('/api/v1', catalogueRouter);
 app.use('/api/v1', promotionsRouter);
-app.use('/api/v1/platform', platformRouter);
 app.use('/api/v1', operationsRouter);
 app.use('/api/v1', consumerDiscoveryRouter);
 app.use('/api/v1', customerExperienceRouter);
@@ -152,7 +152,17 @@ app.use((_req, res) => {
 });
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const candidate = err as { status?: number; statusCode?: number; type?: string };
+  const candidate = err as { status?: number; statusCode?: number; type?: string; code?: string; message?: string; detail?: string };
+  if (candidate?.code === 'P0001' && candidate.message === 'PLAN_LIMIT_EXCEEDED') {
+    return res.status(409).json({
+      error: {
+        code: 'PLAN_LIMIT_EXCEEDED',
+        message: 'The current subscription plan limit has been reached.',
+        details: candidate.detail
+      },
+      requestId: res.locals.requestId
+    });
+  }
   const status = candidate?.statusCode ?? candidate?.status ?? 500;
   const isClientError = Number.isInteger(status) && status >= 400 && status < 500;
   const code = candidate?.type === 'entity.parse.failed'

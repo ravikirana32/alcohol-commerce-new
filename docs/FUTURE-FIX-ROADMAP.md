@@ -287,9 +287,9 @@ P626 does not close IAM feature rows. Keep `IAM-001` through `IAM-004` at `PARTI
 2. Apply migration 290 to disposable PostgreSQL from empty and from P626; verify rerun/idempotency and preserve migration logs.
 3. Test tenant provisioning, status transition graph, lifecycle event audit, plan create/update, subscription assignment and rollback using authenticated HTTP-to-PostgreSQL tests.
 4. Prove platform routes deny normal organisation users, stale sessions, revoked sessions, disabled/demoted platform admins and malformed tenant/plan IDs.
-5. Verify tenant limits and entitlements at all relevant service boundaries before advertising or relying on them.
-6. Implement owner onboarding/invitations and support workflow; explicitly exclude unsafe implicit impersonation.
-7. Add recurring billing lifecycle, invoice/tax/payment collection and dunning only behind provider, finance and legal approval gates.
+5. Execute disposable-PostgreSQL acceptance for P644's supported limits (`outlets`, `members`, `products`, `product_variants`) and portal entitlements (`brand_portal`, `distributor_portal`, `trade_portal`); do not infer runtime quota correctness from source tests.
+6. Tenant administrator invitation/acceptance and internal-only support cases are implemented; execute P643 invitation and P644 case/member workflows. Tenant impersonation is intentionally not implemented.
+7. Add provider-based recurring billing, tax calculation, payment collection, settlement and dunning only behind provider, finance and legal approval gates; current P644 invoices and external-transfer evidence are manual records only.
 8. Complete Playwright browser, responsive and accessibility acceptance and obtain independent SaaS/security owner sign-off.
 9. Verify suspension/closure impact on outlet operations, devices, offline queues, integrations and financial reconciliation before release.
 

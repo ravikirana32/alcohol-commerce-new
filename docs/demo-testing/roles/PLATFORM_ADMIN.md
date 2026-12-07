@@ -19,14 +19,23 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 
 | Test ID | Test | Expected result |
 |---|---|---|
-| PLATFORM_ADMIN-TC-01 | Open the platform dashboard and confirm the three demo organisations are visible. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-02 | Open organisation details and inspect active/inactive lifecycle controls. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-03 | Review the retail and bar outlet records; verify outlet scope and organisation ownership. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-04 | Open role/permission administration and inspect the 13 seeded role codes. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-05 | Review Brand and Distributor profile queues; confirm demo profiles remain PENDING. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-06 | Open POS Device Fleet; inspect the pending demo device and queued CONFIG_REFRESH command. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-07 | Open audit/security views and confirm demo data is clearly identifiable. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| PLATFORM_ADMIN-TC-08 | Attempt an action outside the allowed local demo scope; confirm permission and tenant boundaries are enforced. | API returns 403/404; no record, permission or state changes and no cross-tenant data is disclosed. |
+| PLATFORM_ADMIN-TC-01 | Open Overview, then Platform Admin. Confirm tenant and active-plan counts match the seeded database. | Both workspaces load; directory counts reflect the applied filters and server-side pagination. |
+| PLATFORM_ADMIN-TC-02 | Click **Add tenant**, inspect required fields, cancel, then reopen and provision a disposable test tenant with a reason. | Form opens in a modal; cancel creates nothing; successful provision creates a PENDING tenant and no payment or regulated operation. |
+| PLATFORM_ADMIN-TC-03 | Filter/search the tenant directory, move between pages, clear filters and refresh. | Search/status filters and pagination reflect server results; no inline edit is needed to access actions. |
+| PLATFORM_ADMIN-TC-04 | Open **Manage** for a disposable tenant. Try a short reason, then test activation/suspension/closure using the allowed lifecycle sequence. | Invalid reason is rejected; consequential actions ask for confirmation; each permitted transition is audited; CLOSED is terminal. Do not close a seeded tenant. |
+| PLATFORM_ADMIN-TC-05 | Assign a plan to a disposable tenant; replace an existing live/trial plan only after confirmation. | Assignment requires a reason; the UI warns before cancelling a current subscription; assignment is trial-only and does not collect payment. |
+| PLATFORM_ADMIN-TC-06 | Create a test plan, edit limits/entitlements/amount/name, and deactivate/reactivate it. | Create and edit forms are modal; invalid JSON/value types are rejected; changes are audited; deactivation does not cancel existing subscriptions. |
+| PLATFORM_ADMIN-TC-07 | Open **Details** for a tenant. Review member list, invitation states and recent audit events. | Tenant-scoped data loads in the details modal; empty/error states are visible; no cross-tenant records are disclosed. |
+| PLATFORM_ADMIN-TC-08 | Invite a tenant administrator for each tenant type using a test address; copy the one-time link, accept it, and sign in after tenant activation. | Correct administrator role is assigned; token is returned once and accepted once; new user sets a confirmed password, existing user proves current password; no automatic email is claimed. |
+| PLATFORM_ADMIN-TC-09 | Revoke a pending invitation with a reason, then try the revoked/expired link; attempt an invitation for an existing tenant member. | Revocation is audited and blocks acceptance; expired/reused tokens fail; existing membership is not overwritten. |
+| PLATFORM_ADMIN-TC-10 | Attempt platform endpoints as a tenant owner, ordinary user, expired/revoked session and non-platform administrator. | API denies each caller; hiding UI controls is not the security boundary. |
+| PLATFORM_ADMIN-TC-11 | Attempt to use seeded tenants for destructive lifecycle or plan replacement tests. | Do not perform destructive actions on seeded tenants; use a disposable database for destructive acceptance and preserve seeded fixtures. |
+| PLATFORM_ADMIN-TC-12 | On a disposable tenant, change a member role/status and assign/remove outlet access; try a foreign tenant outlet ID and attempt to revoke the last active tenant administrator. | Changes require a reason and are audited; foreign outlet IDs are rejected; the last active tenant administrator is protected. |
+| PLATFORM_ADMIN-TC-13 | Configure plan limits for outlets, members, products and product variants; attempt one creation beyond each limit through both single-create and bulk/API paths. Also try an unknown limit key. | All four supported limits are enforced server-side with `PLAN_LIMIT_EXCEEDED`; unknown keys are rejected; missing keys remain unlimited. |
+| PLATFORM_ADMIN-TC-14 | Set each portal entitlement to false and call the corresponding Brand, Distributor or Trade tenant API; then remove the key and retest. | Explicit false is denied with `SUBSCRIPTION_ENTITLEMENT_REQUIRED`; absent keys preserve access; platform administration remains available. |
+| PLATFORM_ADMIN-TC-15 | Adjust a disposable subscription's status, trial end and renewal/end date with a reason; test expiry/cancellation and a manual renewal. | Valid changes are audited; dates are validated; no payment is charged and tenant access is not automatically suspended. |
+| PLATFORM_ADMIN-TC-16 | Create a draft invoice, issue or void it, record evidence of a transfer completed outside the app, review it, and test partial/over-total evidence. | Only issued invoices accept evidence; accepted evidence cannot exceed invoice amount; invoice becomes paid only when accepted total equals amount; no payment/settlement/GL is initiated. |
+| PLATFORM_ADMIN-TC-17 | Create and triage an internal support case, add notes, resolve it with a resolution, and attempt tenant impersonation. | Case actions and internal notes are audited; resolution is required to close/resolve; no impersonation or tenant-facing delivery exists. |
 
 ## Cross-role security checks
 
@@ -44,5 +53,5 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | Date/time |  |
 | Build/version | `0.643.0-dev` |
 | Browser |  |
-| Result | NOT RUN |
+| Result | NOT RUN — P644 database/browser acceptance requires a disposable PostgreSQL environment |
 | Defects |  |

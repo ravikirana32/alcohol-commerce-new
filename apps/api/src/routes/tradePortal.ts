@@ -4,9 +4,10 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireEntitlement } from '../middleware/requireEntitlement.js';
 
 export const tradePortalRouter = Router();
-tradePortalRouter.use(authenticate, requireOrgScope);
+tradePortalRouter.use(authenticate, requireOrgScope, requireEntitlement('trade_portal'));
 const uuid = z.string().uuid();
 const org = (req: any) => req.auth.organisationId as string;
 const fail = (res: any, code: string, message: string, status = 400) =>

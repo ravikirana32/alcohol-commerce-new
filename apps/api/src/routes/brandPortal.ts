@@ -4,10 +4,11 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
 import { requirePermission } from '../middleware/requirePermission.js';
+import { requireEntitlement } from '../middleware/requireEntitlement.js';
 import { assertBrandCampaignTransition, validateBrandClaim, type BrandCampaignStatus } from '../services/brandPortalPolicy.js';
 
 export const brandPortalRouter = Router();
-brandPortalRouter.use(authenticate, requireOrgScope);
+brandPortalRouter.use(authenticate, requireOrgScope, requireEntitlement('brand_portal'));
 const uuid = z.string().uuid();
 const org = (req: any) => req.auth.organisationId as string;
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
