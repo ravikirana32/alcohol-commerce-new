@@ -2,7 +2,9 @@
 
 ## Static checks passed
 
-- P533 static acceptance: 24/24.
+- P533 static acceptance: updated after platform-admin Compliance workspace changes (see current verifier output).
+- Focused excise helper and API-boundary Vitest: 12 tests covering platform-only cross-tenant outlet/decision reads, tenant-scoped condition access, platform hours submission tenant attribution, cross-tenant submission denial, source-backed correction of rejected packs, and required/terminal-state licence review behavior.
+- Web TypeScript build and Vite production build passed after the Compliance UI changes.
 - P530 posting regression verifier: 22/22.
 - P531 bar measure regression verifier: 31/31.
 - P528 authoritative regression verifier: 16/16 (includes P533 excise check).
@@ -21,6 +23,7 @@
 - Concurrent rule-pack activation, licence-hours review, dry-day review and checkout-vs-dry-day races.
 - Failure injection/rollback, tenant IDOR and permission matrix tests.
 - Browser E2E for operator attestations and Compliance administration.
+- Authenticated Platform Administrator browser workflow against live API/database, including creating a source-backed rule pack, reviewing a tenant licence, and licence-hours/dry-day maker-checker flows.
 - Offline alcohol posting is intentionally blocked until P538 secure-clock attestation; P525 device enrolment has no cryptographic clock proof.
 - Legal review/approval by qualified Karnataka excise counsel/authority.
 

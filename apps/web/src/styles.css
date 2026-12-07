@@ -335,3 +335,64 @@
 .invitation-foot{margin-top:18px!important;padding-top:12px;border-top:1px solid #edf0f4;font-size:10px!important}
 @media(max-width:760px){.platform-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-admin-title,.platform-section-heading{align-items:stretch;flex-direction:column}.platform-toolbar-actions{justify-content:flex-start}.platform-admin-section,.platform-admin-summary{padding:15px}.platform-dialog-content{padding:16px}}
 @media(max-width:540px){.platform-form-grid{grid-template-columns:1fr}.platform-field-wide,.platform-modal-actions{grid-column:1}.platform-revoke-form{grid-template-columns:1fr}.platform-pagination{align-items:flex-start;flex-direction:column}.platform-table{min-width:760px}}
+
+/* P533 compliance workspace */
+.compliance-workspace{display:grid;gap:18px;max-width:1180px;color:#26364a}
+.compliance-heading,.compliance-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.compliance-heading{padding:21px 23px;border:1px solid #e3e9ef;border-radius:13px;background:#fff}
+.compliance-heading h2{margin:7px 0;font-size:22px}
+.compliance-heading p,.compliance-section-heading p{margin:0;color:#6b7b8d;font-size:12px;line-height:1.55}
+.compliance-heading-actions,.compliance-actions,.compliance-dialog-actions,.compliance-pagination>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compliance-status-pill,.compliance-badge{display:inline-flex;align-items:center;border-radius:20px;padding:6px 10px;background:#fff7e6;color:#805b14;font-size:10px;font-weight:750;white-space:nowrap}
+.compliance-card{display:grid;gap:14px;padding:20px 22px;border:1px solid #e3e9ef;border-radius:13px;background:#fff}
+.compliance-section-heading{align-items:center}
+.compliance-section-heading h3{margin:0 0 5px;font-size:15px;color:#26364a}
+.compliance-section-heading p{font-size:11px}
+.compliance-notice,.compliance-danger-note{margin:0;padding:12px 14px;border:1px solid #f1e4c4;border-radius:9px;background:#fffaf0;color:#79652f;font-size:11px;line-height:1.6}
+.compliance-danger-note{border-color:#f0d7d2;background:#fff5f3;color:#8f3f36}
+.compliance-list{display:grid;gap:10px}
+.compliance-record{display:grid;gap:11px;padding:15px;border:1px solid #e7edf2;border-radius:10px;background:#fff}
+.compliance-record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.compliance-record-heading>div{display:grid;gap:5px;min-width:0}
+.compliance-record-heading strong{font-size:12px;overflow-wrap:anywhere}
+.compliance-record-heading span:not(.compliance-badge){color:#718096;font-size:11px;line-height:1.5}
+.compliance-meta{display:flex;gap:7px 16px;flex-wrap:wrap;color:#718096;font-size:10px}
+.compliance-source{width:fit-content;color:#147d68;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.compliance-actions{padding-top:2px}
+.compliance-badge-pending_review,.compliance-badge-pending{background:#fff7e6;color:#805b14}
+.compliance-badge-active,.compliance-badge-verified,.compliance-badge-allow{background:#e8f7f0;color:#137b58}
+.compliance-badge-rejected,.compliance-badge-suspended,.compliance-badge-deny{background:#fff0ed;color:#a23d32}
+.compliance-badge-draft,.compliance-badge-approved{background:#edf3fa;color:#49627a}
+.compliance-rule-list{display:grid;gap:9px;padding-top:10px;border-top:1px solid #edf0f4}
+.compliance-rule{display:grid;gap:7px;padding:12px;border-radius:8px;background:#f7f9fb}
+.compliance-rule strong{font-size:11px}
+.compliance-rule pre,.compliance-hours{max-height:180px;overflow:auto;margin:0;padding:10px;border-radius:7px;background:#eef2f6;color:#334155;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.compliance-rule span,.compliance-review-note{margin:0;color:#6b7b8d;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.compliance-outlet-selector,.compliance-filter{display:flex;align-items:center;gap:9px}
+.compliance-outlet-selector{max-width:680px}
+.compliance-outlet-selector label,.compliance-filter label{font-size:11px;font-weight:650;color:#526174;white-space:nowrap}
+.compliance-outlet-selector select,.compliance-filter select{min-width:0;min-height:38px;flex:1;padding:8px 10px;border:1px solid #d5dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-size:11px}
+.compliance-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px;color:#718096;font-size:10px}
+.compliance-empty,.compliance-loading{margin:0;padding:14px;border:1px dashed #d6dee7;border-radius:8px;color:#718096;font-size:11px;line-height:1.5}
+.compliance-alert{padding:10px 12px;border-radius:8px;font-size:11px;line-height:1.5}
+.compliance-alert-error{background:#fff0ef;color:#a33c3c}
+.compliance-alert-success{background:#eaf7ef;color:#167443}
+.compliance-legal-note{margin:0;padding:13px 15px;border:1px solid #e7edf2;border-radius:9px;background:#f7f9fb;color:#68788a;font-size:10px;line-height:1.65}
+.compliance-dialog{width:min(760px,calc(100vw - 28px))}
+.compliance-form{display:grid;gap:13px}
+.compliance-form label{display:grid;gap:6px;color:#526174;font-size:11px;font-weight:650}
+.compliance-form input,.compliance-form select,.compliance-form textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d5dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-size:12px}
+.compliance-form textarea{min-height:88px;resize:vertical}
+.compliance-form input:focus,.compliance-form select:focus,.compliance-form textarea:focus,.compliance-outlet-selector select:focus,.compliance-filter select:focus{outline:2px solid #147d6850;outline-offset:1px;border-color:#147d68}
+.compliance-form-help{margin:0;color:#6b7b8d;font-size:11px;line-height:1.6}
+.compliance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compliance-form-wide{grid-column:1/-1}
+.compliance-json-input{min-height:130px!important;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace!important}
+.compliance-hours-grid{display:grid;gap:8px}
+.compliance-day-row{display:grid;grid-template-columns:90px repeat(2,minmax(0,1fr));align-items:end;gap:10px;padding:9px;border:1px solid #e8edf2;border-radius:8px}
+.compliance-day-row>strong{padding:10px 0;color:#334155;font-size:11px}
+.compliance-day-row label{font-size:10px}
+.compliance-dialog-actions{justify-content:flex-end;padding-top:7px;border-top:1px solid #edf0f4}
+.compliance-dialog-actions .platform-button{min-width:110px}
+@media(max-width:760px){.compliance-heading,.compliance-section-heading{align-items:stretch;flex-direction:column}.compliance-heading-actions{justify-content:space-between}.compliance-card{padding:15px}.compliance-outlet-selector{align-items:stretch;flex-direction:column}.compliance-outlet-selector select{width:100%}.compliance-day-row{grid-template-columns:1fr 1fr}.compliance-day-row>strong{grid-column:1/-1;padding:2px 0}.compliance-pagination{align-items:flex-start;flex-direction:column}}
+@media(max-width:540px){.compliance-form-grid{grid-template-columns:1fr}.compliance-form-wide{grid-column:1}.compliance-record-heading{align-items:flex-start}.compliance-actions .platform-button{flex:1}.compliance-day-row{grid-template-columns:1fr}.compliance-day-row>strong{grid-column:1}.compliance-dialog-actions{justify-content:stretch}.compliance-dialog-actions .platform-button{flex:1}}

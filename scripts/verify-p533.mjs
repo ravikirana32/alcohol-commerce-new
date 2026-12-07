@@ -33,7 +33,11 @@ const checks=[
  ['offline posting requires server-verified secure time',migration.includes('offline_device_time_attestations')&&offline.includes('OFFLINE_EXCISE_TIME_TRUST_UNAVAILABLE')&&offline.includes("verification_status='VERIFIED'")],
  ['P528 authoritative check includes excise decision',authoritative.includes('excise_regulatory_compliance')&&authoritative.includes('evaluateExciseSale')],
  ['POS captures non-PII customer attestations',pos.includes('ageVerified')&&pos.includes('notIntoxicated')&&pos.includes('noRestrictedCustomer')&&pos.includes('mealProvided')],
- ['compliance admin UI is wired',ui.includes('Submit for legal review')&&ui.includes('Submit licence hours for review')&&ui.includes('Register dry-day order for review')&&ui.includes('Save draft rule')],
+ ['compliance admin UI exposes rule-pack, licence, hours and dry-day workflows',ui.includes('Create rule pack')&&ui.includes('Submit for legal review')&&ui.includes('Submit licence hours')&&ui.includes('Register dry-day order')&&ui.includes('Save draft rule')&&ui.includes('Record compliance review')],
+ ['platform compliance reads are explicitly admin-only and exclude platform tenant records',route.includes("'/excise/platform/outlets'")&&route.includes("'/excise/platform/licences'")&&route.includes("'/excise/platform/decisions'")&&route.includes("org.organisation_type<>'PLATFORM'")],
+ ['platform hours submission uses the selected outlet tenant and tenant submissions remain scoped',route.includes('const organisationId = outlet.rows[0].organisation_id')&&route.includes("WHERE id=$1 AND organisation_id=$2")],
+ ['review notes are explicit and cannot be filled with fabricated defaults',ui.includes('reviewTarget.notes.trim().length < 8')&&!ui.includes('Independent review completed against current official legal sources')&&!ui.includes('Verified official district/state dry-day order')],
+ ['licence review requires notes and only permits pending-state decisions',retail.includes("notes:z.string().trim().min(8).max(2000)")&&retail.includes("status IN ('SUBMITTED','UNDER_REVIEW')")],
  ['API route is mounted',app.includes('exciseComplianceRouter')&&app.includes("app.use('/api/v1', exciseComplianceRouter)")],
  ['licence creation stores jurisdiction from outlet',retail.includes('jurisdiction_code,licence_type')&&retail.includes('outlet.rows[0].state_code')],
  ['unit tests cover licence classes and hour boundaries',tests.includes('normalises current and legacy')&&tests.includes('opening/closing boundaries')&&tests.includes('overnight licence schedules')]

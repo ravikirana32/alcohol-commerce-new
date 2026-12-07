@@ -76,14 +76,20 @@ operationsRouter.post('/outlets/:outletId/licences', requirePermission('licence:
 });
 operationsRouter.post('/licences/:licenceId/review', requirePermission('licence:review'), async(req,res)=>{
   if(!req.auth!.isPlatformAdmin)return fail(res,'PLATFORM_ADMIN_REQUIRED','Licence verification requires platform review',403);
-  const s=z.object({decision:z.enum(['VERIFIED','REJECTED','UNDER_REVIEW','SUSPENDED']),notes:z.string().max(2000).optional()}).safeParse(req.body);
+  const s=z.object({decision:z.enum(['VERIFIED','REJECTED','UNDER_REVIEW','SUSPENDED']),notes:z.string().trim().min(8).max(2000)}).safeParse(req.body);
   if(!s.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',details:s.error.flatten()}});
   const r=await pool.query(`UPDATE outlet_licences SET status=$1,review_notes=$2,reviewed_by=$3,reviewed_at=NOW()
-    WHERE id=$4 RETURNING *`,[s.data.decision,s.data.notes ?? null,req.auth!.userId,req.params.licenceId]);
-  if(!r.rowCount)return fail(res,'LICENCE_NOT_FOUND','Licence not found',404);
+    WHERE id=$4 AND status IN ('SUBMITTED','UNDER_REVIEW') RETURNING *`,
+    [s.data.decision,s.data.notes,req.auth!.userId,req.params.licenceId]);
+  if(!r.rowCount){
+    const existing=await pool.query('SELECT id FROM outlet_licences WHERE id=$1',[req.params.licenceId]);
+    return existing.rowCount
+      ? fail(res,'LICENCE_NOT_REVIEWABLE','Only submitted or under-review licences can be reviewed',409)
+      : fail(res,'LICENCE_NOT_FOUND','Licence not found',404);
+  }
   await pool.query(`INSERT INTO audit_events(organisation_id,outlet_id,actor_user_id,event_type,entity_type,entity_id,reason,metadata)
     VALUES($1,$2,$3,'OUTLET_LICENCE_REVIEWED','OUTLET_LICENCE',$4,$5,$6)`,
-    [r.rows[0].organisation_id,r.rows[0].outlet_id,req.auth!.userId,r.rows[0].id,s.data.notes ?? null,{decision:s.data.decision}]);
+    [r.rows[0].organisation_id,r.rows[0].outlet_id,req.auth!.userId,r.rows[0].id,s.data.notes,{decision:s.data.decision}]);
   res.json({data:r.rows[0]});
 });
 operationsRouter.get('/outlets/:outletId/licences', requirePermission('licence:read'), async(req,res)=>{

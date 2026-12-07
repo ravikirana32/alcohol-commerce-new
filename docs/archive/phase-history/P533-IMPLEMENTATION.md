@@ -27,6 +27,12 @@ The seeded pack records the 21-year age threshold, intoxication/restricted-custo
 - P528 offline authoritative validation checks excise requirements. P530/P531 posting is fail-closed for offline alcohol transactions because P525 enrolment has no cryptographic secure-clock attestation; P538 must supply verifiable device-time evidence before offline alcohol posting can be enabled.
 - POS operator attestations: age proof checked and customer at least 21; customer not intoxicated; no other restricted category; bar meal/eatables supplied. Only booleans are stored; no DOB or identity document number is collected.
 - Compliance administration UI under **Compliance**.
+- Platform Compliance workspace provides cross-tenant outlet, licence and decision reads through explicit platform-admin-only endpoints. Tenant condition reads/submissions remain scoped to the caller's organisation; platform submissions derive the tenant from the selected outlet.
+- Platform licence review queue with status filters, pagination, evidence links and required review notes; licence status changes are audited.
+- Licence review is limited to submitted/under-review records; terminal licence states cannot be rewritten through the review action.
+- UI supports creating source-backed draft rule packs and editing their source-backed rules. Submission is prevented until at least one rule exists.
+- Rule-pack approval, condition verification, licence review and dry-day approval/rejection require reviewer-entered notes; fabricated default review notes are not used. Activation requires typing an explicit confirmation phrase and remains third-admin gated by the API.
+- Compliance forms use accessible dialogs, explicit loading/error/empty states, refresh controls and outlet-change request sequencing.
 
 ## API endpoints
 
@@ -37,6 +43,10 @@ The seeded pack records the 21-year age threshold, intoxication/restricted-custo
 - `POST /api/v1/excise/rule-packs/:packId/submit`
 - `POST /api/v1/excise/rule-packs/:packId/review`
 - `POST /api/v1/excise/rule-packs/:packId/activate`
+- `GET /api/v1/excise/platform/outlets` (platform administrator only)
+- `GET /api/v1/excise/platform/outlets/:outletId/licences` (platform administrator only)
+- `GET /api/v1/excise/platform/licences?status=SUBMITTED&limit=25&offset=0` (platform administrator only)
+- `GET /api/v1/excise/platform/decisions` (platform administrator only)
 - `GET /api/v1/outlets/:outletId/excise/conditions`
 - `POST /api/v1/outlets/:outletId/licences/:licenceId/excise-conditions`
 - `POST /api/v1/excise/licence-conditions/:conditionId/review`
@@ -45,6 +55,8 @@ The seeded pack records the 21-year age threshold, intoxication/restricted-custo
 - `POST /api/v1/excise/dry-day-orders/:orderId/review`
 - `POST /api/v1/excise/evaluate`
 - `GET /api/v1/excise/decisions`
+
+Platform-wide reads are distinct routes with explicit platform-admin guards and exclude records belonging to the platform organisation itself. They do not relax tenant filters on tenant-facing endpoints.
 
 ## Enforcement details
 

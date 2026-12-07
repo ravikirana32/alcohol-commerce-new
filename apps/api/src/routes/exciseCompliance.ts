@@ -20,7 +20,9 @@ exciseComplianceRouter.post('/excise/rule-packs', requirePermission('excise:mana
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   const d = parsed.data;
   const created = await pool.query(`INSERT INTO excise_rule_packs(jurisdiction_code,pack_code,version_no,title,status,effective_from,effective_until,source_register)
-    VALUES($1,$2,$3,$4,'DRAFT',$5,$6,$7::jsonb) RETURNING *`, [d.jurisdictionCode,d.packCode,d.versionNo,d.title,d.effectiveFrom,d.effectiveUntil ?? null,JSON.stringify(d.sourceRegister)]);
+    VALUES($1,$2,$3,$4,'DRAFT',$5,$6,$7::jsonb) ON CONFLICT(pack_code) DO NOTHING RETURNING *`,
+  [d.jurisdictionCode,d.packCode,d.versionNo,d.title,d.effectiveFrom,d.effectiveUntil ?? null,JSON.stringify(d.sourceRegister)]);
+  if (!created.rowCount) return fail(res, 'RULE_PACK_CODE_EXISTS', 'A rule pack with this code already exists', 409);
   await pool.query(`INSERT INTO excise_rule_pack_audit(rule_pack_id,actor_user_id,action,reason,metadata) VALUES($1,$2,'CREATED','Created draft rule pack',$3)`, [created.rows[0].id,req.auth!.userId,{status:'DRAFT',sourceCount:d.sourceRegister.length}]);
   res.status(201).json({ data: created.rows[0] });
 });
@@ -42,8 +44,8 @@ exciseComplianceRouter.post('/excise/rule-packs/:packId/rules', requirePermissio
   if (!uuid.safeParse(req.params.packId).success) return fail(res, 'INVALID_PACK_ID', 'Invalid rule pack ID');
   const parsed = z.object({ ruleKey: z.string().trim().regex(/^[A-Z][A-Z0-9_]{2,80}$/), ruleValue: z.record(z.any()), sourceReference: z.string().trim().min(8).max(500), sourceUri: z.string().url().optional() }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const pack = await pool.query("SELECT id FROM excise_rule_packs WHERE id=$1 AND status='DRAFT'", [req.params.packId]);
-  if (!pack.rowCount) return fail(res, 'PACK_IMMUTABLE', 'Only draft rule packs can be edited', 409);
+  const pack = await pool.query("SELECT id FROM excise_rule_packs WHERE id=$1 AND status IN ('DRAFT','REJECTED')", [req.params.packId]);
+  if (!pack.rowCount) return fail(res, 'PACK_IMMUTABLE', 'Only draft or rejected rule packs can be edited', 409);
   const result = await pool.query(`INSERT INTO excise_rule_pack_rules(rule_pack_id,rule_key,rule_value,source_reference,source_uri)
     VALUES($1,$2,$3::jsonb,$4,$5) ON CONFLICT(rule_pack_id,rule_key) DO UPDATE SET rule_value=EXCLUDED.rule_value,source_reference=EXCLUDED.source_reference,source_uri=EXCLUDED.source_uri
     RETURNING *`, [req.params.packId,parsed.data.ruleKey,JSON.stringify(parsed.data.ruleValue),parsed.data.sourceReference,parsed.data.sourceUri ?? null]);
@@ -55,8 +57,10 @@ exciseComplianceRouter.post('/excise/rule-packs/:packId/submit', requirePermissi
   if (!req.auth!.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Only platform administrators can submit legal rule packs', 403);
   if (!uuid.safeParse(req.params.packId).success) return fail(res, 'INVALID_PACK_ID', 'Invalid rule pack ID');
   const updated = await pool.query(`UPDATE excise_rule_packs SET status='PENDING_REVIEW',submitted_by=$1,submitted_at=NOW(),reviewed_by=NULL,reviewed_at=NULL,review_notes=NULL
-    WHERE id=$2 AND status IN ('DRAFT','REJECTED') RETURNING *`, [req.auth!.userId, req.params.packId]);
-  if (!updated.rowCount) return fail(res, 'PACK_NOT_SUBMITTABLE', 'Only a draft or rejected pack can be submitted', 409);
+    WHERE id=$2 AND status IN ('DRAFT','REJECTED')
+      AND EXISTS (SELECT 1 FROM excise_rule_pack_rules r WHERE r.rule_pack_id=excise_rule_packs.id)
+    RETURNING *`, [req.auth!.userId, req.params.packId]);
+  if (!updated.rowCount) return fail(res, 'PACK_NOT_SUBMITTABLE', 'A draft or rejected pack with at least one source-backed rule is required', 409);
   await pool.query(`INSERT INTO excise_rule_pack_audit(rule_pack_id,actor_user_id,action,reason,metadata) VALUES($1,$2,'SUBMITTED','Submitted for independent legal review',$3::jsonb)`, [req.params.packId,req.auth!.userId,JSON.stringify({status:'PENDING_REVIEW'})]);
   res.json({ data: updated.rows[0] });
 });
@@ -105,10 +109,70 @@ exciseComplianceRouter.post('/excise/rule-packs/:packId/activate', requirePermis
   } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
 });
 
+exciseComplianceRouter.get('/excise/platform/outlets', requirePermission('excise:read'), async (req: any, res: any) => {
+  if (!req.auth!.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator access is required', 403);
+  const result = await pool.query(`SELECT o.id,o.name,o.outlet_code,o.state_code,o.district,o.status,o.organisation_id,
+      org.display_name AS organisation_name
+    FROM outlets o JOIN organisations org ON org.id=o.organisation_id
+    WHERE org.organisation_type<>'PLATFORM'
+    ORDER BY org.display_name,o.name LIMIT 1000`);
+  return res.json({ data: result.rows });
+});
+
+exciseComplianceRouter.get('/excise/platform/outlets/:outletId/licences', requirePermission('excise:read'), async (req: any, res: any) => {
+  if (!req.auth!.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator access is required', 403);
+  if (!uuid.safeParse(req.params.outletId).success) return fail(res, 'INVALID_OUTLET_ID', 'Invalid outlet ID');
+  const result = await pool.query(`SELECT l.*,o.name AS outlet_name,org.display_name AS organisation_name
+    FROM outlet_licences l JOIN outlets o ON o.id=l.outlet_id
+    JOIN organisations org ON org.id=l.organisation_id
+    WHERE l.outlet_id=$1 AND org.organisation_type<>'PLATFORM'
+    ORDER BY l.created_at DESC`, [req.params.outletId]);
+  return res.json({ data: result.rows });
+});
+
+exciseComplianceRouter.get('/excise/platform/licences', requirePermission('excise:read'), async (req: any, res: any) => {
+  if (!req.auth!.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator access is required', 403);
+  const parsed = z.object({
+    status: z.enum(['SUBMITTED', 'VERIFIED', 'UNDER_REVIEW', 'REJECTED', 'EXPIRED', 'SUSPENDED']).default('SUBMITTED'),
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+    offset: z.coerce.number().int().min(0).default(0)
+  }).safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } });
+  const { status, limit, offset } = parsed.data;
+  const [result, count] = await Promise.all([
+    pool.query(`SELECT l.id,l.organisation_id,l.outlet_id,l.jurisdiction_code,l.licence_type,l.licence_number,
+        l.issuing_authority,l.valid_from,l.valid_until,l.permitted_activities,l.evidence_uri,l.status,
+        l.review_notes,l.created_at,o.name AS outlet_name,o.outlet_code,org.display_name AS organisation_name
+      FROM outlet_licences l JOIN outlets o ON o.id=l.outlet_id JOIN organisations org ON org.id=l.organisation_id
+      WHERE org.organisation_type<>'PLATFORM' AND l.status=$1
+      ORDER BY l.created_at DESC LIMIT $2 OFFSET $3`, [status, limit, offset]),
+    pool.query(`SELECT COUNT(*)::int AS total FROM outlet_licences l
+      JOIN organisations org ON org.id=l.organisation_id
+      WHERE org.organisation_type<>'PLATFORM' AND l.status=$1`, [status])
+  ]);
+  return res.json({ data: result.rows, pagination: { limit, offset, returned: result.rowCount, total: count.rows[0].total } });
+});
+
+exciseComplianceRouter.get('/excise/platform/decisions', requirePermission('excise:read'), async (req: any, res: any) => {
+  if (!req.auth!.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator access is required', 403);
+  const result = await pool.query(`SELECT d.*,p.pack_code,l.licence_type,o.name AS outlet_name,org.display_name AS organisation_name
+    FROM excise_compliance_decisions d
+    LEFT JOIN excise_rule_packs p ON p.id=d.rule_pack_id
+    LEFT JOIN outlet_licences l ON l.id=d.licence_id
+    JOIN outlets o ON o.id=d.outlet_id
+    JOIN organisations org ON org.id=d.organisation_id
+    ORDER BY d.evaluated_at DESC LIMIT 250`);
+  return res.json({ data: result.rows });
+});
+
 exciseComplianceRouter.get('/outlets/:outletId/excise/conditions', requirePermission('excise:read'), async (req: any, res: any) => {
   if (!uuid.safeParse(req.params.outletId).success) return fail(res, 'INVALID_OUTLET_ID', 'Invalid outlet ID');
-  const result = await pool.query(`SELECT c.*,l.licence_type,l.licence_number FROM outlet_licence_excise_conditions c
-    JOIN outlet_licences l ON l.id=c.licence_id WHERE c.organisation_id=$1 AND c.outlet_id=$2 ORDER BY c.created_at DESC`, [org(req), req.params.outletId]);
+  const result = req.auth!.isPlatformAdmin
+    ? await pool.query(`SELECT c.*,l.licence_type,l.licence_number FROM outlet_licence_excise_conditions c
+        JOIN outlet_licences l ON l.id=c.licence_id WHERE c.outlet_id=$1 ORDER BY c.created_at DESC`, [req.params.outletId])
+    : await pool.query(`SELECT c.*,l.licence_type,l.licence_number FROM outlet_licence_excise_conditions c
+        JOIN outlet_licences l ON l.id=c.licence_id WHERE c.organisation_id=$1 AND c.outlet_id=$2 ORDER BY c.created_at DESC`,
+      [org(req), req.params.outletId]);
   res.json({ data: result.rows });
 });
 
@@ -116,13 +180,21 @@ exciseComplianceRouter.post('/outlets/:outletId/licences/:licenceId/excise-condi
   if (!uuid.safeParse(req.params.outletId).success || !uuid.safeParse(req.params.licenceId).success) return fail(res, 'INVALID_ID', 'Invalid outlet or licence ID');
   const parsed = z.object({ weeklyHours: weeklyHoursSchema }).safeParse(req.body);
   if (!parsed.success || Object.keys(parsed.success ? parsed.data.weeklyHours : {}).some(k => !['mon','tue','wed','thu','fri','sat','sun'].includes(k)) || !Object.keys(parsed.success ? parsed.data.weeklyHours : {}).length) return res.status(400).json({ error: 'weeklyHours must contain weekday keys and valid 24-hour open/close times' });
-  const licence = await pool.query(`SELECT l.id,l.outlet_id,l.organisation_id,l.status FROM outlet_licences l JOIN outlets o ON o.id=l.outlet_id
-    WHERE l.id=$1 AND l.outlet_id=$2 AND l.organisation_id=$3`, [req.params.licenceId, req.params.outletId, org(req)]);
+  const outlet = req.auth!.isPlatformAdmin
+    ? await pool.query(`SELECT o.id,o.organisation_id FROM outlets o
+        JOIN organisations org ON org.id=o.organisation_id
+        WHERE o.id=$1 AND org.organisation_type<>'PLATFORM'`, [req.params.outletId])
+    : await pool.query('SELECT id,organisation_id FROM outlets WHERE id=$1 AND organisation_id=$2', [req.params.outletId, org(req)]);
+  if (!outlet.rowCount) return fail(res, 'OUTLET_NOT_FOUND', 'Outlet not found for this organisation', 404);
+  const organisationId = outlet.rows[0].organisation_id as string;
+  const licence = await pool.query(`SELECT l.id,l.outlet_id,l.organisation_id,l.status FROM outlet_licences l
+    WHERE l.id=$1 AND l.outlet_id=$2 AND l.organisation_id=$3`,
+  [req.params.licenceId, req.params.outletId, organisationId]);
   if (!licence.rowCount) return fail(res, 'LICENCE_NOT_FOUND', 'Licence not found for this organisation/outlet', 404);
   if (licence.rows[0].status !== 'VERIFIED') return fail(res, 'LICENCE_NOT_VERIFIED', 'Only a verified licence can receive operating-hour conditions', 409);
   const inserted = await pool.query(`INSERT INTO outlet_licence_excise_conditions(organisation_id,outlet_id,licence_id,weekly_hours,submitted_by)
-    VALUES($1,$2,$3,$4::jsonb,$5) RETURNING *`, [org(req), req.params.outletId, req.params.licenceId, JSON.stringify(parsed.data.weeklyHours), req.auth!.userId]);
-  await pool.query(`INSERT INTO audit_events(organisation_id,outlet_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,$3,'EXCISE_LICENCE_HOURS_SUBMITTED','OUTLET_LICENCE_CONDITIONS',$4,$5)`, [org(req),req.params.outletId,req.auth!.userId,inserted.rows[0].id,{status:'PENDING_REVIEW'}]);
+    VALUES($1,$2,$3,$4::jsonb,$5) RETURNING *`, [organisationId, req.params.outletId, req.params.licenceId, JSON.stringify(parsed.data.weeklyHours), req.auth!.userId]);
+  await pool.query(`INSERT INTO audit_events(organisation_id,outlet_id,actor_user_id,event_type,entity_type,entity_id,metadata) VALUES($1,$2,$3,'EXCISE_LICENCE_HOURS_SUBMITTED','OUTLET_LICENCE_CONDITIONS',$4,$5)`, [organisationId,req.params.outletId,req.auth!.userId,inserted.rows[0].id,{status:'PENDING_REVIEW'}]);
   res.status(201).json({ data: inserted.rows[0], status: 'PENDING_REVIEW' });
 });
 

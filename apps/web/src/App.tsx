@@ -262,7 +262,7 @@ function App() {
           ) : active === 'Offline Reconciliation' ? (
             <OfflineReconciliationWorkspace token={token!}/>
           ) : active === 'Compliance' ? (
-            <ExciseComplianceWorkspace token={token!}/>
+            <ExciseComplianceWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin} currentUserId={user.userId}/>
           ) : active === 'Tax & Pricing' ? (
             <TaxPricingWorkspace token={token!}/>
           ) : active === 'Finance & Accounting' ? (

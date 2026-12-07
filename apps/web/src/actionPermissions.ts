@@ -21,6 +21,7 @@ export const actionPermissions = {
   'reports.read': ['reports:read', 'analytics:read'],
   'compliance.read': ['excise:read', 'licence:read'],
   'compliance.manage': ['excise:manage-rules', 'licence:manage'],
+  'compliance.rules.manage': ['excise:manage-rules'],
   'tax.read': ['tax:read'],
   'tax.invoice-evidence': ['tax:invoice-evidence:create'],
   'tax.manage': ['tax:manage-rules', 'tax:manage-prices', 'tax:manage-products'],
