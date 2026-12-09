@@ -19,3 +19,4 @@
 10. Run authenticated Playwright flows for brand admin and retailer/bar claim submission.
 11. Run semantic typecheck, production build, API tests and browser tests with installed dependencies.
 12. Obtain Brand, Legal/Compliance and Finance acceptance before enabling commercial benefits.
+13. Run the Platform Admin brand oversight flow for profile verification/rejection and campaign approval/rejection, including required-reference validation.

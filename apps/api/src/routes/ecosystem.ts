@@ -121,9 +121,12 @@ ecosystemRouter.post('/brands/campaigns',requirePermission('brand:manage'),async
 });
 ecosystemRouter.post('/brands/campaigns/:campaignId/review',requirePermission('brand:review'),async(req,res)=>{
  if(!req.auth!.isPlatformAdmin)return bad(res,'PLATFORM_ADMIN_REQUIRED','Campaign review requires platform admin',403);
+ if(!uuid.safeParse(req.params.campaignId).success)return bad(res,'INVALID_CAMPAIGN_ID','Invalid campaign id');
  const s=valid(z.object({decision:z.enum(['APPROVED','REJECTED','PAUSED']),reviewReference:z.string().trim().min(4).max(120),legalApprovalReference:z.string().trim().min(4).max(120).optional()}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});if(s.data.decision==='APPROVED'&&!s.data.legalApprovalReference)return bad(res,'LEGAL_APPROVAL_REQUIRED','Legal/compliance approval reference is required');
- const c=await pool.connect();try{await c.query('BEGIN');const current=await c.query('SELECT * FROM brand_campaigns WHERE id=$1 FOR UPDATE',[req.params.campaignId]);if(!current.rowCount){await c.query('ROLLBACK');return bad(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);}
+ const c=await pool.connect();try{await c.query('BEGIN');const current=await c.query(`SELECT campaign.* FROM brand_campaigns campaign
+  JOIN organisations organisation ON organisation.id=campaign.organisation_id
+  WHERE campaign.id=$1 AND organisation.organisation_type='BRAND' FOR UPDATE OF campaign`,[req.params.campaignId]);if(!current.rowCount){await c.query('ROLLBACK');return bad(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);}
  try{assertBrandCampaignTransition(current.rows[0].status as BrandCampaignStatus,s.data.decision,s.data.legalApprovalReference);}catch(e){await c.query('ROLLBACK');return bad(res,'INVALID_CAMPAIGN_TRANSITION',e instanceof Error?e.message:'Invalid transition',409);}
  const updated=await c.query('UPDATE brand_campaigns SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *',[s.data.decision,req.params.campaignId]);
  await c.query('INSERT INTO brand_campaign_reviews(campaign_id,organisation_id,decision,review_reference,legal_approval_reference,reviewer_user_id) VALUES($1,$2,$3,$4,$5,$6)',[req.params.campaignId,current.rows[0].organisation_id,s.data.decision,s.data.reviewReference,s.data.legalApprovalReference??null,req.auth!.userId]);

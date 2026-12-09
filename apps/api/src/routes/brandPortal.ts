@@ -22,7 +22,8 @@ const audit = (client: any, organisationId: string, userId: string, event: strin
 brandPortalRouter.get('/platform/brand-portal/profiles', requirePermission('brand:read'), async (req: any, res: any) => {
   if (!req.auth?.isPlatformAdmin) return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
   const profiles = await pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.status organisation_status,
-      p.id profile_id,p.brand_name,p.verification_status,p.website,p.contact_email,p.contact_phone,p.updated_at
+      p.id profile_id,p.brand_name,p.verification_status,p.description,p.tagline,p.website,p.logo_uri,
+      p.contact_email,p.contact_phone,p.updated_at
     FROM organisations o LEFT JOIN brand_profiles p ON p.organisation_id=o.id
     WHERE o.organisation_type='BRAND' ORDER BY o.display_name`);
   res.json({data:profiles.rows});
@@ -36,6 +37,7 @@ brandPortalRouter.get('/platform/brand-portal/campaigns', requirePermission('bra
     FROM brand_campaigns c JOIN organisations o ON o.id=c.organisation_id
     LEFT JOIN brand_campaign_outlets co ON co.campaign_id=c.id
     LEFT JOIN brand_campaign_claims cl ON cl.campaign_id=c.id
+    WHERE o.organisation_type='BRAND'
     GROUP BY c.id,o.display_name ORDER BY c.created_at DESC`);
   res.json({data:campaigns.rows});
 });
@@ -70,8 +72,11 @@ brandPortalRouter.put('/brand-portal/profile', requirePermission('brand:manage')
 
 brandPortalRouter.post('/platform/brand-portal/profiles/:organisationId/review', requirePermission('brand:review'), async(req: any,res: any)=>{
   if(!req.auth?.isPlatformAdmin)return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
+  if(!uuid.safeParse(req.params.organisationId).success)return fail(res,'INVALID_ORGANISATION_ID','Invalid organisation id');
   const parsed=z.object({decision:z.enum(['VERIFIED','REJECTED']),reviewReference:z.string().trim().min(4).max(120)}).safeParse(req.body);if(!parsed.success)return res.status(400).json({error:parsed.error.flatten()});
-  const c=await pool.connect();try{await c.query('BEGIN');const profile=await c.query("SELECT id FROM brand_profiles WHERE organisation_id=$1 FOR UPDATE",[req.params.organisationId]);if(!profile.rowCount){await c.query('ROLLBACK');return fail(res,'BRAND_PROFILE_NOT_FOUND','Brand profile not found',404);}
+  const c=await pool.connect();try{await c.query('BEGIN');const profile=await c.query(`SELECT p.id,p.verification_status FROM brand_profiles p
+      JOIN organisations o ON o.id=p.organisation_id WHERE p.organisation_id=$1 AND o.organisation_type='BRAND' FOR UPDATE OF p`,[req.params.organisationId]);if(!profile.rowCount){await c.query('ROLLBACK');return fail(res,'BRAND_PROFILE_NOT_FOUND','Brand profile not found',404);}
+    if(profile.rows[0].verification_status!=='PENDING'){await c.query('ROLLBACK');return fail(res,'PROFILE_NOT_PENDING','Only pending brand profiles can be reviewed',409);}
     await c.query('UPDATE brand_profiles SET verification_status=$1,updated_at=NOW() WHERE organisation_id=$2',[parsed.data.decision==='VERIFIED'?'VERIFIED':'REJECTED',req.params.organisationId]);
     await c.query('INSERT INTO brand_profile_reviews(organisation_id,decision,review_reference,reviewer_user_id) VALUES($1,$2,$3,$4)',[req.params.organisationId,parsed.data.decision,parsed.data.reviewReference,req.auth.userId]);
     await audit(c,req.params.organisationId,req.auth.userId,'PROFILE_REVIEWED','BRAND_PROFILE',profile.rows[0].id,{decision:parsed.data.decision,reviewReference:parsed.data.reviewReference});await c.query('COMMIT');res.json({data:{organisationId:req.params.organisationId,verificationStatus:parsed.data.decision}});
@@ -127,11 +132,14 @@ brandPortalRouter.post('/brand-portal/campaigns/:campaignId/submit', requirePerm
 });
 brandPortalRouter.post('/platform/brand-portal/campaigns/:campaignId/review', requirePermission('brand:review'), async(req: any,res: any)=>{
   if(!req.auth?.isPlatformAdmin)return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
+  if(!uuid.safeParse(req.params.campaignId).success)return fail(res,'INVALID_CAMPAIGN_ID','Invalid campaign id');
   const parsed=z.object({decision:z.enum(['APPROVED','REJECTED','PAUSED']),reviewReference:z.string().trim().min(4).max(120),legalApprovalReference:z.string().trim().min(4).max(120).optional()}).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:parsed.error.flatten()});
   const d=parsed.data;if(d.decision==='APPROVED'&&!d.legalApprovalReference)return fail(res,'LEGAL_APPROVAL_REQUIRED','Legal/compliance approval reference is required');
   const c=await pool.connect();try{await c.query('BEGIN');
-    const current=await c.query('SELECT * FROM brand_campaigns WHERE id=$1 FOR UPDATE',[req.params.campaignId]);if(!current.rowCount){await c.query('ROLLBACK');return fail(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);}
+    const current=await c.query(`SELECT campaign.* FROM brand_campaigns campaign
+      JOIN organisations organisation ON organisation.id=campaign.organisation_id
+      WHERE campaign.id=$1 AND organisation.organisation_type='BRAND' FOR UPDATE OF campaign`,[req.params.campaignId]);if(!current.rowCount){await c.query('ROLLBACK');return fail(res,'CAMPAIGN_NOT_FOUND','Campaign not found',404);}
     try{assertBrandCampaignTransition(current.rows[0].status as BrandCampaignStatus,d.decision,d.legalApprovalReference);}catch(e){await c.query('ROLLBACK');return fail(res,'INVALID_CAMPAIGN_TRANSITION',e instanceof Error?e.message:'Invalid transition',409);}
     const updated=await c.query('UPDATE brand_campaigns SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *',[d.decision,req.params.campaignId]);
     await c.query(`INSERT INTO brand_campaign_reviews(campaign_id,organisation_id,decision,review_reference,legal_approval_reference,reviewer_user_id) VALUES($1,$2,$3,$4,$5,$6)`,[req.params.campaignId,current.rows[0].organisation_id,d.decision,d.reviewReference,d.legalApprovalReference??null,req.auth.userId]);

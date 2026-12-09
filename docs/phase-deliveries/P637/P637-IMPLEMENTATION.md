@@ -16,6 +16,7 @@ Baseline: P513–P636 cumulative `0.636.0-dev`
 - Campaign claims with claim reference, requested benefit amount and 1–10 HTTPS/S3 evidence references; brand can approve/reject with a review note.
 - Claims are evidence and review records only. No AP, GL, settlement or payout is created.
 - Append-only profile review, campaign review, claim review and portal audit evidence tables; claim identity/evidence fields are immutable after submission. Profile edits reset verification to PENDING.
+- Platform Admin brand oversight provides a cross-tenant profile directory and submitted-campaign queue with status/search filters, review summaries and accessible evidence-reference dialogs. Profile decisions are limited to pending Brand profiles; campaign approval requires a distinct legal/compliance reference.
 
 ## Database
 
@@ -39,6 +40,8 @@ Adds profile metadata, campaign `updated_at`, campaign/profile review history, c
 - `POST /api/v1/brand-portal/campaigns/:id/claims`
 - `POST /api/v1/brand-portal/claims/:id/review`
 - `POST /api/v1/platform/brand-portal/profiles/:organisationId/review`
+- `GET /api/v1/platform/brand-portal/profiles`
+- `GET /api/v1/platform/brand-portal/campaigns`
 
 ## Safety boundaries
 

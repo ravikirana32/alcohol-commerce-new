@@ -11,7 +11,7 @@ test('dedicated Brand Portal manages profile, assets, campaign targets and claim
  await page.route('**/api/v1/brand-portal/assets',r=>r.fulfill({json:{data:[]}}));
  await page.route('**/api/v1/brand-portal/eligible-outlets',r=>r.fulfill({json:{data:[{outlet_id:'o1',outlet_name:'Outlet One',buyer_name:'Retail One',district:'Bengaluru'}]}}));
  let created=false;await page.route('**/api/v1/brand-portal/campaigns',async r=>{if(r.request().method()==='POST'){created=true;await r.fulfill({status:201,json:{data:{id:'c2',status:'DRAFT'}}});}else await r.fulfill({json:{data:[{id:'c1',name:'Retail Launch',objective:'Launch campaign',status:'DRAFT',target_outlets:1,claims:0}]}});});
- await page.goto('/');await expect(page.getByText('Authenticated')).toBeVisible();await page.getByRole('button',{name:'Brands'}).click();
+ await page.goto('/');await expect(page.getByRole('button',{name:'Brands'})).toBeVisible();await page.getByRole('button',{name:'Brands'}).click();
  await expect(page.getByRole('heading',{name:'Brand identity'})).toBeVisible();await expect(page.getByRole('heading',{name:'Brand asset library'})).toBeVisible();await expect(page.getByRole('heading',{name:'Campaign planning'})).toBeVisible();
  await page.getByRole('button',{name:'Load eligible outlets'}).click();await expect(page.getByText('Outlet One')).toBeVisible();
  await page.getByLabel('Brand name').fill('Demo Brand');await page.getByRole('button',{name:'Save brand profile'}).click();
