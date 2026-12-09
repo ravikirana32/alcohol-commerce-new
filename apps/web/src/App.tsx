@@ -297,7 +297,7 @@ function App() {
           ) : active === 'Offline & Devices' ? (
             <><OfflineDeviceWorkspace/><DeviceFleetWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin}/></>
           ) : active === 'Offline Reconciliation' ? (
-            <OfflineReconciliationWorkspace token={token!}/>
+            <OfflineReconciliationWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin} permissions={user.permissions ?? []} currentUserId={user.userId}/>
           ) : active === 'Compliance' ? (
             <ExciseComplianceWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin} currentUserId={user.userId}/>
           ) : active === 'Tax & Pricing' ? (

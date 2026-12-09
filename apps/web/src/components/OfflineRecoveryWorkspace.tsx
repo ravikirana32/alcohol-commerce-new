@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionGuard } from '../ActionGuard';
 
 type RecoveryCase = {
@@ -8,30 +8,40 @@ type RecoveryCase = {
 };
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
-export default function OfflineRecoveryWorkspace({ token }: { token: string }) {
+export default function OfflineRecoveryWorkspace({ token, organisationId }: { token: string; organisationId?: string }) {
   const [cases, setCases] = useState<RecoveryCase[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const requestVersion = useRef(0);
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const refresh = useCallback(async () => {
+    const version = ++requestVersion.current;
     setError('');
+    setCases([]);
     try {
-      const response = await fetch(`${API}/api/v1/offline/recovery/cases`, { headers });
+      const scope = organisationId ? `?organisationId=${encodeURIComponent(organisationId)}` : '';
+      const response = await fetch(`${API}/api/v1/offline/recovery/cases${scope}`, { headers });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message ?? 'Unable to load recovery cases');
-      setCases(body.data ?? []);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load recovery cases'); }
-  }, [token]);
-  useEffect(() => { void refresh(); }, [refresh]);
+      if (version === requestVersion.current) setCases(body.data ?? []);
+    } catch (e) {
+      if (version === requestVersion.current) setError(e instanceof Error ? e.message : 'Unable to load recovery cases');
+    }
+  }, [token, organisationId]);
+  useEffect(() => {
+    void refresh();
+    return () => { requestVersion.current += 1; };
+  }, [refresh]);
 
   async function act(caseId: string, action: string, body: Record<string, string>) {
     const reason = (notes[caseId] ?? '').trim();
     if (reason.length < 8) { setError('Enter a reason or investigation note of at least 8 characters.'); return; }
     setBusy(caseId); setError(''); setMessage('');
     try {
-      const response = await fetch(`${API}/api/v1/offline/recovery/cases/${caseId}/${action}`, {
+      const scope = organisationId ? `?organisationId=${encodeURIComponent(organisationId)}` : '';
+      const response = await fetch(`${API}/api/v1/offline/recovery/cases/${caseId}/${action}${scope}`, {
         method: 'POST', headers, body: JSON.stringify({ ...body, reason, notes: body.notes ?? reason })
       });
       const result = await response.json();

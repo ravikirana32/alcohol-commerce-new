@@ -5,9 +5,10 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 
 export const offlineSyncRouter = Router();
-offlineSyncRouter.use(authenticate, requireOrgScope);
+offlineSyncRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
 const uuid = z.string().uuid();
 const eventSchema = z.object({
   eventId: z.string().trim().min(8).max(160), sequence: z.number().int().positive().safe(),
@@ -16,7 +17,7 @@ const eventSchema = z.object({
 });
 const batchSchema = z.object({ batchId: uuid, deviceId: uuid, outletId: uuid, clientSchemaVersion: z.number().int().positive().max(100).default(1),
   events: z.array(eventSchema).min(1).max(500) });
-const org = (req: any) => req.auth.organisationId as string;
+const org = (req: any) => req.offlineOrganisationId as string;
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 
@@ -61,11 +62,12 @@ offlineSyncRouter.post('/offline/sync-batches', requirePermission('offline:sync'
       [batch.deviceId, org(req), batch.outletId]);
     if (!device.rowCount) { await client.query('ROLLBACK'); return fail(res, 'DEVICE_NOT_ACTIVE', 'Device is not active for this outlet', 403); }
     const payloadHash = digest(batch.events);
-    const existing = await client.query('SELECT id,organisation_id,outlet_id,device_id,payload_hash,status FROM offline_sync_batches WHERE id=$1', [batch.batchId]);
+    const existing = await client.query('SELECT id,organisation_id,outlet_id,device_id,payload_hash,status,acknowledged_through_sequence,gap_detected FROM offline_sync_batches WHERE id=$1', [batch.batchId]);
     if (existing.rowCount) {
       if (existing.rows[0].organisation_id !== org(req) || existing.rows[0].outlet_id !== batch.outletId || existing.rows[0].device_id !== batch.deviceId || existing.rows[0].payload_hash !== payloadHash) { await client.query('ROLLBACK'); return fail(res, 'BATCH_ID_REUSE', 'Batch ID was already used and cannot be reused', 409); }
+      const cursor = await client.query('SELECT highest_observed_sequence FROM p640_device_sync_cursors WHERE organisation_id=$1 AND device_id=$2', [org(req), batch.deviceId]);
       await client.query('COMMIT');
-      return res.json({ data: { batchId: batch.batchId, status: existing.rows[0].status, replay: true, financialPosting: 'DISABLED', gapDetected: batchGap, acknowledgedThroughSequence: contiguous, highestObservedSequence: maxObserved } });
+      return res.json({ data: { batchId: batch.batchId, status: existing.rows[0].status, replay: true, financialPosting: 'DISABLED', gapDetected: existing.rows[0].gap_detected, acknowledgedThroughSequence: existing.rows[0].acknowledged_through_sequence, highestObservedSequence: cursor.rows[0]?.highest_observed_sequence ?? existing.rows[0].acknowledged_through_sequence } });
     }
     await client.query(`INSERT INTO offline_sync_batches(id,organisation_id,outlet_id,device_id,payload_hash,event_count,status,submitted_by,client_schema_version)
       VALUES($1,$2,$3,$4,$5,$6,'REVIEW_REQUIRED',$7,$8)`,

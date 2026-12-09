@@ -5,10 +5,11 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 
 export const offlineValidationRouter = Router();
-offlineValidationRouter.use(authenticate, requireOrgScope);
-const org = (req: any) => req.auth.organisationId as string;
+offlineValidationRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
+const org = (req: any) => req.offlineOrganisationId as string;
 const uuid = z.string().uuid();
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -82,10 +83,25 @@ offlineValidationRouter.post('/offline/reconciliation/events/:eventId/validate',
 offlineValidationRouter.get('/offline/posting-intents', requirePermission('offline:posting-intents:read'), async (req: any, res: any) => {
   const status = z.enum(['READY_FOR_POST','HELD','CANCELLED']).optional().safeParse(req.query.status);
   if (!status.success) return fail(res, 'INVALID_STATUS', 'Unsupported posting intent status');
+  const pagination = z.object({
+    limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(250)).optional(),
+    offset: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(0).max(100000)).optional()
+  }).safeParse({ limit: req.query.limit, offset: req.query.offset });
+  if (!pagination.success) return fail(res, 'INVALID_PAGINATION', 'Limit must be 1–250 and offset must be between 0 and 100000');
+  const limit = pagination.data.limit ?? 50;
+  const offset = pagination.data.offset ?? 0;
   const values: unknown[] = [org(req)]; let where = 'i.organisation_id=$1';
   if (status.data) { values.push(status.data); where += ` AND i.status=$${values.length}`; }
-  values.push(250);
-  const result = await pool.query(`SELECT i.id,i.outlet_id,i.event_id,i.event_type,i.payload_hash,i.status,i.created_at,v.outcome,v.checks,v.notes
-    FROM offline_posting_intents i JOIN offline_event_validations v ON v.event_row_id=i.event_row_id WHERE ${where} ORDER BY i.created_at DESC LIMIT $${values.length}`, values);
-  res.json({ data: result.rows, ledgerPosting: 'NOT_EXECUTED', note: 'These are validated posting intents only; no financial or stock ledger is mutated in P527.' });
+  values.push(limit + 1);
+  const limitParameter = values.length;
+  values.push(offset);
+  const result = await pool.query(`SELECT i.id,i.outlet_id,i.event_id,i.event_type,i.payload_hash,i.status,i.created_at,i.created_by,
+      e.reviewed_by,b.submitted_by,v.validator_user_id,v.outcome,v.checks,v.notes
+    FROM offline_posting_intents i
+    JOIN offline_sync_events e ON e.id=i.event_row_id
+    JOIN offline_sync_batches b ON b.id=e.batch_id
+    JOIN offline_event_validations v ON v.event_row_id=i.event_row_id
+    WHERE ${where} ORDER BY i.created_at DESC,i.id DESC LIMIT $${limitParameter} OFFSET $${values.length}`, values);
+  const hasMore = result.rows.length > limit;
+  res.json({ data: result.rows.slice(0, limit), pagination: { limit, offset, hasMore }, ledgerPosting: 'NOT_EXECUTED', note: 'These are validated posting intents only; no financial or stock ledger is mutated in P527.' });
 });

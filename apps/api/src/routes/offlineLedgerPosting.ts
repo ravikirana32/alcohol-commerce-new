@@ -6,12 +6,13 @@ import { consumeInventoryBatchFefo } from '../services/inventoryBatchFefo.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 import { barLineTaxMinor, pegConsumedMl, unreservedBottleMl } from '../services/barMeasureRules.js';
 import { evaluateExciseSale } from '../services/exciseCompliance.js';
 
 export const offlineLedgerPostingRouter = Router();
-offlineLedgerPostingRouter.use(authenticate, requireOrgScope);
-const org = (req: any) => req.auth.organisationId as string;
+offlineLedgerPostingRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
+const org = (req: any) => req.offlineOrganisationId as string;
 const uuid = z.string().uuid();
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 

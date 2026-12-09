@@ -4,28 +4,46 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 
 export const offlineReconciliationRouter = Router();
-offlineReconciliationRouter.use(authenticate, requireOrgScope);
+offlineReconciliationRouter.get('/offline/organisations', authenticate, requireOrgScope, requirePermission('offline:read'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'FORBIDDEN', 'Platform administrator access required', 403);
+  const result = await pool.query(`SELECT id,name,organisation_type,status FROM organisations
+    WHERE organisation_type<>'PLATFORM' ORDER BY name,id LIMIT 500`);
+  res.json({ data: result.rows });
+});
+offlineReconciliationRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
 const uuid = z.string().uuid();
-const org = (req: any) => req.auth.organisationId as string;
+const org = (req: any) => req.offlineOrganisationId as string;
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 
 // Review queue is organisation-scoped; conflicts remain visible and cannot be silently approved.
 offlineReconciliationRouter.get('/offline/reconciliation/events', requirePermission('offline:read'), async (req: any, res: any) => {
-  const status = z.enum(['REVIEW_REQUIRED','CONFLICT','REJECTED','APPROVED_NO_POST']).optional().safeParse(req.query.status);
+  const status = z.enum(['REVIEW_REQUIRED','CONFLICT','REJECTED','APPROVED_NO_POST','VALIDATION_FAILED','READY_FOR_POST','POSTED']).optional().safeParse(req.query.status);
   if (!status.success) return fail(res, 'INVALID_STATUS', 'Unsupported event status');
   const batchId = req.query.batchId ? uuid.safeParse(req.query.batchId) : null;
   if (batchId && !batchId.success) return fail(res, 'INVALID_BATCH_ID', 'Invalid batch ID');
+  const pagination = z.object({
+    limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(250)).optional(),
+    offset: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(0).max(100000)).optional()
+  }).safeParse({ limit: req.query.limit, offset: req.query.offset });
+  if (!pagination.success) return fail(res, 'INVALID_PAGINATION', 'Limit must be 1–250 and offset must be between 0 and 100000');
+  const limit = pagination.data.limit ?? 50;
+  const offset = pagination.data.offset ?? 0;
   const values: unknown[] = [org(req)];
   let where = 'e.organisation_id=$1';
   if (status.data) { values.push(status.data); where += ` AND e.status=$${values.length}`; }
   if (batchId?.success) { values.push(batchId.data); where += ` AND e.batch_id=$${values.length}`; }
-  values.push(250);
-  const result = await pool.query(`SELECT e.id,e.batch_id,e.outlet_id,e.device_id,e.event_id,e.sequence_no,e.event_type,e.payload,e.status,e.received_at,e.reviewed_by,e.reviewed_at,e.review_reason,b.submitted_by
+  values.push(limit + 1);
+  const limitParameter = values.length;
+  values.push(offset);
+  const result = await pool.query(`SELECT e.id,e.batch_id,e.outlet_id,e.device_id,e.event_id,e.sequence_no,e.event_type,e.payload,e.status,e.received_at,e.reviewed_by,e.reviewed_at,e.review_reason,b.submitted_by,v.id AS validation_id,v.outcome AS validation_outcome,v.checks AS validation_checks,v.notes AS validation_notes,v.validator_user_id
     FROM offline_sync_events e JOIN offline_sync_batches b ON b.id=e.batch_id
-    WHERE ${where} ORDER BY e.received_at ASC LIMIT $${values.length}`, values);
-  res.json({ data: result.rows, financialPosting: 'DISABLED' });
+    LEFT JOIN offline_event_validations v ON v.event_row_id=e.id
+    WHERE ${where} ORDER BY e.received_at ASC,e.id ASC LIMIT $${limitParameter} OFFSET $${values.length}`, values);
+  const hasMore = result.rows.length > limit;
+  res.json({ data: result.rows.slice(0, limit), pagination: { limit, offset, hasMore }, financialPosting: 'DISABLED' });
 });
 
 offlineReconciliationRouter.post('/offline/reconciliation/events/:eventId/decision', requirePermission('offline:review'), async (req: any, res: any) => {

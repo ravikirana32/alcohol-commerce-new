@@ -4,11 +4,12 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 import { canCancelRecovery, canDecideCompensation, canRequestCompensation, canRequestRetry, canTriage } from '../services/offlineRecoveryPolicy.js';
 
 export const offlineRecoveryRouter = Router();
-offlineRecoveryRouter.use(authenticate, requireOrgScope);
-const org = (req: any) => req.auth.organisationId as string;
+offlineRecoveryRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
+const org = (req: any) => req.offlineOrganisationId as string;
 const uuid = z.string().uuid();
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 

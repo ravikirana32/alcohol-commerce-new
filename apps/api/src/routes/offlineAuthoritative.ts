@@ -4,11 +4,12 @@ import { pool } from '../db/pool.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { requireOrgScope } from '../middleware/requireOrgScope.js';
+import { requireOfflineOrganisationScope } from '../middleware/requireOfflineOrganisationScope.js';
 import { evaluateExciseSale } from '../services/exciseCompliance.js';
 
 export const offlineAuthoritativeRouter = Router();
-offlineAuthoritativeRouter.use(authenticate, requireOrgScope);
-const org = (req: any) => req.auth.organisationId as string;
+offlineAuthoritativeRouter.use(authenticate, requireOrgScope, requireOfflineOrganisationScope);
+const org = (req: any) => req.offlineOrganisationId as string;
 const uuid = z.string().uuid();
 const fail = (res: any, code: string, message: string, status = 400) => res.status(status).json({ error: { code, message } });
 
