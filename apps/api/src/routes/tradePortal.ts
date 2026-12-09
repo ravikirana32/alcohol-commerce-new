@@ -13,21 +13,102 @@ const org = (req: any) => req.auth.organisationId as string;
 const fail = (res: any, code: string, message: string, status = 400) =>
   res.status(status).json({ error: { code, message } });
 
+async function reviewPartnerProfile(req: any, res: any, legacyResponse = false) {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  if (!uuid.safeParse(req.params.organisationId).success) return fail(res, 'INVALID_ORGANISATION_ID', 'Invalid organisation id');
+  const parsed = z.object({
+    decision: z.enum(['APPROVED','REJECTED']),
+    reviewReference: z.string().trim().min(4).max(120),
+    reviewNote: z.string().trim().min(3).max(2000)
+  }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const profile = await c.query(`SELECT p.id,p.status,p.partner_type,o.organisation_type
+      FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+      WHERE p.organisation_id=$1 AND o.organisation_type IN ('BRAND','DISTRIBUTOR')
+      FOR UPDATE OF p,o`, [req.params.organisationId]);
+    if (!profile.rowCount) {
+      await c.query('ROLLBACK');
+      return fail(res, 'TRADE_PROFILE_NOT_FOUND', 'Brand or distributor profile not found', 404);
+    }
+    if (profile.rows[0].partner_type !== profile.rows[0].organisation_type) {
+      await c.query('ROLLBACK');
+      return fail(res, 'PROFILE_TYPE_MISMATCH', 'Partner profile type does not match the organisation type', 409);
+    }
+    if (profile.rows[0].status !== 'SUBMITTED') {
+      await c.query('ROLLBACK');
+      return fail(res, 'PROFILE_NOT_SUBMITTED', 'Only submitted trade partner profiles can be reviewed', 409);
+    }
+    const updated = await c.query(`UPDATE trade_partner_profiles SET status=$1,updated_at=NOW()
+      WHERE organisation_id=$2 RETURNING *`, [parsed.data.decision, req.params.organisationId]);
+    const review = await c.query(`INSERT INTO trade_partner_profile_reviews
+      (organisation_id,decision,review_reference,review_note,reviewer_user_id)
+      VALUES($1,$2,$3,$4,$5) RETURNING *`,
+      [req.params.organisationId,parsed.data.decision,parsed.data.reviewReference,parsed.data.reviewNote,req.auth.userId]);
+    await c.query('COMMIT');
+    res.json({ data: legacyResponse ? updated.rows[0] : { profile: updated.rows[0], review: review.rows[0] } });
+  } catch (error) {
+    await c.query('ROLLBACK');
+    throw error;
+  } finally {
+    c.release();
+  }
+}
+
 tradePortalRouter.get('/platform/trade/overview', requirePermission('platform:manage'), async (req: any, res: any) => {
   if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
-  const [partners, relationships] = await Promise.all([
+  const pagination = z.object({
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+    offset: z.coerce.number().int().min(0).default(0),
+    relationshipStatus: z.enum(['ALL','PENDING','ACTIVE','REJECTED','SUSPENDED']).default('ALL'),
+    relationshipQuery: z.string().trim().max(120).default('')
+  }).safeParse(req.query);
+  if (!pagination.success) return res.status(400).json({ error: pagination.error.flatten() });
+  const { limit, offset, relationshipStatus, relationshipQuery } = pagination.data;
+  const query = relationshipQuery.toLowerCase();
+  const [partners, relationships, relationshipCount] = await Promise.all([
     pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.organisation_type,o.status organisation_status,
-        p.partner_type,p.public_name,p.status profile_status,p.contact_email,p.gstin,p.updated_at
+        p.partner_type,p.public_name,p.status profile_status,p.contact_email,p.contact_phone,p.gstin,p.updated_at,
+        latest_review.decision latest_review_decision,latest_review.review_reference latest_review_reference,
+        latest_review.review_note latest_review_note,latest_review.reviewed_at latest_reviewed_at
       FROM organisations o LEFT JOIN trade_partner_profiles p ON p.organisation_id=o.id
+      LEFT JOIN LATERAL (
+        SELECT r.decision,r.review_reference,r.review_note,r.reviewed_at,u.display_name reviewer_name
+        FROM trade_partner_profile_reviews r LEFT JOIN users u ON u.id=r.reviewer_user_id
+        WHERE r.organisation_id=o.id
+        ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 1
+      ) latest_review ON TRUE
       WHERE o.organisation_type IN ('BRAND','DISTRIBUTOR') ORDER BY o.display_name`),
     pool.query(`SELECT r.id,r.status,r.requested_at,r.decided_at,
-        s.display_name supplier_name,b.display_name buyer_name
+        requester.display_name requested_by_name,decider.display_name decided_by_name,
+        s.display_name supplier_name,s.organisation_type supplier_type,
+        b.display_name buyer_name,b.organisation_type buyer_type
       FROM trade_relationships r
       JOIN organisations s ON s.id=r.supplier_organisation_id
       JOIN organisations b ON b.id=r.buyer_organisation_id
-      ORDER BY r.requested_at DESC LIMIT 200`)
+      LEFT JOIN users requester ON requester.id=r.requested_by
+      LEFT JOIN users decider ON decider.id=r.decided_by
+      WHERE ($3='ALL' OR r.status=$3)
+        AND ($4='' OR s.display_name ILIKE '%'||$4||'%' OR b.display_name ILIKE '%'||$4||'%')
+      ORDER BY r.requested_at DESC,r.id DESC LIMIT $1 OFFSET $2`, [limit,offset,relationshipStatus,query]),
+    pool.query(`SELECT COUNT(*)::int total FROM trade_relationships r
+      JOIN organisations s ON s.id=r.supplier_organisation_id
+      JOIN organisations b ON b.id=r.buyer_organisation_id
+      WHERE ($1='ALL' OR r.status=$1)
+        AND ($2='' OR s.display_name ILIKE '%'||$2||'%' OR b.display_name ILIKE '%'||$2||'%')`,
+      [relationshipStatus,query])
   ]);
-  res.json({ data: { partners: partners.rows, relationships: relationships.rows } });
+  res.json({ data: {
+    partners: partners.rows,
+    relationships: relationships.rows,
+    relationshipPagination: {
+      limit, offset, returned: relationships.rows.length, total: relationshipCount.rows[0].total,
+      relationshipStatus, relationshipQuery
+    }
+  } });
 });
 
 // Partner organisation submits a brand/distributor profile. Platform review is separate.
@@ -44,26 +125,44 @@ tradePortalRouter.post('/trade/profile', requirePermission('trade:manage'), asyn
   if (!organisation.rowCount || !['BRAND','DISTRIBUTOR'].includes(organisation.rows[0].organisation_type))
     return fail(res,'PARTNER_ORGANISATION_REQUIRED','Only brand or distributor organisations can submit this profile',403);
   const d=parsed.data;
+  if (d.partnerType !== organisation.rows[0].organisation_type)
+    return fail(res,'PARTNER_TYPE_MISMATCH','Partner type must match the organisation type',400);
   const r=await pool.query(`INSERT INTO trade_partner_profiles
     (organisation_id,partner_type,public_name,gstin,contact_email,contact_phone,status)
     VALUES($1,$2,$3,$4,$5,$6,'SUBMITTED')
     ON CONFLICT(organisation_id) DO UPDATE SET partner_type=EXCLUDED.partner_type,
       public_name=EXCLUDED.public_name,gstin=EXCLUDED.gstin,contact_email=EXCLUDED.contact_email,
-      contact_phone=EXCLUDED.contact_phone,status=CASE WHEN trade_partner_profiles.status='APPROVED'
-      THEN 'APPROVED' ELSE 'SUBMITTED' END,updated_at=NOW() RETURNING *`,
+      contact_phone=EXCLUDED.contact_phone,status='SUBMITTED',updated_at=NOW() RETURNING *`,
     [org(req),d.partnerType,d.publicName,d.gstin??null,d.contactEmail??null,d.contactPhone??null]);
   res.status(201).json({data:r.rows[0]});
 });
 
-// Explicit platform approval is required before an organisation can be listed as a trade supplier.
-tradePortalRouter.post('/platform/trade/profiles/:organisationId/approve', requirePermission('platform:manage'), async(req: any,res: any)=>{
-  if(!req.auth?.isPlatformAdmin)return fail(res,'PLATFORM_ADMIN_REQUIRED','Platform administrator required',403);
-  const parsed=z.object({}).safeParse(req.body??{});
-  if(!uuid.safeParse(req.params.organisationId).success)return fail(res,'INVALID_ORGANISATION_ID','Invalid organisation id');
-  const r=await pool.query(`UPDATE trade_partner_profiles SET status='APPROVED',updated_at=NOW()
-    WHERE organisation_id=$1 AND status='SUBMITTED' RETURNING *`,[req.params.organisationId]);
-  if(!r.rowCount)return fail(res,'PROFILE_NOT_SUBMITTED','No submitted profile found',404);
-  res.json({data:r.rows[0]});
+tradePortalRouter.get('/trade/profile', requirePermission('trade:read'), async (req: any, res: any) => {
+  const organisation = await pool.query(`SELECT organisation_type FROM organisations
+    WHERE id=$1 AND organisation_type IN ('BRAND','DISTRIBUTOR')`, [org(req)]);
+  if (!organisation.rowCount) return fail(res,'PARTNER_ORGANISATION_REQUIRED','Only brand or distributor organisations have trade partner profiles',403);
+  const profile = await pool.query('SELECT * FROM trade_partner_profiles WHERE organisation_id=$1', [org(req)]);
+  res.json({ data: profile.rows[0] ?? null });
+});
+
+tradePortalRouter.get('/trade/partners', requirePermission('trade:read'), async (req: any, res: any) => {
+  const buyer = await pool.query(`SELECT id FROM organisations
+    WHERE id=$1 AND status='ACTIVE' AND organisation_type IN ('RETAILER','BAR_OPERATOR')`, [org(req)]);
+  if (!buyer.rowCount) return fail(res,'BUYER_ORGANISATION_REQUIRED','Only active retailer or bar organisations can discover suppliers',403);
+  const partners = await pool.query(`SELECT o.id organisation_id,o.display_name,o.organisation_type,
+      p.public_name,p.contact_email,p.gstin
+    FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+    WHERE p.status='APPROVED' AND p.partner_type=o.organisation_type AND o.status='ACTIVE'
+      AND o.organisation_type IN ('BRAND','DISTRIBUTOR')
+    ORDER BY COALESCE(p.public_name,o.display_name)`);
+  res.json({ data: partners.rows });
+});
+
+// Keep the approval URL for existing clients, but require the same review evidence as the decision endpoint.
+tradePortalRouter.post('/platform/trade/profiles/:organisationId/review', requirePermission('platform:manage'), async (req: any, res: any) => reviewPartnerProfile(req, res));
+tradePortalRouter.post('/platform/trade/profiles/:organisationId/approve', requirePermission('platform:manage'), async (req: any, res: any) => {
+  req.body = { ...(req.body ?? {}), decision: 'APPROVED' };
+  return reviewPartnerProfile(req, res, true);
 });
 
 tradePortalRouter.post('/trade/relationships', requirePermission('trade:manage'), async(req: any,res: any)=>{
@@ -72,7 +171,7 @@ tradePortalRouter.post('/trade/relationships', requirePermission('trade:manage')
   if(parsed.data.supplierOrganisationId===org(req))return fail(res,'INVALID_PARTNER','Cannot create a relationship with the same organisation');
   const supplier=await pool.query(`SELECT p.organisation_id FROM trade_partner_profiles p
     JOIN organisations o ON o.id=p.organisation_id
-    WHERE p.organisation_id=$1 AND p.status='APPROVED' AND o.status='ACTIVE'
+    WHERE p.organisation_id=$1 AND p.status='APPROVED' AND p.partner_type=o.organisation_type AND o.status='ACTIVE'
       AND o.organisation_type IN ('BRAND','DISTRIBUTOR')`,[parsed.data.supplierOrganisationId]);
   if(!supplier.rowCount)return fail(res,'SUPPLIER_NOT_APPROVED','Supplier organisation is not an approved active trade partner',404);
   const buyer=await pool.query(`SELECT id FROM organisations WHERE id=$1 AND status='ACTIVE' AND organisation_type IN ('RETAILER','BAR_OPERATOR')`,[org(req)]);
@@ -104,11 +203,34 @@ tradePortalRouter.get('/trade/relationships', requirePermission('trade:read'), a
   res.json({data:r.rows});
 });
 
+tradePortalRouter.get('/trade/catalogue/own', requirePermission('trade:read'), async (req: any, res: any) => {
+  const profile = await pool.query(`SELECT 1 FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+    WHERE p.organisation_id=$1 AND p.partner_type=o.organisation_type
+      AND o.organisation_type IN ('BRAND','DISTRIBUTOR')`, [org(req)]);
+  if (!profile.rowCount) return fail(res,'PARTNER_ORGANISATION_REQUIRED','Only brand or distributor organisations have a trade catalogue',403);
+  const items = await pool.query(`SELECT i.id catalogue_item_id,i.product_id,i.trade_sku,i.trade_price,
+      i.minimum_order_quantity,i.status,p.sku,p.name
+    FROM trade_catalogue_items i JOIN products p ON p.id=i.product_id
+    WHERE i.supplier_organisation_id=$1 ORDER BY p.name`, [org(req)]);
+  res.json({ data: items.rows });
+});
+
+tradePortalRouter.get('/trade/products/own', requirePermission('trade:manage'), async (req: any, res: any) => {
+  const organisation = await pool.query(`SELECT id FROM organisations
+    WHERE id=$1 AND organisation_type IN ('BRAND','DISTRIBUTOR')`, [org(req)]);
+  if (!organisation.rowCount) return fail(res,'PARTNER_ORGANISATION_REQUIRED','Only brand or distributor organisations can publish trade products',403);
+  const products = await pool.query(`SELECT id product_id,sku,name,pack_size_ml,product_type
+    FROM products WHERE organisation_id=$1 AND status='ACTIVE' ORDER BY name`, [org(req)]);
+  res.json({ data: products.rows });
+});
+
 tradePortalRouter.post('/trade/catalogue', requirePermission('trade:manage'), async(req: any,res: any)=>{
   const parsed=z.object({productId:uuid,tradeSku:z.string().trim().max(80).optional(),
     tradePrice:z.number().nonnegative(),minimumOrderQuantity:z.number().positive().default(1)}).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:parsed.error.flatten()});
-  const profile=await pool.query("SELECT 1 FROM trade_partner_profiles WHERE organisation_id=$1 AND status='APPROVED'",[org(req)]);
+  const profile=await pool.query(`SELECT 1 FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+    WHERE p.organisation_id=$1 AND p.status='APPROVED' AND p.partner_type=o.organisation_type
+      AND o.status='ACTIVE' AND o.organisation_type IN ('BRAND','DISTRIBUTOR')`,[org(req)]);
   if(!profile.rowCount)return fail(res,'PARTNER_PROFILE_NOT_APPROVED','Approved brand/distributor profile required',403);
   const product=await pool.query("SELECT id FROM products WHERE id=$1 AND organisation_id=$2 AND status='ACTIVE'",[parsed.data.productId,org(req)]);
   if(!product.rowCount)return fail(res,'PRODUCT_NOT_FOUND','Active product not found in this organisation',404);
@@ -124,6 +246,10 @@ tradePortalRouter.post('/trade/catalogue', requirePermission('trade:manage'), as
 tradePortalRouter.get('/trade/catalogue', requirePermission('trade:read'), async(req: any,res: any)=>{
   const supplierId=uuid.safeParse(req.query.supplierOrganisationId);
   if(!supplierId.success)return fail(res,'SUPPLIER_REQUIRED','supplierOrganisationId is required');
+  const supplier=await pool.query(`SELECT 1 FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+    WHERE p.organisation_id=$1 AND p.status='APPROVED' AND p.partner_type=o.organisation_type
+      AND o.status='ACTIVE' AND o.organisation_type IN ('BRAND','DISTRIBUTOR')`,[supplierId.data]);
+  if(!supplier.rowCount)return fail(res,'SUPPLIER_NOT_APPROVED','Supplier profile is not approved and active',403);
   const rel=await pool.query("SELECT 1 FROM trade_relationships WHERE supplier_organisation_id=$1 AND buyer_organisation_id=$2 AND status='ACTIVE'",
     [supplierId.data,org(req)]);
   if(!rel.rowCount)return fail(res,'TRADE_RELATIONSHIP_REQUIRED','An active supplier relationship is required',403);
@@ -142,6 +268,11 @@ tradePortalRouter.post('/trade/orders', requirePermission('trade:manage'), async
   const d=parsed.data,c=await pool.connect();
   try{
     await c.query('BEGIN');
+    const supplier=await c.query(`SELECT 1 FROM trade_partner_profiles p JOIN organisations o ON o.id=p.organisation_id
+      WHERE p.organisation_id=$1 AND p.status='APPROVED' AND p.partner_type=o.organisation_type
+        AND o.status='ACTIVE' AND o.organisation_type IN ('BRAND','DISTRIBUTOR') FOR SHARE OF p,o`,
+      [d.supplierOrganisationId]);
+    if(!supplier.rowCount){await c.query('ROLLBACK');return fail(res,'SUPPLIER_NOT_APPROVED','Supplier profile is not approved and active',403);}
     const rel=await c.query("SELECT 1 FROM trade_relationships WHERE supplier_organisation_id=$1 AND buyer_organisation_id=$2 AND status='ACTIVE' FOR SHARE",
       [d.supplierOrganisationId,org(req)]);
     if(!rel.rowCount){await c.query('ROLLBACK');return fail(res,'TRADE_RELATIONSHIP_REQUIRED','Active supplier relationship required',403);}

@@ -321,7 +321,8 @@ function App() {
           ) : active === 'Trade Partners' ? (
             user.isPlatformAdmin
               ? <PlatformTradeWorkspace token={token!}/>
-              : <TradePortalWorkspace token={token!}/>
+              : <TradePortalWorkspace token={token!} organisationId={user.organisationId ?? ''}
+                  roleCode={user.roleCode ?? ''} permissions={user.permissions ?? []}/>
           ) : active === 'CRM & Loyalty' ? (
             <CustomerExperienceWorkspace token={token!}/>
           ) : active === 'Products' ? (

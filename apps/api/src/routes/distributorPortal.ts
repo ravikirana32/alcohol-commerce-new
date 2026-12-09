@@ -19,9 +19,40 @@ async function requireDistributor(organisationId: string) {
 distributorPortalRouter.get('/platform/distributor-portal', requirePermission('distributor:review'), async (req: any, res: any) => {
   if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
   const result = await pool.query(`SELECT o.id organisation_id,o.display_name,o.legal_name,o.status organisation_status,
-      p.id profile_id,p.public_name,p.gstin,p.contact_email,p.contact_phone,p.verification_status,p.updated_at
+      p.id profile_id,p.public_name,p.gstin,p.contact_email,p.contact_phone,p.territory,p.contact,p.verification_status,p.updated_at,
+      COALESCE((SELECT COUNT(*)::int FROM distributor_outlet_assignments a
+        WHERE a.distributor_org_id=o.id AND a.status='ACTIVE'),0) active_assignments
     FROM organisations o LEFT JOIN distributor_profiles p ON p.organisation_id=o.id
     WHERE o.organisation_type='DISTRIBUTOR' ORDER BY o.display_name`);
+  res.json({ data: result.rows });
+});
+
+distributorPortalRouter.get('/platform/distributor-portal/outlets', requirePermission('distributor:review'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  const query = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
+  const result = await pool.query(`SELECT o.id outlet_id,o.outlet_code,o.name outlet_name,o.state_code,o.district,
+      buyer.id buyer_organisation_id,buyer.display_name buyer_name,buyer.organisation_type buyer_type
+    FROM outlets o JOIN organisations buyer ON buyer.id=o.organisation_id
+    WHERE o.status='ACTIVE' AND buyer.status='ACTIVE'
+      AND buyer.organisation_type IN ('RETAILER','BAR_OPERATOR')
+      AND ($1::text='' OR o.name ILIKE '%'||$1||'%' OR o.outlet_code ILIKE '%'||$1||'%'
+        OR buyer.display_name ILIKE '%'||$1||'%')
+    ORDER BY buyer.display_name,o.name`, [query]);
+  res.json({ data: result.rows });
+});
+
+distributorPortalRouter.get('/platform/distributor-portal/:organisationId/assignments', requirePermission('distributor:review'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  if (!uuid.safeParse(req.params.organisationId).success) return fail(res, 'INVALID_ORGANISATION_ID', 'Invalid organisation id');
+  const distributor = await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR'", [req.params.organisationId]);
+  if (!distributor.rowCount) return fail(res, 'DISTRIBUTOR_NOT_FOUND', 'Distributor organisation not found', 404);
+  const result = await pool.query(`SELECT a.id assignment_id,a.distributor_org_id,a.outlet_id,a.territory_code,
+      a.assignment_note,a.status assignment_status,a.assigned_by,a.created_at,a.updated_at,
+      o.outlet_code,o.name outlet_name,o.status outlet_status,bo.display_name buyer_name,bo.organisation_type buyer_type
+    FROM distributor_outlet_assignments a
+    JOIN outlets o ON o.id=a.outlet_id
+    JOIN organisations bo ON bo.id=o.organisation_id
+    WHERE a.distributor_org_id=$1 ORDER BY a.status,o.name`, [req.params.organisationId]);
   res.json({ data: result.rows });
 });
 
@@ -66,16 +97,21 @@ distributorPortalRouter.put('/distributor-portal/profile', requirePermission('di
 
 // Platform review is separate from distributor self-service and requires an auditable reference.
 distributorPortalRouter.post('/platform/distributor-portal/:organisationId/review', requirePermission('distributor:review'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
   if (!uuid.safeParse(req.params.organisationId).success) return fail(res, 'INVALID_ORGANISATION_ID', 'Invalid organisation id');
   const parsed = z.object({ decision: z.enum(['VERIFIED','REJECTED']), reviewReference: z.string().trim().min(4).max(120), reviewNote: z.string().trim().min(3).max(2000) }).strict().safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const target = await requireDistributor(req.params.organisationId);
-  if (!target.rowCount) return fail(res, 'DISTRIBUTOR_NOT_FOUND', 'Active distributor organisation not found', 404);
-  const profile = await pool.query('SELECT id FROM distributor_profiles WHERE organisation_id=$1', [req.params.organisationId]);
-  if (!profile.rowCount) return fail(res, 'DISTRIBUTOR_PROFILE_NOT_FOUND', 'Distributor profile must be submitted before review', 404);
+  const target = await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR'", [req.params.organisationId]);
+  if (!target.rowCount) return fail(res, 'DISTRIBUTOR_NOT_FOUND', 'Distributor organisation not found', 404);
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
+    const profile = await c.query('SELECT id,verification_status FROM distributor_profiles WHERE organisation_id=$1 FOR UPDATE', [req.params.organisationId]);
+    if (!profile.rowCount) { await c.query('ROLLBACK'); return fail(res, 'DISTRIBUTOR_PROFILE_NOT_FOUND', 'Distributor profile must be submitted before review', 404); }
+    if (profile.rows[0].verification_status !== 'PENDING') {
+      await c.query('ROLLBACK');
+      return fail(res, 'PROFILE_NOT_PENDING', 'Only pending distributor profiles can be reviewed', 409);
+    }
     const review = await c.query(`INSERT INTO distributor_profile_reviews
       (organisation_id,decision,review_reference,review_note,reviewer_user_id)
       VALUES($1,$2,$3,$4,$5) RETURNING *`,
@@ -87,6 +123,34 @@ distributorPortalRouter.post('/platform/distributor-portal/:organisationId/revie
       [req.params.organisationId,req.auth.userId,profile.rows[0].id,JSON.stringify(parsed.data)]);
     await c.query('COMMIT');
     res.json({ data: review.rows[0] });
+  } catch (error) { await c.query('ROLLBACK'); throw error; } finally { c.release(); }
+});
+
+distributorPortalRouter.post('/platform/distributor-portal/:organisationId/assignments/:assignmentId/revoke', requirePermission('distributor:manage'), async (req: any, res: any) => {
+  if (!req.auth?.isPlatformAdmin) return fail(res, 'PLATFORM_ADMIN_REQUIRED', 'Platform administrator required', 403);
+  if (!uuid.safeParse(req.params.organisationId).success || !uuid.safeParse(req.params.assignmentId).success) {
+    return fail(res, 'INVALID_ASSIGNMENT_ID', 'Distributor and assignment ids must be UUIDs');
+  }
+  const parsed = z.object({ reason: z.string().trim().min(3).max(500) }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const assignment = await c.query(`SELECT a.id,a.outlet_id,a.status
+      FROM distributor_outlet_assignments a
+      JOIN organisations d ON d.id=a.distributor_org_id AND d.organisation_type='DISTRIBUTOR'
+      WHERE a.id=$1 AND a.distributor_org_id=$2 FOR UPDATE OF a`, [req.params.assignmentId,req.params.organisationId]);
+    if (!assignment.rowCount) { await c.query('ROLLBACK'); return fail(res, 'ASSIGNMENT_NOT_FOUND', 'Distributor outlet assignment not found', 404); }
+    if (assignment.rows[0].status !== 'ACTIVE') { await c.query('ROLLBACK'); return fail(res, 'ASSIGNMENT_NOT_ACTIVE', 'Only active assignments can be revoked', 409); }
+    const updated = await c.query(`UPDATE distributor_outlet_assignments
+      SET status='REVOKED',assignment_note=$1,updated_at=NOW() WHERE id=$2 RETURNING *`,
+      [parsed.data.reason,req.params.assignmentId]);
+    await c.query(`INSERT INTO distributor_portal_audit_events
+      (organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata)
+      VALUES($1,$2,'OUTLET_ASSIGNMENT_REVOKED','DISTRIBUTOR_OUTLET_ASSIGNMENT',$3,$4::jsonb)`,
+      [req.params.organisationId,req.auth.userId,req.params.assignmentId,JSON.stringify({ outletId: assignment.rows[0].outlet_id, reason: parsed.data.reason })]);
+    await c.query('COMMIT');
+    res.json({ data: updated.rows[0] });
   } catch (error) { await c.query('ROLLBACK'); throw error; } finally { c.release(); }
 });
 

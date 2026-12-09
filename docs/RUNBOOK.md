@@ -296,6 +296,9 @@ The Tax & Pricing workspace includes a tax invoice evidence register. Use only a
 ## P638 — Distributor Portal
 
 - Distributors navigation opens the dedicated Distributor Portal; Trade Partners remains separate.
+- Migration `306_trade_partner_review_governance.sql` adds the audited profile approval/rejection lifecycle; apply it through the standard migration runner before using the review actions.
+- Platform Admins use Trade Partners to review submitted brand/distributor profiles with a reference and note; relationship records are read-only and remain managed by supplier/buyer organisations.
+- Partner profile edits return the profile to SUBMITTED for another platform review. New catalogue/order access requires an active organisation with an approved, type-matched profile.
 - Distributor profile edits reset verification to PENDING and require separate platform review.
 - Platform operations provisions outlet assignments; distributors cannot self-assign.
 - Order dispatch creates fulfilment evidence only. Do not treat dispatch as GRN, stock receipt, AP, settlement or GL posting.

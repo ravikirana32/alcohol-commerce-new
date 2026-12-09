@@ -591,3 +591,91 @@
 .brand-review-error{margin:0 0 12px;padding:10px 12px;border-radius:7px;background:#fff0ef;color:#a33c3c;font-size:11px}
 @media(max-width:760px){.brand-oversight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-result-count{margin-left:0}}
 @media(max-width:480px){.brand-oversight-stats{gap:8px}.brand-oversight-stats>div{padding:12px}.brand-filter-row label{min-width:100%;width:100%}.brand-result-count{padding:0}}
+
+.platform-distributor-workspace{gap:16px}
+.distributor-oversight-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.distributor-oversight-stats>div{display:grid;gap:8px;padding:15px 17px;border:1px solid #e5ebf1;border-radius:10px;background:linear-gradient(145deg,#fff,#f8fbfa)}
+.distributor-oversight-stats span{color:#718096;font-size:11px}
+.distributor-oversight-stats strong{color:#1e2d40;font-size:23px}
+.distributor-oversight-panel{min-width:0}
+.distributor-filter-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.distributor-filter-row label{display:grid;gap:6px;min-width:min(240px,100%);color:#58677a;font-size:11px;font-weight:650}
+.distributor-filter-row input,.distributor-filter-row select{min-height:37px;padding:8px 10px;border:1px solid #d9e0e8;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.distributor-result-count{margin-left:auto;padding:0 0 9px;color:#8290a1;font-size:11px}
+.distributor-status{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;background:#eef2f6;color:#58677a;font-size:10px;font-weight:700;white-space:nowrap}
+.distributor-status.pending{background:#fff5df;color:#8a6411}
+.distributor-status.verified,.distributor-status.active{background:#e8f7ef;color:#167443}
+.distributor-status.rejected,.distributor-status.suspended,.distributor-status.closed,.distributor-status.revoked{background:#fff0ef;color:#a33c3c}
+.distributor-status.not-submitted{background:#f1f4f7;color:#718096}
+.distributor-row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;white-space:nowrap}
+.distributor-row-actions .text-button{font-weight:650}
+.distributor-row-actions .text-button.danger{color:#a33c3c}
+.distributor-assignment-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px;margin-bottom:16px;border:1px solid #e5ebf1;border-radius:9px;background:#f8fafb}
+.distributor-assignment-form h3{grid-column:1/-1;margin:0;color:#26364a;font-size:13px}
+.distributor-assignment-form label,.distributor-review-form label{display:grid;gap:6px;color:#4f5f74;font-size:11px;font-weight:650}
+.distributor-assignment-form input,.distributor-assignment-form select,.distributor-assignment-form textarea,.distributor-review-form input,.distributor-review-form textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d9dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.distributor-assignment-form textarea,.distributor-review-form textarea{min-height:90px;resize:vertical}
+.distributor-assignment-note{grid-column:1/-1}
+.distributor-assignment-form>button{justify-self:start}
+.distributor-assignment-form>small{align-self:center;color:#718096;font-size:11px}
+.distributor-safety-note{margin:0 0 16px;padding:11px 13px;border:1px solid #f1e4c4;border-radius:8px;background:#fffaf0;color:#79652f;font-size:11px;line-height:1.55}
+.distributor-assignment-table{margin-top:4px}
+.distributor-review-dialog{width:min(560px,calc(100vw - 28px))}
+.distributor-review-form{display:grid;gap:13px}
+.distributor-review-error{margin:0 0 12px;padding:10px 12px;border-radius:7px;background:#fff0ef;color:#a33c3c;font-size:11px}
+.distributor-assignment-form input:focus,.distributor-assignment-form select:focus,.distributor-assignment-form textarea:focus,.distributor-review-form input:focus,.distributor-review-form textarea:focus,.distributor-filter-row input:focus,.distributor-filter-row select:focus{outline:2px solid #147d6850;outline-offset:1px;border-color:#147d68}
+@media(max-width:760px){.distributor-oversight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.distributor-result-count{margin-left:0}}
+@media(max-width:540px){.distributor-filter-row label{width:100%;min-width:100%}.distributor-result-count{padding:0}.distributor-assignment-form{grid-template-columns:1fr}.distributor-assignment-form h3,.distributor-assignment-note{grid-column:1}.distributor-assignment-form>button{width:100%}}
+
+.platform-trade-workspace{gap:16px}
+.trade-oversight-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.trade-oversight-stats>div{display:grid;gap:8px;padding:15px 16px;border:1px solid #e5ebf1;border-radius:10px;background:linear-gradient(145deg,#fff,#f8fbfa)}
+.trade-oversight-stats span{color:#718096;font-size:11px}
+.trade-oversight-stats strong{color:#1e2d40;font-size:22px}
+.trade-oversight-panel{min-width:0}
+.trade-filter-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.trade-filter-row label{display:grid;gap:6px;min-width:min(240px,100%);color:#58677a;font-size:11px;font-weight:650}
+.trade-filter-row input,.trade-filter-row select{min-height:37px;padding:8px 10px;border:1px solid #d9e0e8;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.trade-result-count{margin-left:auto;padding:0 0 9px;color:#8290a1;font-size:11px}
+.trade-status{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;background:#eef2f6;color:#58677a;font-size:10px;font-weight:700;white-space:nowrap}
+.trade-status.submitted,.trade-status.pending{background:#fff5df;color:#8a6411}
+.trade-status.approved,.trade-status.active{background:#e8f7ef;color:#167443}
+.trade-status.rejected,.trade-status.suspended{background:#fff0ef;color:#a33c3c}
+.trade-status.not-submitted,.trade-status.draft{background:#f1f4f7;color:#718096}
+.trade-review-note-preview{display:block;max-width:220px;overflow:hidden;color:#718096;text-overflow:ellipsis;white-space:nowrap}
+.trade-row-actions{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.trade-reject-button{color:#a33c3c}
+.trade-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:#718096;font-size:11px}
+.trade-pagination>div{display:flex;align-items:center;gap:10px}
+.trade-review-dialog{width:min(560px,calc(100vw - 28px))}
+.trade-review-form{display:grid;gap:13px}
+.trade-review-form label{display:grid;gap:6px;color:#4f5f74;font-size:11px;font-weight:650}
+.trade-review-form input,.trade-review-form textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d9dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.trade-review-form textarea{min-height:90px;resize:vertical}
+.trade-review-form input:focus,.trade-review-form textarea:focus,.trade-filter-row input:focus,.trade-filter-row select:focus{outline:2px solid #147d6850;outline-offset:1px;border-color:#147d68}
+.trade-review-error{margin:0;padding:10px 12px;border-radius:7px;background:#fff0ef;color:#a33c3c;font-size:11px}
+@media(max-width:900px){.trade-oversight-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.trade-oversight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-result-count{margin-left:0}.trade-pagination{align-items:flex-start;flex-direction:column}.trade-pagination>div{width:100%;justify-content:space-between}}
+@media(max-width:480px){.trade-filter-row label{width:100%;min-width:100%}.trade-result-count{padding:0}}
+.trade-portal-workspace{gap:16px}
+.trade-profile-form,.trade-request-form,.trade-catalogue-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;padding:14px;border:1px solid #e5ebf1;border-radius:9px;background:#f8fafb}
+.trade-profile-form label,.trade-request-form label,.trade-catalogue-form label{display:grid;gap:6px;color:#4f5f74;font-size:11px;font-weight:650}
+.trade-profile-form input,.trade-request-form input,.trade-request-form select,.trade-catalogue-form input,.trade-catalogue-form select{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d9dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.trade-profile-hint{grid-column:1/-1;margin:0;color:#6b798c;font-size:11px;line-height:1.55}
+.trade-profile-form>button,.trade-request-form>button,.trade-catalogue-form>button{justify-self:start}
+.trade-request-form>small,.trade-catalogue-form>small{align-self:center;color:#718096;font-size:11px}
+.trade-profile-form input:focus,.trade-request-form input:focus,.trade-request-form select:focus,.trade-catalogue-form input:focus,.trade-catalogue-form select:focus{outline:2px solid #147d6850;outline-offset:1px;border-color:#147d68}
+@media(max-width:640px){.trade-profile-form,.trade-request-form,.trade-catalogue-form{grid-template-columns:1fr}.trade-profile-hint{grid-column:1}.trade-profile-form>button,.trade-request-form>button,.trade-catalogue-form>button{width:100%}}
+.trade-evidence-panel{margin-top:14px;padding:14px;border:1px solid #dfe7ed;border-radius:9px;background:#fbfcfd}
+.trade-evidence-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;margin:12px 0 16px}
+.trade-evidence-form label{display:grid;gap:6px;color:#4f5f74;font-size:11px;font-weight:650}
+.trade-evidence-form input,.trade-evidence-form select,.trade-evidence-form textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d9dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.trade-evidence-form textarea{min-height:70px;resize:vertical}
+.trade-evidence-form .trade-evidence-notes{grid-column:1/-1}
+@media(max-width:640px){.trade-evidence-form{grid-template-columns:1fr}.trade-evidence-form .trade-evidence-notes{grid-column:1}}
+.trade-visit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;margin:12px 0}
+.trade-visit-form label{display:grid;gap:6px;color:#4f5f74;font-size:11px;font-weight:650}
+.trade-visit-form input,.trade-visit-form select{width:100%;min-height:39px;padding:9px 10px;border:1px solid #d9dee7;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-weight:400}
+.trade-visit-form>button{justify-self:start}
+.trade-visit-form>small{align-self:center;color:#718096;font-size:11px}
+@media(max-width:640px){.trade-visit-form{grid-template-columns:1fr}.trade-visit-form>button{width:100%}}

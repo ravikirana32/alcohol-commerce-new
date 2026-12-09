@@ -141,21 +141,24 @@ ecosystemRouter.get('/brands/campaigns',requirePermission('brand:read'),async(re
 // P15: platform-admin maps a verified distributor to an outlet.
 ecosystemRouter.post('/platform/distributor-assignments',requirePermission('distributor:manage'),async(req,res)=>{
  if(!req.auth!.isPlatformAdmin)return bad(res,'PLATFORM_ADMIN_REQUIRED','Platform admin required',403);
- const s=valid(z.object({distributorOrganisationId:uuid,outletId:uuid,territoryCode:z.string().optional()}),req.body);
+ const s=valid(z.object({distributorOrganisationId:uuid,outletId:uuid,territoryCode:z.string().trim().max(120).optional(),assignmentNote:z.string().trim().min(3).max(500).optional()}),req.body);
  if(!s.success)return res.status(400).json({error:s.error.flatten()});
- const distributor=await pool.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR' AND status='ACTIVE'",[s.data.distributorOrganisationId]);
- if(!distributor.rowCount)return bad(res,'DISTRIBUTOR_NOT_FOUND','Active distributor organisation required',404);
- const verified=await pool.query("SELECT id FROM distributor_profiles WHERE organisation_id=$1 AND verification_status='VERIFIED'",[s.data.distributorOrganisationId]);
- if(!verified.rowCount)return bad(res,'DISTRIBUTOR_NOT_VERIFIED','Distributor profile must be verified before outlet assignment',403);
- const outlet=await pool.query("SELECT o.id,o.organisation_id FROM outlets o JOIN organisations buyer ON buyer.id=o.organisation_id AND buyer.status='ACTIVE' AND buyer.organisation_type IN ('RETAILER','BAR_OPERATOR') WHERE o.id=$1 AND o.status='ACTIVE'",[s.data.outletId]);
- if(!outlet.rowCount)return bad(res,'ACTIVE_BUYER_OUTLET_REQUIRED','Active retailer or bar outlet required',404);
  const c=await pool.connect();
  try{await c.query('BEGIN');
- const r=await c.query(`INSERT INTO distributor_outlet_assignments(distributor_org_id,outlet_id,territory_code,assigned_by,updated_at)
- VALUES($1,$2,$3,$4,NOW()) ON CONFLICT(distributor_org_id,outlet_id) DO UPDATE SET territory_code=EXCLUDED.territory_code,status='ACTIVE',assigned_by=EXCLUDED.assigned_by,updated_at=NOW() RETURNING *`,
- [s.data.distributorOrganisationId,s.data.outletId,s.data.territoryCode??null,req.auth!.userId]);
+ const distributor=await c.query("SELECT id FROM organisations WHERE id=$1 AND organisation_type='DISTRIBUTOR' AND status='ACTIVE' FOR SHARE",[s.data.distributorOrganisationId]);
+ if(!distributor.rowCount){await c.query('ROLLBACK');return bad(res,'DISTRIBUTOR_NOT_FOUND','Active distributor organisation required',404);}
+ const verified=await c.query(`SELECT p.id FROM distributor_profiles p JOIN organisations d ON d.id=p.organisation_id
+  WHERE p.organisation_id=$1 AND p.verification_status='VERIFIED' FOR SHARE OF p,d`,[s.data.distributorOrganisationId]);
+ if(!verified.rowCount){await c.query('ROLLBACK');return bad(res,'DISTRIBUTOR_NOT_VERIFIED','Distributor profile must be verified before outlet assignment',403);}
+ const outlet=await c.query(`SELECT o.id,o.organisation_id FROM outlets o JOIN organisations buyer ON buyer.id=o.organisation_id
+  WHERE o.id=$1 AND o.status='ACTIVE' AND buyer.status='ACTIVE' AND buyer.organisation_type IN ('RETAILER','BAR_OPERATOR')
+  FOR SHARE OF o,buyer`,[s.data.outletId]);
+ if(!outlet.rowCount){await c.query('ROLLBACK');return bad(res,'ACTIVE_BUYER_OUTLET_REQUIRED','Active retailer or bar outlet required',404);}
+ const r=await c.query(`INSERT INTO distributor_outlet_assignments(distributor_org_id,outlet_id,territory_code,assignment_note,assigned_by,updated_at)
+ VALUES($1,$2,$3,$4,$5,NOW()) ON CONFLICT(distributor_org_id,outlet_id) DO UPDATE SET territory_code=EXCLUDED.territory_code,assignment_note=EXCLUDED.assignment_note,status='ACTIVE',assigned_by=EXCLUDED.assigned_by,updated_at=NOW() RETURNING *`,
+ [s.data.distributorOrganisationId,s.data.outletId,s.data.territoryCode??null,s.data.assignmentNote??null,req.auth!.userId]);
  await c.query(`INSERT INTO distributor_portal_audit_events(organisation_id,actor_user_id,event_type,entity_type,entity_id,metadata)
- VALUES($1,$2,'OUTLET_ASSIGNED','DISTRIBUTOR_OUTLET_ASSIGNMENT',$3,$4::jsonb)`,[s.data.distributorOrganisationId,req.auth!.userId,r.rows[0].id,JSON.stringify({outletId:s.data.outletId,territoryCode:s.data.territoryCode??null})]);
+ VALUES($1,$2,'OUTLET_ASSIGNED','DISTRIBUTOR_OUTLET_ASSIGNMENT',$3,$4::jsonb)`,[s.data.distributorOrganisationId,req.auth!.userId,r.rows[0].id,JSON.stringify({outletId:s.data.outletId,territoryCode:s.data.territoryCode??null,assignmentNote:s.data.assignmentNote??null})]);
  await c.query('COMMIT');res.status(201).json({data:r.rows[0]});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 });
@@ -205,6 +208,27 @@ ecosystemRouter.post('/trade/visits',requirePermission('trade:visit'),async(req,
  const r=await pool.query(`INSERT INTO field_visits(organisation_id,outlet_id,representative_id,notes,check_in_at,audit_payload)
  VALUES($1,$2,$3,$4,NOW(),$5) RETURNING *`,[org(req),s.data.outletId,req.auth!.userId,s.data.notes??null,s.data.audit??{}]);
  res.status(201).json({data:r.rows[0]});
+});
+ecosystemRouter.get('/trade/visit-outlets',requirePermission('trade:visit'),async(req,res)=>{
+ const r=await pool.query(`SELECT DISTINCT o.id outlet_id,o.name outlet_name,organisation.display_name organisation_name
+  FROM outlets o JOIN organisations organisation ON organisation.id=o.organisation_id
+  WHERE o.status='ACTIVE' AND (
+   o.organisation_id=$1
+   OR EXISTS(SELECT 1 FROM distributor_outlet_assignments assignment
+    WHERE assignment.outlet_id=o.id AND assignment.distributor_org_id=$1 AND assignment.status='ACTIVE')
+   OR EXISTS(SELECT 1 FROM trade_scheme_participants participant
+    JOIN trade_schemes scheme ON scheme.id=participant.scheme_id
+    WHERE participant.outlet_id=o.id AND scheme.brand_org_id=$1 AND participant.status='ENROLLED')
+  ) ORDER BY organisation.display_name,o.name`,[org(req)]);
+ res.json({data:r.rows});
+});
+ecosystemRouter.get('/trade/visits',requirePermission('trade:visit'),async(req,res)=>{
+ const r=await pool.query(`SELECT visit.id,visit.outlet_id,outlet.name outlet_name,visit.visit_status,visit.notes,
+    visit.check_in_at,visit.check_out_at
+  FROM field_visits visit JOIN outlets outlet ON outlet.id=visit.outlet_id
+  WHERE visit.organisation_id=$1 AND visit.representative_id=$2
+  ORDER BY visit.check_in_at DESC NULLS LAST,visit.id DESC`,[org(req),req.auth!.userId]);
+ res.json({data:r.rows});
 });
 ecosystemRouter.post('/trade/visits/:visitId/checkout',requirePermission('trade:visit'),async(req,res)=>{
  const r=await pool.query('UPDATE field_visits SET check_out_at=NOW(),visit_status=\'COMPLETED\' WHERE id=$1 AND organisation_id=$2 AND representative_id=$3 RETURNING *',[req.params.visitId,org(req),req.auth!.userId]);
