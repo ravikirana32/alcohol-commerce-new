@@ -278,6 +278,66 @@
 .platform-modal-section .platform-form-grid{margin:12px 0}
 .platform-detail-table{min-width:620px}
 .platform-detail-table th,.platform-detail-table td{padding:9px}
+
+/* P645 Tax & Pricing workspace */
+.tax-workspace{display:grid;gap:16px;min-width:0;color:#26364a}
+.tax-header,.tax-section-heading,.tax-record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.tax-header{padding:22px;border:1px solid #e8edf3;border-radius:12px;background:linear-gradient(135deg,#fff,#f8fbfa)}
+.tax-header h2{margin:4px 0 7px;font-size:21px;color:#1c2a3a}
+.tax-header p,.tax-section-heading p{max-width:760px;margin:0;color:#718096;font-size:12px;line-height:1.55}
+.tax-eyebrow{margin:0;color:#147d68;font-size:10px;font-weight:750;letter-spacing:.8px;text-transform:uppercase}
+.tax-card{display:grid;gap:15px;min-width:0;padding:20px;border:1px solid #e8edf3;border-radius:11px;background:#fff;box-shadow:0 4px 14px #22334a08}
+.tax-section-heading h3{margin:0 0 5px;color:#24354a;font-size:15px}
+.tax-section-heading .tax-actions{justify-content:flex-end}
+.tax-pack-list,.tax-record-list{display:grid;gap:11px}
+.tax-pack,.tax-record{min-width:0;padding:14px;border:1px solid #e8edf3;border-radius:9px;background:#fff}
+.tax-pack h4,.tax-two-column h4,.tax-card>h4{margin:0 0 5px;color:#2d3d52;font-size:12px}
+.tax-record-heading h4{margin:0 0 4px}
+.tax-record-heading p{margin:0;color:#77869a;font-size:11px}
+.tax-meta,.tax-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tax-meta{margin-top:11px;color:#738196;font-size:10px}
+.tax-actions{margin-top:12px}
+.tax-record small{display:block;margin-top:5px;color:#78869a;overflow-wrap:anywhere;font-size:10px}
+.tax-status{display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;border-radius:16px;background:#f0f3f6;color:#62738a;font-size:9px;font-weight:750;white-space:nowrap}
+.tax-status-active,.tax-status-approved,.tax-status-verified{background:#e8f7ef;color:#187449}
+.tax-status-pending-review,.tax-status-draft{background:#fff6df;color:#8a6411}
+.tax-status-rejected,.tax-status-superseded{background:#fff0ef;color:#a33c3c}
+.tax-note{margin:10px 0 0;padding:9px 10px;border-left:3px solid #d5a744;border-radius:4px;background:#fffbef;color:#70603a;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.tax-table-wrap{width:100%;overflow:auto;border:1px solid #e9edf2;border-radius:8px}
+.tax-table-wrap table{width:100%;min-width:620px;border-collapse:collapse;text-align:left;font-size:10px}
+.tax-table-wrap th{background:#f7f9fb;color:#65758a;font-size:9px;text-transform:uppercase}
+.tax-table-wrap th,.tax-table-wrap td{max-width:320px;padding:10px;border-bottom:1px solid #edf0f4;vertical-align:top;overflow-wrap:anywhere}
+.tax-table-wrap tbody tr:last-child td{border-bottom:0}
+.tax-filter-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.tax-filter-row label{display:grid;flex:1;min-width:190px;gap:5px;color:#59677a;font-size:10px;font-weight:650}
+.tax-workspace input,.tax-workspace select,.tax-workspace textarea,.tax-dialog input,.tax-dialog select,.tax-dialog textarea{min-width:0;border:1px solid #d9e0e8;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-size:11px}
+.tax-workspace input,.tax-workspace select,.tax-dialog input,.tax-dialog select{min-height:37px;padding:8px 10px}
+.tax-two-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tax-two-column>div{min-width:0}
+.tax-empty{margin:0;padding:12px;border:1px dashed #dfe5ec;border-radius:8px;color:#8491a2;font-size:11px;line-height:1.5}
+.tax-alert{padding:10px 12px;border-radius:7px;font-size:11px;line-height:1.5}
+.tax-alert-error{background:#fff0ef;color:#a33c3c}
+.tax-alert-success{background:#eaf7ef;color:#167443}
+.tax-quote-result{display:grid;gap:5px;padding:13px;border:1px solid #d5e9e2;border-radius:8px;background:#f2faf7;color:#28644f;font-size:11px}
+.tax-quote-result small{overflow-wrap:anywhere;color:#607b70}
+.tax-legal-note{margin:0;padding:13px 15px;border:1px solid #f1e4c4;border-radius:9px;background:#fffaf0;color:#79652f;font-size:10px;line-height:1.6}
+.tax-dialog{width:min(760px,calc(100vw - 28px));max-width:760px;max-height:min(90vh,920px);overflow:auto;padding:20px;border:1px solid #dce3eb;border-radius:13px;background:#fff;color:#26364a;box-shadow:0 25px 80px #10203340}
+.tax-dialog::backdrop{background:#14203380;backdrop-filter:blur(2px)}
+.tax-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #edf0f4}
+.tax-dialog>header h3{margin:4px 0 0;color:#1e2d40;font-size:16px}
+.tax-dialog>header button{width:32px;height:32px;border:0;border-radius:7px;background:#f1f4f7;color:#637286;font-size:22px;line-height:1;cursor:pointer}
+.tax-form{display:grid;gap:13px}
+.tax-form-help{margin:0;color:#78869a;font-size:11px;line-height:1.55}
+.tax-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tax-form-grid>label,.tax-form>label{display:flex;flex-direction:column;gap:5px;color:#4f5f74;font-size:10px;font-weight:650}
+.tax-form-wide{grid-column:1/-1}
+.tax-dialog textarea{min-height:86px;padding:9px;resize:vertical}
+.tax-dialog .tax-check{flex-direction:row;align-items:center}
+.tax-dialog .tax-check input{width:16px;min-height:16px;height:16px}
+.tax-dialog code{padding:2px 4px;border-radius:4px;background:#f1f4f7;font-size:10px}
+.tax-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:3px}
+@media(max-width:760px){.tax-two-column{grid-template-columns:1fr}.tax-header,.tax-section-heading{align-items:stretch;flex-direction:column}.tax-section-heading>.platform-button{align-self:flex-start}}
+@media(max-width:520px){.tax-form-grid{grid-template-columns:1fr}.tax-form-wide{grid-column:auto}.tax-dialog{padding:15px}.tax-card{padding:15px}}
 .platform-invite-result{display:grid;gap:11px;padding:15px;border:1px solid #d8e9e3;border-radius:9px;background:#f5fbf8}
 .platform-invite-result>strong{font-size:13px;color:#205d4b}
 .platform-invite-result p,.platform-invite-result small{margin:0;color:#64796f;font-size:11px;line-height:1.5}

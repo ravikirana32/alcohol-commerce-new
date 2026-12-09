@@ -43,3 +43,15 @@ These are static checks and pure-function checks. They are not a substitute for 
 ## Release boundary
 
 P534 is technically delivered as a developer-preview tax configuration and checkout-calculation foundation. It is **not production-approved** and cannot truthfully be marked fully accepted until the runtime, security, finance and statutory/legal evidence above is obtained. Keep tax packs DRAFT unless supported by official source evidence and independent approvals. Do not use this phase alone for statutory filing, interstate supply or production alcohol sales.
+
+## P645 Tax & Pricing workspace governance follow-up
+
+The P645 follow-up completes the Tax & Pricing role workflows without changing the P534 statutory or production boundary:
+
+- Platform Administrators receive global jurisdiction rule-pack governance and cross-tenant quote-attempt telemetry only. They do not use tenant-scoped product, outlet, snapshot, or invoice-evidence routes from the platform workspace.
+- Tenant users can view shared jurisdiction packs, submit product profiles and outlet prices when permitted, record independent reviewer decisions with required notes, calculate immutable tax quotes, and register invoice-evidence metadata where separately permitted.
+- Rule-pack, component, profile, price, review, activation, quote, and invoice-evidence forms use modal workflows. Profile and price lists retain manual UUID entry for roles without product/outlet directory permissions.
+- Rule-pack audit records are append-only. Activation requires exact typed confirmation and a third administrator distinct from submitter and reviewer.
+- Quote creation is explicitly identified as a persistent evidence write; volume overrides are limited to BAR/PEG requests.
+
+P645 adds migration 305 for submission/review evidence and immutable rule-pack audit, and adds focused route-boundary tests and P534 static acceptance assertions. These checks do not replace the P534 PostgreSQL, authenticated browser, statutory-source, finance, or production-readiness gates listed above. Keep unsupported packs in DRAFT.

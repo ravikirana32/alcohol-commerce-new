@@ -264,7 +264,7 @@ function App() {
           ) : active === 'Compliance' ? (
             <ExciseComplianceWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin} currentUserId={user.userId}/>
           ) : active === 'Tax & Pricing' ? (
-            <TaxPricingWorkspace token={token!}/>
+            <TaxPricingWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin} currentUserId={user.userId} permissions={user.permissions ?? []}/>
           ) : active === 'Finance & Accounting' ? (
             <FinanceAutomationWorkspace token={token!}/>
           ) : active === 'Settings' ? (
