@@ -28,6 +28,7 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | RETAIL_OWNER-TC-07 | Open CRM and inspect the two demo customers; grant consent only as a test action. | The action is accepted only when the workflow preconditions and role grant are satisfied; the new state is visible after refresh and audit evidence is retained where required. |
 | RETAIL_OWNER-TC-08 | Open shift management and inspect DEMO-SHIFT-OPEN; close only after recording expected/declared tender values. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
 | RETAIL_OWNER-TC-09 | Open reports and compare sales, stock and shift figures; confirm no live provider settlement is implied. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
+| RETAIL_OWNER-TC-10 | Open **Offline & Devices**. Register a disposable device public key, complete its short-lived signed challenge, bind it to an organisation outlet, queue an allow-listed command, inspect history, unbind, then revoke with a reason. | Only a verified key becomes trusted; only trusted devices can be bound or receive commands; outlet IDs remain organisation-scoped; command status says queued rather than executed; revocation releases the binding and cancels pending commands with audit evidence. Use a disposable device key. |
 
 ## Cross-role security checks
 

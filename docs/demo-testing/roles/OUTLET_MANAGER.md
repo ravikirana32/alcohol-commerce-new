@@ -27,6 +27,7 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | OUTLET_MANAGER-TC-06 | Review CRM customer records without changing consent unless deliberately testing consent capture. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
 | OUTLET_MANAGER-TC-07 | Inspect offline sync health and the seeded review-required diagnostic. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
 | OUTLET_MANAGER-TC-08 | Attempt to change platform-wide settings and verify denial. | API returns 403/404; no record, permission or state changes and no cross-tenant data is disclosed. |
+| OUTLET_MANAGER-TC-09 | Open Offline & Devices and inspect the assigned organisation's device fleet and health; attempt device binding, command, enrollment, and revocation actions. | Fleet visibility is limited to the organisation and actions are hidden/denied without manage permission; no cross-tenant device or outlet data is disclosed. |
 
 ## Cross-role security checks
 

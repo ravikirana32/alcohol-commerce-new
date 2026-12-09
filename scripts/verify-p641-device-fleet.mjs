@@ -1,7 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';
 const root=process.cwd();const read=p=>fs.readFileSync(path.join(root,p),'utf8');const checks=[];
 function check(name,fn){try{if(!fn())throw new Error('invariant false');checks.push({name,ok:true});}catch(e){checks.push({name,ok:false,error:String(e)});}}
-const route=read('apps/api/src/routes/deviceFleet.ts'),migration=read('apps/api/src/db/302_p641_device_fleet_security.sql'),ui=read('apps/web/src/components/DeviceFleetWorkspace.tsx'),app=read('apps/api/src/app.ts'),web=read('apps/web/src/App.tsx'),deviceRoutes=read('apps/api/src/routes/devices.ts');
+const route=read('apps/api/src/routes/deviceFleet.ts'),migration=read('apps/api/src/db/302_p641_device_fleet_security.sql'),ui=read('apps/web/src/components/DeviceFleetWorkspace.tsx'),app=read('apps/api/src/app.ts'),web=read('apps/web/src/App.tsx'),deviceRoutes=read('apps/api/src/routes/devices.ts'),platformScope=read('apps/api/src/middleware/requirePlatformOrganisationScope.ts'),migrations=fs.readdirSync(path.join(root,'apps/api/src/db')).filter(x=>/^\d+.*\.sql$/.test(x)).sort();
 check('route mounted',()=>app.includes('deviceFleetRouter')&&app.includes("app.use('/api/v1', deviceFleetRouter)"));
 check('authentication and organisation scope',()=>route.includes('deviceFleetRouter.use(authenticate, requireOrgScope)'));
 check('read/manage permission separation',()=>route.includes("requirePermission('device:fleet:read')")&&route.includes("requirePermission('device:fleet:manage')"));
@@ -14,7 +14,8 @@ check('append-only device audit',()=>migration.includes('BEFORE UPDATE OR DELETE
 check('enrollment, attestation and revocation write audit evidence',()=>deviceRoutes.includes('ENROLLMENT_REGISTERED')&&deviceRoutes.includes('DEVICE_ATTESTED')&&deviceRoutes.includes('DEVICE_REVOKED')&&deviceRoutes.includes("status='CANCELLED'"));
 check('single active device binding',()=>migration.includes('uq_p641_active_device_binding'));
 check('database enforces composite tenant consistency',()=>migration.includes('fk_p641_device_assigned_outlet_org')&&migration.includes('fk_p641_binding_device_org')&&migration.includes('fk_p641_binding_outlet_org'));
-check('device fleet UI integrated',()=>web.includes('DeviceFleetWorkspace token={token!}')&&ui.includes('POS device fleet & remote operations'));
-check('financial and destructive command boundary',()=>ui.includes('No remote wipe, payment, sale, inventory or financial posting command')&&route.includes('QUEUED_NOT_CONFIRMED'));
-check('migration ordered after P640',()=>fs.readdirSync(path.join(root,'apps/api/src/db')).filter(x=>/^\d+.*\.sql$/.test(x)).sort().at(-1)==='302_p641_device_fleet_security.sql');
+check('platform administrator device management is explicitly tenant scoped',()=>platformScope.includes('req.auth?.isPlatformAdmin')&&platformScope.includes("organisation_type<>'PLATFORM'")&&route.includes('/devices/platform/organisations/:organisationId/devices/:deviceId/commands')&&deviceRoutes.includes('/devices/platform/organisations/:organisationId/devices/:deviceId/attest'));
+check('platform administrators can inspect and manage devices in the UI',()=>web.includes('<DeviceFleetWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin}/>')&&ui.includes('POS device fleet')&&ui.includes('Tenant organisation')&&ui.includes('Platform actions require an explicit tenant scope'));
+check('financial and destructive command boundary',()=>ui.includes('No remote wipe, payment, sale, inventory, financial posting')&&route.includes('QUEUED_NOT_CONFIRMED'));
+check('migration ordered after P640',()=>migrations.indexOf('301_p640_offline_recovery_sync.sql')>=0&&migrations.indexOf('302_p641_device_fleet_security.sql')>migrations.indexOf('301_p640_offline_recovery_sync.sql'));
 const failed=checks.filter(x=>!x.ok);for(const x of checks)console.log(`${x.ok?'PASS':'FAIL'} ${x.name}${x.error?` — ${x.error}`:''}`);console.log(`P641 static verification: ${checks.length-failed.length}/${checks.length}`);if(failed.length)process.exit(1);

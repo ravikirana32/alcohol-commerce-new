@@ -26,7 +26,7 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | RETAIL_MANAGER-TC-05 | Open retail POS and create a demo non-alcoholic transaction. | The action is accepted only when the workflow preconditions and role grant are satisfied; the new state is visible after refresh and audit evidence is retained where required. |
 | RETAIL_MANAGER-TC-06 | Open returns/refunds and inspect the seeded sale; verify a refund requires reason and authorised review. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
 | RETAIL_MANAGER-TC-07 | Open Offline Reconciliation and inspect the review-required diagnostic event; do not post it as a sale. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
-| RETAIL_MANAGER-TC-08 | Open Device Fleet in read-only mode and inspect device health/command state. | The workspace loads and displays the expected demo record/state for this role; only assigned organisation/outlet data is returned. |
+| RETAIL_MANAGER-TC-08 | Open Device Fleet in read-only mode and inspect device health/command state, binding history, and audit history. Attempt to bind a device and queue a command. | Read-only fleet data is organisation-scoped; command status is not represented as device execution; manage APIs reject this role and no state changes occur. |
 | RETAIL_MANAGER-TC-09 | Attempt a platform-only or owner-only action and verify it is denied. | API returns 403/404; no record, permission or state changes and no cross-tenant data is disclosed. |
 
 ## Cross-role security checks

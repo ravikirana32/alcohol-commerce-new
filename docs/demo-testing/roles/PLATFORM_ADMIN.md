@@ -37,12 +37,13 @@ Do not use these accounts with real customer, payment, licence or alcohol transa
 | PLATFORM_ADMIN-TC-16 | Create a draft invoice, issue or void it, record evidence of a transfer completed outside the app, review it, and test partial/over-total evidence. | Only issued invoices accept evidence; accepted evidence cannot exceed invoice amount; invoice becomes paid only when accepted total equals amount; no payment/settlement/GL is initiated. |
 | PLATFORM_ADMIN-TC-17 | Create and triage an internal support case, add notes, resolve it with a resolution, and attempt tenant impersonation. | Case actions and internal notes are audited; resolution is required to close/resolve; no impersonation or tenant-facing delivery exists. |
 | PLATFORM_ADMIN-TC-18 | Open **Organisation & Team**, search/filter the tenant directory, move through pages, inspect a tenant's team, outlets, invitations and audit activity, then use a disposable tenant to update a member, outlet access and tenant status. Create and revoke a tenant-admin invitation. | Directory results are server-paginated; details stay scoped to the selected tenant; mutations require audit reasons and respect role/last-admin/status guards; invitation token is shown once; no email is sent. |
+| PLATFORM_ADMIN-TC-19 | Open **Offline & Devices**, select a tenant device, inspect its command/binding/audit history, and use the explicit tenant-scoped controls to register a public key, verify a device challenge, bind/unbind, queue an allow-listed command, and revoke with a reason. Try a foreign tenant outlet ID and a platform organisation target. | Platform device actions require the platform fleet-manage grant, target a validated tenant organisation, and are written to that tenant device audit. Foreign outlets and platform organisations are rejected; command state is explicitly not device-verified. Use disposable device keys and tenants. |
 
 ## Cross-role security checks
 
 - Sign in as `PLATFORM_ADMIN` and confirm the navigation reflects only this role’s grants.
 - Copy a resource URL from another role and try to open it directly; the API must enforce permissions, not merely hide navigation.
-- Attempt to access a different organisation or unassigned outlet by changing an ID; expect a safe 403/404 response without data leakage.
+- Verify tenant users cannot access a different organisation or unassigned outlet by changing an ID; expect a safe 403/404. As Platform Admin, verify every device mutation names an explicit non-platform tenant and rejects outlets/devices from any other tenant.
 - Confirm disabled integrations remain disabled: live payments, live notifications, consumer alcohol purchase and offline financial posting.
 - Record actual outcome, API response, screenshot/evidence reference and defect ID for every failed case.
 

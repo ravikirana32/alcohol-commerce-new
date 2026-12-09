@@ -95,7 +95,7 @@ const navigationPermissions: Record<string, string[]> = {
   'Promotions': ['catalogue:read', 'catalogue:manage'],
   'Inventory': ['inventory:read', 'inventory:manage'],
   'Procurement': ['procurement:read', 'procurement:manage'],
-  'Offline & Devices': ['device:read', 'device:manage'],
+  'Offline & Devices': ['device:read', 'device:manage', 'device:fleet:read', 'device:fleet:manage'],
   'Offline Reconciliation': ['offline:read', 'offline:review', 'offline:manage', 'offline:ledger-read'],
   'Brands': ['brand:read', 'brand:manage'],
   'Distributors': ['distributor:read', 'distributor:manage', 'distribution:manage'],
@@ -295,7 +295,7 @@ function App() {
           ) : active === 'Procurement' ? (
             <ProcurementWorkspace token={token!}/>
           ) : active === 'Offline & Devices' ? (
-            <><OfflineDeviceWorkspace/><DeviceFleetWorkspace token={token!}/></>
+            <><OfflineDeviceWorkspace/><DeviceFleetWorkspace token={token!} isPlatformAdmin={user.isPlatformAdmin}/></>
           ) : active === 'Offline Reconciliation' ? (
             <OfflineReconciliationWorkspace token={token!}/>
           ) : active === 'Compliance' ? (
