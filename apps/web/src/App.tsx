@@ -28,6 +28,7 @@ import PlatformOverviewWorkspace from './components/PlatformOverviewWorkspace';
 import CustomerExperienceWorkspace from './components/CustomerExperienceWorkspace';
 import ReportsWorkspace from './components/ReportsWorkspace';
 import PlatformAdminWorkspace from './components/PlatformAdminWorkspace';
+import SettingsWorkspace from './components/SettingsWorkspace';
 import InvitationAcceptancePage from './components/InvitationAcceptancePage';
 import { APP_VERSION } from './config/version';
 import { PermissionProvider } from './ActionGuard';
@@ -68,6 +69,16 @@ const navigation = [
 ];
 
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+const DEFAULT_WORKSPACE_KEY = 'acp_default_workspace';
+const WORKSPACE_DENSITY_KEY = 'acp_workspace_density';
+
+function readStoredPreference(key: string, fallback: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const navigationPermissions: Record<string, string[]> = {
   'Platform Admin': ['platform:manage'],
@@ -94,12 +105,11 @@ const navigationPermissions: Record<string, string[]> = {
   'Compliance': ['excise:read', 'excise:evaluate', 'licence:read', 'licence:manage'],
   'Tax & Pricing': ['tax:read', 'tax:manage-prices', 'tax:manage-products'],
   'Finance & Accounting': ['finance:read', 'finance:view', 'finance:manage', 'finance:period:close'],
-  'Settings': ['platform:manage', 'organisation:manage', 'user:manage', 'ops:manage']
 };
 
 type AuthUser = { userId?: string; email: string; displayName: string; isPlatformAdmin?: boolean; organisationId?: string | null; roleCode?: string | null; permissions?: string[] };
 function canAccess(label: string, user: AuthUser): boolean {
-  if (label === 'Overview') return true;
+  if (label === 'Overview' || label === 'Settings') return true;
   const required = navigationPermissions[label] ?? [];
   const granted = new Set(user.permissions ?? []);
   return required.some((permission) => granted.has(permission));
@@ -108,6 +118,12 @@ function canAccess(label: string, user: AuthUser): boolean {
 
 function App() {
   const [active, setActive] = useState('Overview');
+  const [defaultWorkspace, setDefaultWorkspace] = useState(() => {
+    const stored = readStoredPreference(DEFAULT_WORKSPACE_KEY, 'Overview');
+    return stored === 'Settings' ? 'Overview' : stored;
+  });
+  const [workspaceDensity, setWorkspaceDensity] = useState<'comfortable' | 'compact'>(() =>
+    readStoredPreference(WORKSPACE_DENSITY_KEY, 'comfortable') === 'compact' ? 'compact' : 'comfortable');
   const [apiStatus, setApiStatus] = useState('Checking');
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('acp_access_token'));
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -115,6 +131,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const defaultWorkspaceAppliedFor = useRef<string | null>(null);
 
   useEffect(() => {
     fetch(`${API}/api/health/live`)
@@ -142,6 +159,17 @@ function App() {
       })
       .finally(() => setAuthChecked(true));
   }, [token]);
+
+  useEffect(() => {
+    if (!user) {
+      defaultWorkspaceAppliedFor.current = null;
+      return;
+    }
+    if (!user.userId || defaultWorkspaceAppliedFor.current === user.userId) return;
+    defaultWorkspaceAppliedFor.current = user.userId;
+    if (defaultWorkspace !== 'Settings' && canAccess(defaultWorkspace, user)) setActive(defaultWorkspace);
+    else setDefaultWorkspace('Overview');
+  }, [user, defaultWorkspace]);
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -179,12 +207,21 @@ function App() {
   const groups = [...new Set(allowedNavigation.map((item) => item.group))];
   const activeAllowed = allowedNavigation.some((item) => item.label === active);
   const setActiveAllowed = (label: string) => { if (canAccess(label, user)) setActive(label); };
+  const saveWorkspaceSettings = (settings: { defaultWorkspace: string; density: 'comfortable' | 'compact' }) => {
+    if (settings.defaultWorkspace === 'Settings' || !canAccess(settings.defaultWorkspace, user)) {
+      throw new Error('The selected workspace is not available to this account.');
+    }
+    window.localStorage.setItem(DEFAULT_WORKSPACE_KEY, settings.defaultWorkspace);
+    window.localStorage.setItem(WORKSPACE_DENSITY_KEY, settings.density);
+    setDefaultWorkspace(settings.defaultWorkspace);
+    setWorkspaceDensity(settings.density);
+  };
   const searchResults = allowedNavigation.filter((item) => item.label !== 'Overview'
     && item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6);
 
   return (
     <PermissionProvider permissions={user.permissions ?? []}>
-    <div className="app-shell">
+    <div className={`app-shell${workspaceDensity === 'compact' ? ' density-compact' : ''}`}>
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">A</div><div><strong>AlcoSphere</strong><small>Commerce platform</small></div></div>
         <div className="workspace-switch"><span className="workspace-dot"/> {user.organisationId ? 'Organisation workspace' : 'Platform workspace'} <span className="chevron">⌄</span></div>
@@ -229,7 +266,7 @@ function App() {
           </div><div className="api-pill online"><span/> API {apiStatus}</div></div>
         </header>
         <div className="content">
-          <div className="page-heading"><div><div className="eyebrow">PLATFORM WORKSPACE</div><h1>{active === 'Overview' ? 'Business overview' : active}</h1><p>Retail operations, peg-based bar management and brand connectivity.</p></div><div className="heading-actions"><span className="api-pill online"><span/> Authenticated</span>{canAccess('Products', user) && <button className="primary-button" onClick={() => setActiveAllowed('Products')}>Explore product setup <ArrowUpRight size={16}/></button>}</div></div>
+          <div className="page-heading"><div><div className="eyebrow">{user.organisationId ? 'ORGANISATION WORKSPACE' : 'PLATFORM WORKSPACE'}</div><h1>{active === 'Overview' ? 'Business overview' : active}</h1><p>{active === 'Settings' ? 'Account, workspace preferences, and access context.' : 'Retail operations, peg-based bar management and brand connectivity.'}</p></div><div className="heading-actions"><span className="api-pill online"><span/> Authenticated</span>{canAccess('Products', user) && <button className="primary-button" onClick={() => setActiveAllowed('Products')}>Explore product setup <ArrowUpRight size={16}/></button>}</div></div>
           {!activeAllowed ? (
             <div className="notice" role="alert"><LockKeyhole size={17}/><div><strong>Access restricted</strong><span>Your account does not have permission to open this workspace. Contact your organisation administrator if access is required.</span></div></div>
           ) : active === 'Retail POS' || active === 'Bar POS' ? (
@@ -268,9 +305,9 @@ function App() {
           ) : active === 'Finance & Accounting' ? (
             <FinanceAutomationWorkspace token={token!}/>
           ) : active === 'Settings' ? (
-            user.isPlatformAdmin
-              ? <PlatformAdminWorkspace token={token!}/>
-              : <OrganisationWorkspace token={token!}/>
+            <SettingsWorkspace user={user} apiStatus={apiStatus} defaultWorkspace={defaultWorkspace}
+              density={workspaceDensity} workspaces={allowedNavigation}
+              onSave={saveWorkspaceSettings}/>
           ) : active === 'Reports' ? (
             <ReportsWorkspace token={token!}/>
           ) : active === 'Brands' ? (

@@ -28,3 +28,12 @@ Each workspace is visible when at least one listed permission is present. The ma
 - Full mapping of every button/action within each workspace; API authorization remains authoritative.
 - Screen-level outlet scoping in the UI; server-side scope enforcement remains required.
 - Accessibility and responsive navigation regression on desktop/tablet/mobile.
+
+## Settings workspace follow-up
+
+The Settings navigation entry is separate from Platform Admin and Organisation & Team:
+
+- Platform Admin remains the cross-tenant tenant, subscription, support and billing administration workspace.
+- Settings is available to authenticated roles and shows the current account/organisation context, granted permission codes, client/API status, and browser-local workspace preferences.
+- The default workspace is applied on sign-in only when the current account has permission to access it. Compact density is a presentation preference only and does not change authorization.
+- Settings does not expose unsupported platform-wide configuration or password/session mutations. Account and membership administration remains in the existing administration workspaces; session sign-out remains in the account menu.
